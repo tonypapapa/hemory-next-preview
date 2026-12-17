@@ -181,7 +181,7 @@
     let frameEl = null;
 
     function appUrl() {
-      const p = new URLSearchParams({ frame: '0', v: '0.10.295', theme: state.theme, lang: state.lang });
+      const p = new URLSearchParams({ frame: '0', redesign: state.mode === 'redesign' ? '1' : '0', v: '2.20.7', theme: state.theme, lang: state.lang });
       return '../../app.html?' + p.toString() + '#pro20-2weeks';
     }
 
@@ -217,13 +217,13 @@
         const link = doc.createElement('link');
         link.id = 'hmRedesignCss';
         link.rel = 'stylesheet';
-        link.href = 'next/design-system/showcase/redesign-layer.css?v=2.20.6';
+        link.href = 'next/design-system/showcase/redesign-layer.css?v=2.20.7';
         doc.head.appendChild(link);
       }
       if (!doc.getElementById('hmL1Js')) {
         const sc = doc.createElement('script');
         sc.id = 'hmL1Js';
-        sc.src = 'next/design-system/showcase/l1-enhance.js?v=2.20.6';
+        sc.src = 'next/design-system/showcase/l1-enhance.js?v=2.20.7';
         doc.body.appendChild(sc);
       } else {
         try { frameEl.contentWindow.__hmSyncL1?.(); } catch (_) {}

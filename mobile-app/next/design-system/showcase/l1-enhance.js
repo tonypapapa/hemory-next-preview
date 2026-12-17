@@ -3289,4 +3289,5 @@
 
   window.__hmSyncL1();
   startDither();
+  document.documentElement.classList.remove('hm-booting');
 })();

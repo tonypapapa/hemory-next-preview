@@ -129,6 +129,24 @@ if (!location.hash) location.hash = 'pro20-2weeks';
 </script>
 <link rel="stylesheet" href="next/design-system/tokens.css?v=2.2.1">
 <link rel="stylesheet" href="next/ui.css?v=0.10.166">
+<style>
+  html.hm-booting { background: var(--ds-bg, #F4F5F7); }
+  html.hm-booting body { opacity: 0 !important; pointer-events: none; }
+  html.hm-redesign body { transition: opacity 120ms ease-out; }
+</style>
+<script>
+(function(){
+  if (new URLSearchParams(location.search).get('redesign') === '1') {
+    var d = document.documentElement;
+    d.classList.add('hm-redesign', 'hm-booting');
+    if (window.self !== window.top) d.classList.add('sc-framed');
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    document.write('<link id="hmRedesignCss" rel="stylesheet" href="next/design-system/showcase/redesign-layer.css?v=2.20.7">');
+    setTimeout(function(){ d.classList.remove('hm-booting'); }, 1800);
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -23148,18 +23166,17 @@ window.t = t;
 <script src="next/ui.js?v=0.10.166"></script>
 <script>
 if (new URLSearchParams(location.search).get('redesign') === '1') {
-  const vp = document.querySelector('meta[name="viewport"]');
-  if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
   document.documentElement.classList.add('hm-redesign');
-  const link = document.createElement('link');
-  link.id = 'hmRedesignCss';
-  link.rel = 'stylesheet';
-  link.href = 'next/design-system/showcase/redesign-layer.css?v=2.20.6';
-  document.head.appendChild(link);
-  const sc = document.createElement('script');
-  sc.id = 'hmL1Js';
-  sc.src = 'next/design-system/showcase/l1-enhance.js?v=2.20.6';
-  document.body.appendChild(sc);
+  if (!document.getElementById('hmRedesignCss')) {
+    const link = document.createElement('link');
+    link.id = 'hmRedesignCss';
+    link.rel = 'stylesheet';
+    link.href = 'next/design-system/showcase/redesign-layer.css?v=2.20.7';
+    document.head.appendChild(link);
+  }
+  if (!document.getElementById('hmL1Js')) {
+    document.write('<script id="hmL1Js" src="next/design-system/showcase/l1-enhance.js?v=2.20.7"><\/script>');
+  }
 }
 </script>
 </body>

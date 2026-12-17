@@ -11,7 +11,7 @@
         ? qs.get('theme')
         : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       const lang = ['zh', 'en', 'ja'].includes(qs.get('lang')) ? qs.get('lang') : 'zh';
-      const p = new URLSearchParams({ frame: '0', redesign: '1', v: '2.20.6', theme, lang });
+      const p = new URLSearchParams({ frame: '0', redesign: '1', v: '2.20.7', theme, lang });
       const target = '../../app.html?' + p.toString() + (location.hash || '#pro20-2weeks');
       location.replace(target);
     })();
