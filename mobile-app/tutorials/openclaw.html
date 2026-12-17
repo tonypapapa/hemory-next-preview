@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 OpenClaw</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · OpenClaw
+     批 755(用户定):全系教程统一「对话框粘贴提示词」三步,正文不出现命令行与配置文件 ——
+     配置细节交给工具自己完成,接不上的兜底只留一行小字指向 App 的「查看配置和接入信息」。
+     来源:https://docs.openclaw.ai/cli/mcp/registry(MCP 注册与 probe 验证)
+       agent 具备 shell/文件权限、执行走 Exec Approvals 审批(docs.openclaw.ai/web/control-ui);
+       官方演示路径是命令/控制台,「对话里让它自己配」为本产品能力内的合理用法,兜底见页内小字。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>OpenClaw</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 OpenClaw</div>
+  <p class="tut-intro">OpenClaw 是能替你干活的 agent,把提示词发给它,它自己就把 Hemory 接上了。接好之后,所有接在它上面的聊天平台(Slack / Telegram / WhatsApp 等)都能用上你的记忆。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开你常用的那个聊天平台,找到 <b>OpenClaw</b> 的对话。</div>
+    <div class="tut-step-sub">Slack、Telegram、WhatsApp、Discord 等都一样;本地控制台里的对话也行。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">Channels</div>
+          <div class="mw-item cur">OpenClaw</div>
+          <div class="mw-item">Slack</div>
+          <div class="mw-item">Telegram</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己把 Hemory 加好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">如果它提示需要你批准执行,同意即可。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server "hemory" ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

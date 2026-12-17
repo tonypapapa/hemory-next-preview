@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 回忆入口全屏对照台（F1 / F2 / F3 × 首页 & Timeline）</title>
+  <link rel="stylesheet" href="../tokens.css?v=1.8.2">
+  <link rel="stylesheet" href="./showcase.css?v=1.8.2">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+      background: #E9ECEF;
+      color: #161C1F;
+    }
+    body.sc-dark { background: #0B0D0F; color: #E5E8EB; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+      padding: 11px 24px;
+      background: rgba(242, 243, 245, 0.90);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(22, 28, 31, 0.08);
+    }
+    body.sc-dark .topbar { background: rgba(16, 18, 20, 0.90); border-bottom-color: rgba(229, 232, 235, 0.09); }
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .tb-pill { padding: 4px 10px; border-radius: 999px; background: #161C1F; color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    body.sc-dark .tb-pill { background: #F2F4F6; color: #121416; }
+    .tb-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .tb-sub { font-size: 12px; color: #5C656C; margin-top: 2px; }
+    body.sc-dark .tb-sub { color: #8B949E; }
+
+    .tb-ctrls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(22, 28, 31, 0.065); }
+    body.sc-dark .seg { background: rgba(229, 232, 235, 0.08); }
+    .seg button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 6px 13px; border-radius: 999px; font: 500 12px/1 var(--ds-font-sans); opacity: 0.74; }
+    .seg button[aria-pressed="true"] { opacity: 1; font-weight: 600; background: #FFFFFF; color: #161C1F; box-shadow: 0 1px 4px rgba(15, 20, 24, 0.08); }
+    body.sc-dark .seg button[aria-pressed="true"] { background: #25292D; color: #F2F4F6; }
+
+    .stage {
+      max-width: 1460px; margin: 0 auto; padding: 18px 20px 44px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start;
+    }
+    @media (max-width: 1180px) { .stage { grid-template-columns: 1fr; } }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .col-meta {
+      width: 100%; max-width: 390px; padding: 13px 16px; border-radius: 18px;
+      background: #FFFFFF; border: 1px solid rgba(22, 28, 31, 0.065);
+      box-shadow: 0 2px 10px rgba(15, 20, 24, 0.03);
+    }
+    body.sc-dark .col-meta { background: #16191C; border-color: rgba(229, 232, 235, 0.08); }
+    .cm-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #161C1F; color: #FFFFFF; }
+    body.sc-dark .cm-tag { background: #F2F4F6; color: #121416; }
+    .cm-name { margin: 7px 0 3px; font-size: 15px; font-weight: 600; }
+    .cm-desc { margin: 0; font-size: 12px; line-height: 1.48; color: #5C656C; }
+    body.sc-dark .cm-desc { color: #8B949E; }
+    .cm-scores { display: flex; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(22, 28, 31, 0.06); font-size: 11px; font-variant-numeric: tabular-nums; color: #5C656C; }
+    body.sc-dark .cm-scores { border-top-color: rgba(229, 232, 235, 0.07); color: #8B949E; }
+    .cm-scores span { padding: 2px 7px; border-radius: 999px; background: rgba(22, 28, 31, 0.05); }
+    body.sc-dark .cm-scores span { background: rgba(229, 232, 235, 0.08); }
+
+    .phone-zoom-box { width: 344px; height: 724px; position: relative; display: flex; justify-content: center; }
+    .phone-zoom-inner { transform: scale(0.80); transform-origin: top center; }
+    .sc-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ds-bg); z-index: 5; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="tb-pill">规范君 · 回忆入口全屏对照台</span>
+      <div>
+        <div class="tb-title">3 套全新「回忆入口」形态装入完整真机（支持一键切「首页 / Timeline」与「浅色 / 深色」）</div>
+        <div class="tb-sub">告别“新建聊天气泡黑方块”：仅在首页 & Timeline 呈现，底栏 4-Tab 宽度 100% 恒定零跳动，手机内可直接点开回忆页体验</div>
+      </div>
+    </div>
+    <div class="tb-ctrls">
+      <div class="seg" role="group" aria-label="页面">
+        <button data-scene="home" aria-pressed="true">首页全屏</button>
+        <button data-scene="timeline" aria-pressed="false">Timeline 全屏</button>
+      </div>
+      <div class="seg" role="group" aria-label="主题">
+        <button data-theme="light" aria-pressed="true">浅色</button>
+        <button data-theme="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <script src="./showcase.js?v=1.8.2"></script>
+  <script>
+    const CANDIDATES = [
+      {
+        id: 'f1',
+        tag: '方案 F1 · 轻盈液态玻璃 · 25.7/30',
+        name: '右下同源液态玻璃回声钮（Frosted Echo Orb）',
+        desc: '与底栏同源的 48px 磨砂玻璃圆钮 + 定制双弧向心回声点标（零 AI 四角星），强化精边与浮影在白卡上清晰立住，把黑曜石纯留给右上聆听胶囊。',
+        scores: ['协调 8.7', '去AI味 9.0', '创意 8.0', '总分 25.7 ✅']
+      },
+      {
+        id: 'f2',
+        tag: '方案 F2 · 零学习成本双胶囊 · 26.6/30',
+        name: '右下黑曜石回溯微胶囊（Obsidian Recall Pill）',
+        desc: '44px 紧凑黑曜石胶囊贴合右轨 20px 对齐，内嵌 5 颗向心微圆点 +「回忆 / Recall / 記憶」，普通用户 0.2 秒看懂，与右上聆听成右轨垂直双胶囊。',
+        scores: ['协调 9.1', '去AI味 8.9', '创意 8.6', '总分 26.6 ✅']
+      },
+      {
+        id: 'f3',
+        tag: '方案 F3 · 双生点阵器物 · 27.1/30（最高）',
+        name: '右下黑曜石活性点阵晶核（Obsidian Dot Core）',
+        desc: '最小占地 48px 纯圆黑曜石微晶窗 + 1+8 向心呼吸圆点星核 + 深润苔青微晕，无文字极简器物感，与右上聆听胶囊成对角双生点阵语言。',
+        scores: ['协调 8.9', '去AI味 9.2', '创意 9.0', '总分 27.1 ✅']
+      }
+    ];
+
+    const qs = new URLSearchParams(location.search);
+    let curTheme = qs.get('theme') === 'dark' ? 'dark' : 'light';
+    let curScene = qs.get('scene') === 'timeline' ? 'timeline' : 'home';
+
+    function mountAll() {
+      document.body.classList.toggle('sc-dark', curTheme === 'dark');
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === curTheme)));
+      document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === curScene)));
+
+      const stage = document.getElementById('stage');
+      stage.innerHTML = CANDIDATES.map(c => {
+        const src = `../../app.html?frame=0&v=0.10.166&theme=${curTheme}&lang=zh&heroViz=r3&recallViz=${c.id}#pro20-2weeks`;
+        const phoneHtml = HemoryShowcase.device({
+          theme: curTheme,
+          width: '402',
+          inner: `<iframe id="live_${c.id}" title="Hemory ${c.id}" src="${src}"></iframe>`
+        });
+        return `
+          <section class="col">
+            <div class="col-meta">
+              <span class="cm-tag">${c.tag}</span>
+              <h2 class="cm-name">${c.name}</h2>
+              <p class="cm-desc">${c.desc}</p>
+              <div class="cm-scores">${c.scores.map(s => `<span>${s}</span>`).join('')}</div>
+            </div>
+            <div class="phone-zoom-box">
+              <div class="phone-zoom-inner">${phoneHtml}</div>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      CANDIDATES.forEach(c => {
+        const f = document.getElementById(`live_${c.id}`);
+        f.addEventListener('load', () => {
+          const doc = f.contentDocument, win = f.contentWindow;
+          if (!doc || !doc.head) return;
+          doc.documentElement.classList.add('sc-framed', 'hm-redesign');
+          const l = doc.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = 'next/design-system/showcase/redesign-layer.css?v=1.9.3';
+          doc.head.appendChild(l);
+          const s = doc.createElement('script');
+          s.src = 'next/design-system/showcase/l1-enhance.js?v=1.9.3';
+          doc.body.appendChild(s);
+          if (curScene === 'timeline') {
+            setTimeout(() => {
+              doc.querySelector('#nxNav [data-next="timeline"]')?.click();
+              setTimeout(() => {
+                doc.getElementById('mTlTodayBtn')?.click();
+                const strip = doc.getElementById('mTlWeekStrip');
+                if (strip) { strip.style.scrollBehavior = 'auto'; strip.scrollLeft = strip.scrollWidth; }
+                const main = doc.getElementById('mTlMain');
+                if (main) main.scrollTop = 0;
+                win.__hmSyncL1?.();
+              }, 260);
+            }, 300);
+          }
+        });
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const tb = e.target.closest('[data-theme]');
+      if (tb) { curTheme = tb.dataset.theme; mountAll(); return; }
+      const sb = e.target.closest('[data-scene]');
+      if (sb) { curScene = sb.dataset.scene; mountAll(); }
+    });
+
+    mountAll();
+  </script>
+</body>
+</html>

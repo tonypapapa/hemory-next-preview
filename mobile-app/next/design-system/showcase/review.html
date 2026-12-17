@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory Next · 真机预览</title>
+  <link rel="stylesheet" href="../tokens.css?v=2.2.1">
+  <link rel="stylesheet" href="./showcase.css?v=2.10.1">
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    body.rv-studio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 68px 20px 20px;
+      box-sizing: border-box;
+    }
+
+    /* 顶部单行极简浮岛控制条（零左侧标题墙、零右侧说明墙、零底部废话） */
+    .rv-dock {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--sc-card) 82%, transparent);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--sc-line);
+      box-shadow: 0 8px 24px -10px rgba(10, 14, 20, 0.14), 0 1px 2px rgba(10, 14, 20, 0.04);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .rv-dock::-webkit-scrollbar { display: none; }
+    body.sc-dark .rv-dock {
+      background: rgba(22, 24, 29, 0.78);
+      border-color: rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .rv-grp {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex: none;
+    }
+    .rv-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--sc-line);
+      margin: 0 2px;
+      flex: none;
+    }
+    .rv-dock button {
+      border: 0;
+      background: transparent;
+      color: var(--sc-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--ds-font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .rv-dock button:hover {
+      color: var(--sc-ink);
+    }
+    .rv-dock button[aria-pressed="true"],
+    .rv-dock button[aria-current="true"] {
+      background: color-mix(in srgb, var(--sc-ink) 9%, transparent);
+      color: var(--sc-ink);
+      font-weight: 600;
+    }
+    body.sc-dark .rv-dock button[aria-pressed="true"],
+    body.sc-dark .rv-dock button[aria-current="true"] {
+      background: rgba(255, 255, 255, 0.13);
+      color: #F7F8FA;
+    }
+
+    /* 居中真机画室舞台：随视口高度平滑自适应缩放，完整居中不裁切 */
+    .rv-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+    .rv-stage .sc-device {
+      --sc-zoom: 0.90;
+      zoom: var(--sc-zoom);
+    }
+    @media (max-height: 920px) { .rv-stage .sc-device { --sc-zoom: 0.84; } }
+    @media (max-height: 840px) { .rv-stage .sc-device { --sc-zoom: 0.76; } }
+    @media (max-height: 760px) { .rv-stage .sc-device { --sc-zoom: 0.68; } }
+    @media (max-height: 680px) { .rv-stage .sc-device { --sc-zoom: 0.60; } }
+
+    .sc-device .sc-screen {
+      clip-path: inset(0 round var(--sc-r-screen));
+    }
+    .sc-screen iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: var(--sc-r-screen);
+      background: transparent;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body class="sc-page rv-studio">
+  <nav class="rv-dock" aria-label="预览控制">
+    <div class="rv-grp" role="group" aria-label="一级页">
+      <button type="button" data-scene="home" aria-current="true">首页</button>
+      <button type="button" data-scene="timeline" aria-current="false">Timeline</button>
+      <button type="button" data-scene="agent" aria-current="false">Agent</button>
+      <button type="button" data-scene="settings" aria-current="false">设置</button>
+    </div>
+    <span class="rv-sep" aria-hidden="true"></span>
+    <div class="rv-grp" role="group" aria-label="主题">
+      <button type="button" data-theme="light" aria-pressed="true">浅色</button>
+      <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+    </div>
+    <span class="rv-sep" aria-hidden="true"></span>
+    <div class="rv-grp" role="group" aria-label="屏宽">
+      <button type="button" data-width="402" aria-pressed="true">402</button>
+      <button type="button" data-width="375" aria-pressed="false">375</button>
+    </div>
+    <span class="rv-sep" aria-hidden="true"></span>
+    <div class="rv-grp" role="group" aria-label="语言">
+      <button type="button" data-lang="zh" aria-pressed="true">中</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+    </div>
+    <span class="rv-sep" aria-hidden="true"></span>
+    <div class="rv-grp" role="group" aria-label="对照">
+      <button type="button" data-mode="redesign" aria-pressed="true">新版</button>
+      <button type="button" data-mode="baseline" aria-pressed="false">原版</button>
+    </div>
+  </nav>
+
+  <main class="rv-stage">
+    <div id="deviceMount"></div>
+  </main>
+
+  <script src="./showcase.js?v=2.10.1"></script>
+  <script>
+    const SCENES = {
+      home:     w => { w.MH?.closeSheets?.(); w.MH?.openHome?.(); },
+      timeline: w => { w.MH?.closeSheets?.(); w.document.querySelector('#viewMTimeline .nx-modes [data-next="events"]')?.click(); },
+      agent:    w => { w.MH?.closeSheets?.(); w.MH?.openAgent?.(); },
+      settings: w => { w.MH?.closeSheets?.(); w.MH?.openSettings?.(); }
+    };
+
+    const state = { mode: 'redesign', width: '402', lang: 'zh', theme: 'light', scene: 'home' };
+    const qs = new URLSearchParams(location.search);
+    if (['redesign', 'baseline'].includes(qs.get('mode'))) state.mode = qs.get('mode');
+    if (['402', '375'].includes(qs.get('width'))) state.width = qs.get('width');
+    if (['zh', 'en', 'ja'].includes(qs.get('lang'))) state.lang = qs.get('lang');
+    if (['light', 'dark'].includes(qs.get('theme'))) state.theme = qs.get('theme');
+    if (SCENES[qs.get('scene')]) state.scene = qs.get('scene');
+
+    let frameEl = null;
+
+    function appUrl() {
+      const p = new URLSearchParams({ frame: '0', v: '0.10.295', theme: state.theme, lang: state.lang });
+      return '../../app.html?' + p.toString() + '#pro20-2weeks';
+    }
+
+    const VIEW_TO_SCENE = {
+      viewMHome: 'home',
+      viewMTimeline: 'timeline',
+      viewMTopics: 'timeline',
+      viewMAgent: 'agent',
+      viewNextSettings: 'settings'
+    };
+
+    function bindIframeSceneSync(doc) {
+      const screen = doc?.getElementById('phoneScreen');
+      if (!screen || screen.dataset.rvSyncBound) return;
+      screen.dataset.rvSyncBound = '1';
+      const syncFromIframe = () => {
+        const act = doc.querySelector('.view-m.active')?.id;
+        const mapped = act && VIEW_TO_SCENE[act];
+        if (mapped && mapped !== state.scene) {
+          state.scene = mapped;
+          renderDock();
+        }
+      };
+      const mo = new MutationObserver(syncFromIframe);
+      mo.observe(screen, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+
+    function injectL1(doc) {
+      if (!doc || !doc.head) return;
+      doc.documentElement.classList.add('sc-framed');
+      doc.documentElement.classList.toggle('hm-redesign', state.mode === 'redesign');
+      if (!doc.getElementById('hmRedesignCss')) {
+        const link = doc.createElement('link');
+        link.id = 'hmRedesignCss';
+        link.rel = 'stylesheet';
+        link.href = 'next/design-system/showcase/redesign-layer.css?v=2.20.6';
+        doc.head.appendChild(link);
+      }
+      if (!doc.getElementById('hmL1Js')) {
+        const sc = doc.createElement('script');
+        sc.id = 'hmL1Js';
+        sc.src = 'next/design-system/showcase/l1-enhance.js?v=2.20.6';
+        doc.body.appendChild(sc);
+      } else {
+        try { frameEl.contentWindow.__hmSyncL1?.(); } catch (_) {}
+      }
+      bindIframeSceneSync(doc);
+    }
+
+    function applyLiveMode() {
+      const doc = frameEl?.contentDocument;
+      if (!doc) return;
+      doc.documentElement.classList.toggle('hm-redesign', state.mode === 'redesign');
+      try { frameEl.contentWindow.__hmSyncL1?.(); } catch (_) {}
+    }
+
+    function mountDevice(reloadIframe = true) {
+      document.body.classList.toggle('sc-dark', state.theme === 'dark');
+      const mount = document.getElementById('deviceMount');
+      if (!frameEl || reloadIframe) {
+        mount.innerHTML = HemoryShowcase.device({
+          theme: state.theme,
+          width: state.width,
+          inner: `<iframe id="liveApp" title="Hemory Next Prototype" src="${appUrl()}" allow="clipboard-write"></iframe>`
+        });
+        frameEl = document.getElementById('liveApp');
+        frameEl.addEventListener('load', () => {
+          injectL1(frameEl.contentDocument);
+          if (state.scene !== 'home' && SCENES[state.scene]) {
+            [280, 700].forEach(ms => setTimeout(() => { try { SCENES[state.scene](frameEl.contentWindow); } catch (_) {} }, ms));
+          }
+        });
+      } else {
+        const dev = mount.querySelector('.sc-device');
+        const screen = mount.querySelector('.sc-screen');
+        const key = state.width === '375' ? '375' : '402';
+        const [w, h] = key === '375' ? [375, 812] : [402, 874];
+        if (dev) dev.dataset.scW = key;
+        if (screen) {
+          screen.dataset.dsTheme = state.theme;
+          screen.dataset.scW = key;
+          screen.style.setProperty('--sc-w', w + 'px');
+          screen.style.setProperty('--sc-h', h + 'px');
+        }
+        applyLiveMode();
+      }
+    }
+
+    function renderDock() {
+      const meDockBtn = document.querySelector('[data-scene="settings"]');
+      if (meDockBtn) meDockBtn.textContent = state.mode === 'redesign' ? '我的' : '设置';
+      document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-current', String(b.dataset.scene === state.scene)));
+      document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+      document.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === state.width)));
+      document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+    }
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.rv-dock button');
+      if (!btn) return;
+      if (btn.dataset.scene) {
+        state.scene = btn.dataset.scene;
+        renderDock();
+        try { SCENES[state.scene]?.(frameEl?.contentWindow); } catch (_) {}
+        return;
+      }
+      if (btn.dataset.mode) { state.mode = btn.dataset.mode; applyLiveMode(); renderDock(); return; }
+      if (btn.dataset.width) { state.width = btn.dataset.width; mountDevice(false); renderDock(); return; }
+      if (btn.dataset.lang) { state.lang = btn.dataset.lang; mountDevice(true); renderDock(); return; }
+      if (btn.dataset.theme) { state.theme = btn.dataset.theme; mountDevice(true); renderDock(); }
+    });
+
+    mountDevice(true);
+    renderDock();
+  </script>
+</body>
+</html>

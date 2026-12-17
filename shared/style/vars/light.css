@@ -1,0 +1,88 @@
+/* 设计变量 — Braun light theme
+   来源：hemory-webapp-braun.html 当前浅色界面 token（v0.6.21 visual port 还原）。
+   冷工业银灰栈，替代旧 cream #F5F4EE 暖体系。
+   只放主题相关变量；theme-invariant 在 base.css，phone layout 在各 surface css。
+   修改本文件 → webapp.html / phone-tabs-layout.html 同步生效。 */
+
+:root {
+  /* Surfaces: cool industrial silver stack
+     v0.6.21：整体底色再压深一点点（bg/panel/sidebar/control 同步下移 ~5/ch，
+     elevated/raised 亮浮起面保持不动 → 卡片/composer 对比反而更清晰）。 */
+  --bg:           #E9ECF0;
+  --bg-panel:     #E1E4E9;
+  --bg-elevated:  #F9FAFC;
+  --bg-raised:    #FFFFFF;
+  --bg-control:   #CBD0D8;
+  --bg-sidebar:   #E1E4E9;
+
+  /* Text */
+  --ink:          #171B22;
+  --ink-soft:     #515966;
+  --ink-mute:     #6E7682;
+
+  /* Borders */
+  --line:         #D2D7DE;
+  --line-soft:    rgba(23, 27, 34, 0.12);
+  --line-strong:  rgba(23, 27, 34, 0.20);
+
+  /* Functional accent */
+  --accent:       #E06A3A;
+  --accent-hover: #CC5F34;
+  --accent-pale:  rgba(224, 106, 58, 0.13);
+
+  --green:        #629A7A;
+  --user-bubble:  #E8EBEF;
+
+  /* 批 102：去掉全 app 顶部深色 graphite 开场面 —— display surface 退役。
+     display-ink* 重绑到亮色 ink 体系（masthead 文字 = 正文同体系）；
+     --display-bg 不再做任何 surface 背景（保留定义仅防漏引用，无消费者）。
+     四主 tab 顶部改「亮色编辑式 masthead」：cream 同纸 + eyebrow + 一条
+     hairline，靠排印/留白/细线分层，不再用色块。 */
+  --display-bg:       var(--bg);
+  --display-ink:      var(--ink);
+  --display-ink-soft: var(--ink-soft);
+  --display-ink-mute: var(--ink-mute);
+
+  /* RGB triplets for rgba(var(--x-rgb), a) */
+  --ink-rgb:      23, 27, 34;
+  --bg-rgb:       233, 236, 240;
+  --accent-rgb:   224, 106, 58;
+  /* 批 262：tag 角色色 RGB triplet（base.css --tag-*-bg 引用）
+     hue 与 §7.4.2 role tuple 同步；dark.css 提供 dark-friendly 浅色版 */
+  --green-rgb:    98, 154, 122;
+  --team-rgb:     92, 116, 162;
+  --family-rgb:   112, 187, 160;
+  --client-rgb:   202, 154, 83;
+  --friend-rgb:   150, 122, 168;
+
+  /* tag 字色 · Layer 2a 关系语义（rel-*）（深色字配浅底，高对比可读）
+     批 284：原 --tag-{role}-fg 改名 --tag-rel-{role}-fg */
+  --tag-rel-team-fg:    #4C6498;
+  --tag-rel-family-fg:  #3F8F6E;
+  --tag-rel-client-fg:  #976B2F;
+  --tag-rel-friend-fg:  #74608A;
+  /* tag 字色 · Layer 2b 主题语义（cat-*）—— 别名到 rel 同 hue */
+  --tag-cat-work-fg:     var(--tag-rel-team-fg);
+  --tag-cat-family-fg:   var(--tag-rel-family-fg);
+  --tag-cat-personal-fg: var(--tag-rel-client-fg);
+  --tag-cat-thought-fg:  var(--tag-rel-friend-fg);
+
+  /* 批 301：frosted 卡下层底色（design-system §7.4.1 frosted 双层范式底层）
+     light 用 48% 白叠在 cream 上提亮做 frosted 浮起感；dark 见 dark.css
+     重定义。原 phone-tabs.css 散布 13 处 `rgba(255,255,255,0.48)` 硬编码，
+     批 301 全量替换 token 化。 */
+  --card-frosted-base:   rgba(255, 255, 255, 0.48);
+
+  /* Material shadows, no glow */
+  --shadow-color: 23, 27, 34;
+  --shadow-card:
+    0 1px 1px rgba(var(--shadow-color), 0.075),
+    0 2px 5px rgba(var(--shadow-color), 0.055);
+  --shadow-composer:
+    0 1px 1px rgba(var(--shadow-color), 0.075),
+    0 16px 38px rgba(var(--shadow-color), 0.08);
+  --shadow-fab:
+    0 1px 2px rgba(var(--shadow-color), 0.11),
+    0 6px 14px rgba(var(--shadow-color), 0.095);
+  --shadow-sheet: 0 -2px 8px rgba(var(--shadow-color), 0.08);
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入其他工具</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · 通用页(批 785,用户提:App 的「更多」还缺一页)
+     App 的 Agent 网格第 10 格是「更多」(mcpPickAgent('')),此前点进去只有端内三步占位 +「示意图」
+     虚框,没有真页面;其余九个工具都有。本页就是那一格的落点,也是官网目录页兜底入口的落点。
+
+     配图**刻意不带任何品牌**:这页讲的是「任何支持 MCP 的工具」,画成某家客户端的样子会误导。
+     故窗内文案一律中性(Chats / New chat / Message…)——「不带品牌」靠的是文案不是配色。
+     皮肤用 sk-dark:其余八页多为深色、App 自身也是深色,浅色窗夹在中间会显得像出错(批 785 实屏所见)。
+
+     内容与其余九页同一条动线(批 755 用户定的三步),差别只在:
+       · 第 1 步不指定具体入口 —— 说清「桌面客户端 / 编辑器里的 AI 面板 / 自己搭的 agent 都算」
+       · 第 3 步的兜底写得更重 —— 通用页面对的正是「可能不会自己动手」的那一类工具,
+         所以「点『查看配置和接入信息』手填」不再是小字附注,而是正经一条退路。
+     新增具体工具教程时,本页不必改;但目录页卡片与 _framework.js 的 NAV 都要记得补那一行。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>其他工具</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入其他工具</div>
+  <p class="tut-intro">你用的工具不在列表里也不要紧——只要它支持 MCP,接法都一样:在它的对话框里粘一句提示词,它自己就配好了。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开你常用 AI 工具的<b>对话界面</b>。</div>
+    <div class="tut-step-sub">桌面客户端、编辑器里的 AI 面板、或者你自己搭的 agent,都算。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">Chats</div>
+          <div class="mw-item cur">New chat</div>
+          <div class="mw-item">History</div>
+          <div class="mw-item">Settings</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message…</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己接好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">它动手前可能让你批准一次,同意即可。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server <span class="mw-mono">hemory</span> ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message…</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">4</span>
+    <div><div class="tut-step-txt">要是它<b>不会自己动手</b>——只能在设置里手动填——就点 Hemory 底部的<b>「查看配置和接入信息」</b>。</div>
+    <div class="tut-step-sub">那里给的是服务地址和 Key 两项,填进它的 MCP 设置即可。有些工具只提供表单、不让 AI 自己改配置,走这条一样能接上。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step4">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-panel-title">Add MCP server</div>
+          <div class="mw-field"><div class="mw-field-lbl">Name</div><div class="mw-input">hemory</div></div>
+          <div class="mw-field"><div class="mw-field-lbl">Server URL</div><div class="mw-input">https://mcp.hemory.app/mcp</div></div>
+          <div class="mw-field"><div class="mw-field-lbl">Authorization</div><div class="mw-input">Bearer hmk_••••••••Dyvn</div></div>
+          <div><span class="mw-btn">Save</span>&nbsp;&nbsp;<span class="mw-btn ghost">Cancel</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

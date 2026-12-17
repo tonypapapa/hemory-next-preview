@@ -1,0 +1,282 @@
+/* ==========================================================================
+   Hemory Next Design System — Semantic Tokens (v1.1 · 封版)
+   一句话基准：「暗室里的一盏绿灯」——纯中性影调底盘，绿色只属于"正在听"。
+   核心原则：
+     1. 纯中性高反差双色底盘（亮 #F4F5F7/#FFFFFF · 暗 #000000/#141518），卡片零描边；
+     2. 绿色职责锁：只给聆听声场、声痕当前光点、Agent 传输脉冲；导航与主按钮一律黑白；
+     3. 封闭标尺：7 档字阶 · 3 档字重 · 圆角 20/14/8/999（+ 弹层顶角 24）· 4px 网格 · 44px 触达；
+     4. 图标与文字一律 100% 不透明实色，禁止用 rgba/opacity 压暗线性图标（交点会二次叠加）。
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+:root {
+  /* ── 1. 字体 ── */
+  --ds-font-sans:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-num:     var(--ds-font-sans);
+  --ds-num-static:   lining-nums proportional-nums; /* 大号静态读数：去掉 1 的衬线底脚 */
+  --ds-num-tabular:  tabular-nums;                  /* 时间戳、刻度、列表对齐数字 */
+
+  /* ── 2. 封闭字阶（7 档）与字重（3 档） ── */
+  --ds-text-hero:     44px; /* 每屏唯一主角读数（首页时长 / 订阅额度） */
+  --ds-text-display:  28px; /* 一级页顶栏标题（中日文光学校正为 26px）/ Bento 大数字 */
+  --ds-text-title:    20px; /* 个人页用户名 / 二级详情 H1 */
+  --ds-text-headline: 17px; /* 区块标题 / 卡片主标题 / 二级顶栏居中标题 */
+  --ds-text-body:     15px; /* 正文 / 列表行 / 引文 / 主按钮 */
+  --ds-text-meta:     13px; /* 时间、分类·时长、辅助说明、分段器、碎语 */
+  --ds-text-micro:    11px; /* 刻度、标签、徽章、底栏文字（实测 10.5px 光学档） */
+
+  --ds-lh-hero:       1.04;
+  --ds-lh-display:    1.15;
+  --ds-lh-title:      1.25;
+  --ds-lh-headline:   1.38;
+  --ds-lh-body:       1.55;
+  --ds-lh-reading:    1.65; /* 长文沉浸阅读行高（回忆 / 整理 / 日报 / MD 文档 / 逐字稿） */
+  --ds-lh-meta:       1.45;
+  --ds-lh-micro:      1.30;
+
+  --ds-ls-hero:      -0.04em;
+  --ds-ls-display:   -0.025em;
+  --ds-ls-title:     -0.02em;
+  --ds-ls-headline:  -0.01em;
+  --ds-ls-body:       0;
+  --ds-ls-micro:     -0.01em;
+
+  --ds-weight-regular:  400;
+  --ds-weight-medium:   500;
+  --ds-weight-semibold: 600;
+
+  /* ── 3. 圆角（4 档封闭 + 弹层顶角） ── */
+  --ds-radius-lg:    20px;  /* 主卡片、分组容器、时间轴卡 */
+  --ds-radius-md:    14px;  /* 图标盘、输入框、提示块、日期格 */
+  --ds-radius-sm:    8px;   /* 同心内角、小微控件 */
+  --ds-radius-pill:  999px; /* 胶囊、CTA、底栏、聆听胶囊、标签 */
+  --ds-radius-sheet: 24px;  /* 仅底部弹层顶部两角 */
+
+  /* ── 4. 间距与布局 ── */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+
+  --ds-page-x:         20px;      /* 全站唯一页边距（左右铅垂双轴） */
+  --ds-card-pad:       16px 18px; /* 标准浮卡内边距 */
+  --ds-section-gap:    30px;      /* L1 区块间距（组内 8–12px，比值 ≥ 1:2.5） */
+  --ds-group-gap:      20px;      /* 设置/列表分组间距 */
+  --ds-touch-min:      44px;
+  --ds-nav-h:          68px;      /* 一级顶栏（滚动收拢至 56px） */
+  --ds-nav-h-compact:  56px;      /* 一级收拢态 / 二级顶栏 */
+  --ds-content-bottom: 112px;     /* 有悬浮底栏页面的内容底部留白 */
+
+  /* ── 4.1 悬浮底栏几何 ── */
+  --ds-tabbar-h:       64px;
+  --ds-tabbar-x:       16px;  /* 距屏幕左右 */
+  --ds-tabbar-bottom:  22px;  /* 距屏幕底（避让 Home 指示条） */
+  --ds-tabbar-pad:     4px;   /* 内边距 = 选中胶囊四边等距 */
+  --ds-tabbar-island:  10px;  /* 双岛间距 */
+  --ds-tab-gap:        5px;   /* 图标与文字间距 */
+  --ds-tab-icon:       20px;
+
+  /* ── 5. 动效 ── */
+  --ds-dur-fast:    140ms;
+  --ds-dur-base:    240ms;
+  --ds-dur-spring:  340ms;
+  --ds-ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease-spring: cubic-bezier(0.28, 1.18, 0.36, 1); /* 底栏胶囊滑动、浮钮出现 */
+  --ds-ease-press:  cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── 5.1 图标 ── */
+  --ds-icon-xs:            14px;
+  --ds-icon-sm:            16px;
+  --ds-icon-md:            20px;
+  --ds-icon-lg:            22px;
+  --ds-icon-stroke:        1.65;
+  --ds-icon-stroke-active: 2.05;
+
+  /* ── 5.2 Z-index ── */
+  --ds-z-content:        1;
+  --ds-z-sticky:         6;
+  --ds-z-modes:          7;
+  --ds-z-navbar:         9;
+  --ds-z-panel-backdrop: 21;
+  --ds-z-panel:          22;
+  --ds-z-scrim-bottom:   32; /* 底部渐隐托底 */
+  --ds-z-tabbar:         36;
+  --ds-z-fab:            37;
+  --ds-z-flight:         45;
+  --ds-z-sheet:          60;
+  --ds-z-toast:          80;
+
+  /* ── 5.3 交互状态 ── */
+  --ds-press-weak:        rgba(22, 28, 31, 0.04);
+  --ds-press-medium:      rgba(22, 28, 31, 0.07);
+  --ds-press-on-dark:     rgba(255, 255, 255, 0.14);
+  --ds-press-scale:       0.93;
+  --ds-disabled-opacity:  0.42;
+  --ds-focus-ring:        2px solid var(--ds-ink);
+
+  /* ── 6. 浅色主题 ── */
+  --ds-bg:             #F4F5F7;
+  --ds-surface:        #FFFFFF;
+  --ds-surface-muted:  #E6E8EC;
+  --ds-surface-tint:   rgba(93, 138, 20, 0.085);
+  --ds-wash:           none;
+
+  --ds-ink:            #0E1114; /* 17.4:1 on bg */
+  --ds-ink-reading:    #22282E; /* 14.6:1 on surface · 浅色长文温润深砚灰 */
+  --ds-ink-secondary:  #464E56; /* 7.8:1 */
+  --ds-ink-muted:      #5E6770; /* 5.3:1 */
+
+  --ds-icon-default:   #6B737E; /* 列表行图标 4.8:1 on surface */
+  --ds-icon-chevron:   #8A929C; /* 行尾箭头 ≥ 3:1 */
+  --ds-tab-inactive:   #6C747F; /* 底栏未选中 4.7:1 on glass */
+  --ds-tab-active:     #0E1114;
+
+  --ds-cta-bg:         #0E1114;
+  --ds-cta-fg:         #FFFFFF;
+
+  --ds-line-subtle:    rgba(14, 17, 20, 0.065);
+  --ds-line-crisp:     rgba(14, 17, 20, 0.125);
+  --ds-line-strong:    rgba(14, 17, 20, 0.20);
+
+  --ds-card-border:    0 none;
+  --ds-card-shadow:    0 2px 10px rgba(14, 17, 20, 0.038), 0 1px 2px rgba(14, 17, 20, 0.02);
+  --ds-fab-shadow:     0 10px 24px -6px rgba(15, 20, 24, 0.22), 0 2px 6px rgba(15, 20, 24, 0.08);
+  --ds-scrim:          rgba(14, 17, 20, 0.36);
+
+  /* 材质：悬浮玻璃（底栏） */
+  --ds-glass-bg:       rgba(255, 255, 255, 0.86);
+  --ds-glass-filter:   blur(28px) saturate(190%);
+  --ds-glass-shadow:   0 18px 36px -10px rgba(15, 20, 24, 0.18), 0 6px 14px -4px rgba(15, 20, 24, 0.10), 0 -3px 14px -4px rgba(15, 20, 24, 0.065), 0 1px 2px rgba(15, 20, 24, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 2px rgba(15, 20, 24, 0.04);
+  --ds-glass-rim:      linear-gradient(180deg, rgba(15, 20, 24, 0.085) 0%, rgba(15, 20, 24, 0.10) 50%, rgba(15, 20, 24, 0.15) 100%);
+  --ds-tab-pill:       rgba(14, 17, 20, 0.078);
+  --ds-tab-pill-rim:   none;
+  /* 材质：黑曜石（回忆圆钮、头像、Hemory 徽章） */
+  --ds-obsidian:       #14171B;
+  --ds-obsidian-fg:    #F7F8FA;
+  --ds-obsidian-rim:   linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 82%);
+  /* 材质：器物凹槽（声痕看板） */
+  --ds-well:           linear-gradient(180deg, #E7E9EC 0%, #ECEEF0 100%);
+  --ds-well-shadow:    inset 0 1px 1.5px rgba(15, 20, 24, 0.045);
+
+  /* ── 7. 信号色 ── */
+  --ds-accent:         #5D8A14;
+  --ds-accent-hover:   #4E7610;
+  --ds-brand:          #4B7315;
+  --ds-accent-soft:    rgba(93, 138, 20, 0.10);
+  --ds-on-accent:      #FFFFFF;
+  --ds-chart-fill:     rgba(93, 138, 20, 0.055);
+
+  --ds-live:           #3D947E;
+  --ds-warn:           #B57D18;
+  --ds-warn-soft:      rgba(181, 125, 24, 0.12);
+  --ds-danger:         #D04437;
+  --ds-danger-soft:    rgba(208, 68, 55, 0.11);
+
+  /* 对话分类色（色板 C 浅色透亮版：绕开绿色 6 色相均匀排布，浅底清透不沉重） */
+  --ds-cat-learning:   #28A8B8;
+  --ds-cat-work:       #5B8FF0;
+  --ds-cat-meeting:    #7F66D6;
+  --ds-cat-social:     #DF6B9F;
+  --ds-cat-chitchat:   #E5735C;
+  --ds-cat-meal:       #E0B434;
+  --ds-watermark-mix:  56%;
+
+  /* 聆听胶囊 */
+  --ds-listen-bg:      #1C2023;
+  --ds-listen-fg:      #F3F5F6;
+  --ds-listen-sub:     #A0A8AE;
+  --ds-listen-dot:     #A6DB4E;
+  --ds-listen-glow:    #7AB234;
+  --ds-listen-border:  rgba(255, 255, 255, 0.08);
+  --ds-listen-stop-bg: rgba(255, 255, 255, 0.07);
+  --ds-listen-stop-fg: #FFB4AB;
+  --ds-toggle-off:     #7A848B;
+
+  --ds-tag-bg:         rgba(22, 28, 31, 0.055);
+  --ds-tag-fg:         #465056;
+}
+
+/* ── 8. 深色主题（OLED 纯黑 × 无描边锻面卡 × 瓷白字） ── */
+:root[data-theme="night"],
+[data-ds-theme="dark"] {
+  --ds-bg:             #000000;
+  --ds-surface:        #141518;
+  --ds-surface-muted:  #1E2024;
+  --ds-surface-tint:   rgba(150, 204, 71, 0.08);
+  --ds-wash:           none;
+
+  --ds-ink:            #F7F8FA; /* 19.8:1 on bg */
+  --ds-ink-reading:    #DCE1E8; /* 13.1:1 on surface / 15.1:1 on OLED #000 · 深色长文柔光防眩 */
+  --ds-ink-secondary:  #A3AAB2; /* 9.0:1 */
+  --ds-ink-muted:      #767E87; /* 5.1:1 */
+
+  --ds-icon-default:   #959CA6; /* 6.6:1 on surface */
+  --ds-icon-chevron:   #6D7580; /* 3.9:1 */
+  --ds-tab-inactive:   #7D848F; /* 5.6:1 */
+  --ds-tab-active:     #F7F8FA;
+
+  --ds-cta-bg:         #F7F8FA;
+  --ds-cta-fg:         #000000;
+
+  --ds-line-subtle:    rgba(255, 255, 255, 0.075);
+  --ds-line-crisp:     rgba(255, 255, 255, 0.12);
+  --ds-line-strong:    rgba(255, 255, 255, 0.22);
+
+  --ds-card-border:    0 none;
+  --ds-card-shadow:    none;
+  --ds-fab-shadow:     0 16px 40px -6px rgba(0, 0, 0, 0.92), 0 4px 12px rgba(0, 0, 0, 0.65);
+  --ds-scrim:          rgba(0, 0, 0, 0.62);
+
+  --ds-glass-bg:       rgba(11, 12, 15, 0.84);
+  --ds-glass-filter:   blur(32px) saturate(195%);
+  --ds-glass-shadow:   0 16px 40px -6px rgba(0, 0, 0, 0.92), 0 4px 12px rgba(0, 0, 0, 0.65);
+  --ds-glass-rim:      linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 76%);
+  --ds-tab-pill:       rgba(255, 255, 255, 0.075);
+  --ds-tab-pill-rim:   inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+  --ds-obsidian:       rgba(16, 18, 22, 0.90);
+  --ds-obsidian-fg:    #F7F8FA;
+  --ds-obsidian-rim:   linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.045) 36%, rgba(255, 255, 255, 0) 76%);
+  --ds-well:           #0B0D0F;
+  --ds-well-shadow:    inset 0 1px 3px rgba(0, 0, 0, 0.62), 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --ds-accent:         #96CC47;
+  --ds-accent-hover:   #A8DB5B;
+  --ds-brand:          #96CC47;
+  --ds-accent-soft:    rgba(150, 204, 71, 0.13);
+  --ds-on-accent:      #0D1405;
+  --ds-chart-fill:     rgba(150, 204, 71, 0.08);
+
+  --ds-live:           #5BB89E;
+  --ds-warn:           #E0A842;
+  --ds-warn-soft:      rgba(224, 168, 66, 0.15);
+  --ds-danger:         #EE7D74;
+  --ds-danger-soft:    rgba(238, 125, 116, 0.15);
+
+  --ds-cat-learning:   #3FC4D3;
+  --ds-cat-work:       #8DB5FA;
+  --ds-cat-meeting:    #8A6CE8;
+  --ds-cat-social:     #F7A0D0;
+  --ds-cat-chitchat:   #EE6E5E;
+  --ds-cat-meal:       #F5DC80;
+  --ds-watermark-mix:  32%;
+
+  --ds-listen-bg:      #0B0D0F;
+  --ds-listen-fg:      #F7F8FA;
+  --ds-listen-sub:     #9BA3AA;
+  --ds-listen-dot:     #A6DB4E;
+  --ds-listen-glow:    #7CB634;
+  --ds-listen-border:  rgba(255, 255, 255, 0.14);
+  --ds-listen-stop-bg: rgba(255, 255, 255, 0.08);
+  --ds-listen-stop-fg: #FFB4AB;
+  --ds-toggle-off:     #545C64;
+  --ds-press-weak:     rgba(255, 255, 255, 0.05);
+  --ds-press-medium:   rgba(255, 255, 255, 0.09);
+
+  --ds-tag-bg:         rgba(255, 255, 255, 0.08);
+  --ds-tag-fg:         #A8B0B8;
+}

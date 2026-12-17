@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 Claude</title>
+<!-- 接入教程 · Claude(A 类:能自己动手配置)
+     批 736-744 成稿,批 745 改用共用框架(_framework.css/js)。
+     三张配图=Claude 客户端界面重绘,临摹 claude.com/product/claude-code 官方产品图,
+     内容为演示数据(官方假人 Susan Sample 系),不含任何用户数据。 -->
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>Claude</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 Claude</div>
+  <p class="tut-intro">本教程按 Claude 客户端的 Code 模式编写——它能自己动手完成配置;网页版/手机 App 暂不支持这种自动接入。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开 Claude 客户端,顶部切到 <b>Code</b> 模式。</div>
+    <div class="tut-step-sub">入口在侧边栏顶部的「Home | Code」切换,点右边的 Code。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body">
+        <div class="mw-side">
+          <div class="mw-seg"><span>⌂ Home</span><span class="on">&lt;/&gt; Code
+            <svg class="mw-cursor" viewBox="0 0 24 24"><path d="M5 2 L19 12 L12 13.5 L9.5 21 Z" fill="#1F1E1D" stroke="#FFFFFF" stroke-width="1.6"/></svg>
+          </span></div>
+          <div class="mw-item">＋ New session</div>
+          <div class="mw-item">⚡ Routines</div>
+          <div class="mw-item">▤ Customize</div>
+          <div class="mw-item dim">⌄ More</div>
+          <div class="mw-cap">Scheduled</div>
+          <div class="mw-item">🕐 Weekly dependency audit</div>
+          <div class="mw-cap">Recents</div>
+          <div class="mw-item">Fix the double-charge bug…</div>
+          <div class="mw-item">Explain what this repo does</div>
+          <div class="mw-user"><span>◦ Susan Sample</span><span>⚙</span></div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Describe a task or ask a question</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>Auto　＋　🎙</span><span>Opus</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部「复制提示词」,粘贴进 Code 的输入框并回车。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:230px">
+        <div class="mw-main" style="padding-left:16px">
+          <div class="mw-crumb"><b>New session</b></div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>Auto　＋　🎙</span><span>Opus</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">等它自己配好——Claude 会新增名为 hemory 的连接,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">看到它答出一条你的记忆,就接好了。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:250px">
+        <div class="mw-main" style="padding-left:16px">
+          <div class="mw-crumb"><b>Connect hemory memory vault</b></div>
+          <div class="mw-bubble">Please connect hemory as my memory vault (add an MCP server)…</div>
+          <div class="mw-toolline">Added MCP server "hemory" ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…" You can now ask me about anything in your memory — try "What did we talk about last week?"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Describe a task or ask a question</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

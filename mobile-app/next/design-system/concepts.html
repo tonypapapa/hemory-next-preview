@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory Next · 定型首页双底栏对照 & 全功能 Agent 改版小样</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <script src="../../../shared/vendor/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #E8EAEE; color: #161C1F;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.wb-dark { background: #0C0E10; color: #E5E8EB; }
+
+    /* 顶部控制栏 */
+    .wb-bar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 18px; padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(22, 28, 31, 0.08);
+    }
+    body.wb-dark .wb-bar { background: rgba(18, 20, 22, 0.92); border-bottom-color: rgba(255,255,255,0.08); }
+    .wb-brand { display: flex; align-items: center; gap: 10px; }
+    .wb-badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: #161C1F; color: #FFFFFF; font-size: 11px; font-weight: 600;
+    }
+    body.wb-dark .wb-badge { background: #96CC47; color: #121B08; }
+    .wb-title { font-size: 15px; font-weight: 600; }
+    .wb-sub { font-size: 12px; color: #6C757B; }
+    body.wb-dark .wb-sub { color: #8C959E; }
+    .wb-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .wb-seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: rgba(22, 28, 31, 0.07); gap: 2px;
+    }
+    body.wb-dark .wb-seg { background: rgba(255,255,255,0.08); }
+    .wb-seg button {
+      border: 0; background: transparent; color: inherit;
+      font: 500 12.5px/1 inherit; padding: 7px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .wb-seg button[aria-pressed="true"] {
+      background: #FFFFFF; color: #161C1F; font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    body.wb-dark .wb-seg button[aria-pressed="true"] { background: #2A2F34; color: #FFFFFF; }
+
+    .wb-main { max-width: 1320px; margin: 0 auto; padding: 22px 20px 64px; }
+    [hidden] { display: none !important; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 460px));
+      justify-content: center; gap: 36px; align-items: start;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .col-head {
+      width: 100%; max-width: 418px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px;
+    }
+    .col-tag {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #161C1F; color: #FFFFFF; white-space: nowrap; flex: none;
+    }
+    body.wb-dark .col-tag { background: #E5E8EB; color: #121416; }
+    .col-name { font-size: 15px; font-weight: 600; }
+    .col-note {
+      width: 100%; max-width: 418px; padding: 13px 15px; border-radius: 14px;
+      background: rgba(255,255,255,0.84); border: 1px solid rgba(22,28,31,0.08);
+      font-size: 13px; line-height: 1.55; color: #465056;
+    }
+    body.wb-dark .col-note { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: #A6AEB5; }
+    .col-note strong { color: inherit; font-weight: 600; }
+
+    /* 手机壳（动态切换 375px / 402px 内容宽） */
+    .phone-shell {
+      padding: 8px; border-radius: 46px; background: #141719;
+      box-shadow: 0 22px 48px -18px rgba(15, 20, 24, 0.36), 0 4px 14px rgba(15, 20, 24, 0.14);
+    }
+    .phone {
+      position: relative; width: var(--sim-w, 402px); height: 780px; border-radius: 38px; overflow: hidden;
+      background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-sans);
+      display: flex; flex-direction: column;
+    }
+    /* 严格零黄光：仅右上角极克制绿系呼吸光（同 DS v1.0 --ds-wash） */
+    .phone.home-wash::before {
+      content: ''; position: absolute; inset: 0 0 auto; height: 240px;
+      background: var(--ds-wash); pointer-events: none; z-index: 0;
+    }
+
+    /* 状态栏 & 顶栏 */
+    .p-status {
+      position: relative; z-index: 3; height: 44px; padding: 12px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none;
+    }
+    .p-island { width: 96px; height: 26px; border-radius: 999px; background: #0C0E0E; }
+    .p-nav {
+      position: relative; z-index: 3; height: 62px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
+    }
+    .p-wordmark { font-size: 24px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .p-wordmark .o { color: var(--ds-accent); }
+    .p-title-lg { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+
+    /* 招牌聆听胶囊（纯中性深底 + 动态不透明度点阵） */
+    .p-listen {
+      position: relative; height: 46px; padding: 0 12px 0 15px; border-radius: 999px;
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      display: flex; align-items: center; gap: 10px; overflow: hidden; flex: none;
+    }
+    .p-listen-copy { display: flex; flex-direction: column; gap: 1px; }
+    .p-listen-copy b { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .p-listen-copy span { font-size: 11px; color: var(--ds-listen-sub); font-variant-numeric: tabular-nums; }
+    .dither-canvas { display: block; flex: none; }
+
+    /* 滚动主体 */
+    .p-body {
+      position: relative; z-index: 2; flex: 1; overflow-y: auto; scrollbar-width: none;
+      padding: 6px 20px 104px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .p-body.with-docked-fab { padding-bottom: 134px; }
+    .p-body::-webkit-scrollbar { display: none; }
+
+    /* 纯中性高阶影调卡片（零黄偏！） */
+    .p-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 16px 18px;
+    }
+    .eyebrow { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .h1-day { margin: 2px 0 12px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    }
+    .sec-head-btn {
+      display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0;
+      color: var(--ds-ink); font: 600 18px/1.3 var(--ds-font-sans); letter-spacing: -0.015em; cursor: pointer;
+    }
+    .sec-head-btn svg { color: var(--ds-ink-muted); }
+    .sec-more { font-size: 13px; color: var(--ds-ink-muted); display: inline-flex; align-items: center; gap: 2px; }
+
+    /* 首页样式 1 声痕带 */
+    .rhythm-card { padding: 14px 16px 12px; }
+    .rhythm-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .rhythm-num { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .rhythm-num small { font-size: 13px; font-weight: 400; color: var(--ds-ink-secondary); margin: 0 5px 0 2px; }
+    .rhythm-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* 鲜活原话卡（纯白/纯炭，零黄偏） */
+    .quote-who { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ds-ink-muted); margin-bottom: 8px; }
+    .speaker-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-weight: 500;
+    }
+    .quote-text { font-size: 17px; font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; color: var(--ds-ink); margin-bottom: 10px; }
+    .quote-sub { font-size: 13px; color: var(--ds-ink-muted); display: flex; align-items: center; justify-content: space-between; }
+
+    /* 人物独立入口卡 */
+    .people-card {
+      display: flex; align-items: center; gap: 12px; padding: 15px 16px;
+      border-radius: var(--ds-radius-lg); background: var(--ds-surface-tint);
+      border: 1px solid color-mix(in srgb, var(--ds-accent) 16%, transparent);
+    }
+    .people-icon { color: var(--ds-brand); flex: none; display: grid; place-items: center; }
+
+    /* 首页下方「连接 Agent」卡片（不占首屏） */
+    .home-agent-card {
+      display: flex; flex-direction: column; gap: 12px;
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); padding: 16px 18px;
+    }
+    .home-agent-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .home-agent-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+    .agent-mini-badge {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--ds-bg); border: 1px solid var(--ds-line-subtle);
+      display: grid; place-items: center; flex: none;
+    }
+    .cta-btn {
+      width: 100%; min-height: 44px; border-radius: 999px; border: 0;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      font: 600 14px/1 var(--ds-font-sans); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer;
+    }
+
+    /* ── 底栏形态 A：传统贴底栏 + 右下角悬浮「回忆」胶囊 ── */
+    .tabbar-docked {
+      position: absolute; inset: auto 0 0; z-index: 15;
+      height: 76px; padding: 6px 10px 20px;
+      background: var(--ds-surface); border-top: 1px solid var(--ds-line-subtle);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .fab-above-docked {
+      position: absolute; right: 20px; bottom: 88px; z-index: 16;
+      height: 46px; padding: 0 18px 0 14px; border-radius: 999px;
+      background: var(--ds-surface); border: var(--ds-card-border);
+      box-shadow: var(--ds-fab-shadow); color: var(--ds-ink);
+      display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600;
+    }
+    .fab-above-docked svg { color: var(--ds-brand); }
+
+    /* ── 底栏形态 C 精修：双岛浮动 Dock（纯图标居中，多语言零裁切） ── */
+    .floating-scrim {
+      position: absolute; inset: auto 0 0; height: 98px; z-index: 14; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--ds-bg) 84%, transparent) 50%, var(--ds-bg) 100%);
+    }
+    .floating-dock-row {
+      position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 16;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .floating-nav-pill {
+      flex: 1; min-width: 0; height: 56px; padding: 4px 5px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    [data-ds-theme="dark"] .floating-nav-pill {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .floating-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border-radius: 999px; color: var(--ds-ink-muted); font-size: 10.5px; font-weight: 500;
+      letter-spacing: -0.01em; min-width: 0; padding: 0 2px;
+    }
+    .floating-tab.active {
+      background: var(--ds-tag-bg); color: var(--ds-brand); font-weight: 600;
+    }
+    .floating-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    /* C1：双岛同源玻璃圆钮（浅底白玻璃 + 绿标 / 深底炭玻璃 + 亮绿标，纯图标居中） */
+    .floating-recall-orb {
+      width: 56px; height: 56px; border-radius: 999px; flex: none;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      color: var(--ds-brand);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    [data-ds-theme="dark"] .floating-recall-orb {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    /* C2：品牌绿强调圆钮（纯图标居中，高对比度但不与黑边框粘连） */
+    .floating-recall-orb.accent {
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      border-color: color-mix(in srgb, var(--ds-accent) 70%, transparent);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--ds-accent) 34%, transparent), 0 1px 3px rgba(15, 20, 24, 0.08);
+    }
+    [data-ds-theme="dark"] .floating-recall-orb.accent {
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      box-shadow: 0 8px 24px rgba(150, 204, 71, 0.24);
+    }
+    .floating-recall-orb svg { display: block; }
+    .home-indicator {
+      position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 18;
+      width: 120px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ds-ink) 26%, transparent);
+    }
+
+    .tab-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--ds-ink-muted); font-size: 11px; font-weight: 500;
+    }
+    .tab-item.active { color: var(--ds-brand); font-weight: 600; }
+
+    /* ── 画板 2：保留全量能力的 Agent 页（多账号 OAuth + 多连接 MCP + 改名） ── */
+    .bridge-strip {
+      height: 54px; padding: 0 14px; border-radius: var(--ds-radius-md);
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .conn-list {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); overflow: hidden;
+    }
+    .conn-row {
+      padding: 13px 16px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--ds-line-subtle); min-height: 56px;
+    }
+    .conn-row:last-child { border-bottom: 0; }
+    .conn-main { flex: 1; min-width: 0; }
+    .conn-name-line { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-accent); flex: none; }
+    .conn-kind {
+      padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 500;
+      background: var(--ds-tag-bg); color: var(--ds-ink-muted); flex: none;
+    }
+    .conn-sub { font-size: 12px; color: var(--ds-ink-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .conn-sub.expired { color: var(--ds-danger); }
+    .conn-action-sm {
+      min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ds-line-crisp);
+      background: transparent; color: var(--ds-ink-secondary); font: 500 12px/1 var(--ds-font-sans);
+      cursor: pointer; white-space: nowrap;
+    }
+    .conn-action-sm.danger { color: var(--ds-danger); border-color: color-mix(in srgb, var(--ds-danger) 28%, transparent); }
+    .rename-btn {
+      border: 0; background: none; color: var(--ds-ink-muted); padding: 4px; cursor: pointer;
+      display: inline-flex; align-items: center;
+    }
+    .mcp-grid-3 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
+    }
+    .mcp-tile {
+      position: relative; min-height: 74px; padding: 12px 8px;
+      border-radius: var(--ds-radius-md); background: var(--ds-surface);
+      border: var(--ds-card-border); box-shadow: var(--ds-card-shadow);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      text-align: center; color: var(--ds-ink); cursor: pointer;
+    }
+    .mcp-tile-plus {
+      position: absolute; top: 8px; right: 8px; color: var(--ds-ink-muted);
+    }
+    .mcp-tile-icon {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--ds-bg);
+      display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ds-ink);
+    }
+    .mcp-tile-name { font-size: 12.5px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header class="wb-bar">
+    <div class="wb-brand">
+      <span class="wb-badge">规范君 · v2.1 精修版</span>
+      <div>
+        <div class="wb-title">方案 C 双岛浮动 Dock 精修（多语言纯图标圆钮）&amp; 全功能 Agent</div>
+        <div class="wb-sub">支持实时切 375px / 402px、中 / 英 / 日三语、浅 / 深色 · 对比 C1 同源玻璃圆钮 vs C2 品牌绿强调圆钮</div>
+      </div>
+    </div>
+
+    <div class="wb-controls">
+      <div class="wb-seg" role="group" aria-label="画板">
+        <button data-board="home" aria-pressed="true">画板 1 · 方案 C 双岛精修（C1 vs C2）</button>
+        <button data-board="agent" aria-pressed="false">画板 2 · 全功能 Agent 页</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="屏宽">
+        <button data-width="402" aria-pressed="true">402px 常规</button>
+        <button data-width="375" aria-pressed="false">375px 下限</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="语言">
+        <button data-lang="zh" aria-pressed="true">中文</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+        <button data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="主题">
+        <button data-theme="light" aria-pressed="true">浅色</button>
+        <button data-theme="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wb-main">
+    <section id="boardHome" class="grid-2"></section>
+    <section id="boardAgent" class="grid-2" hidden></section>
+  </main>
+
+  <script>
+    const state = { board: 'home', width: '402', lang: 'zh', theme: 'light' };
+    const params = new URLSearchParams(location.search);
+    if (['home', 'agent'].includes(params.get('board'))) state.board = params.get('board');
+    if (['375', '402'].includes(params.get('width'))) state.width = params.get('width');
+    if (['zh', 'en', 'ja'].includes(params.get('lang'))) state.lang = params.get('lang');
+    if (['light', 'dark'].includes(params.get('theme'))) state.theme = params.get('theme');
+
+    const COPY = {
+      zh: {
+        home: '首页', timeline: 'Timeline', agent: 'Agent', settings: '设置', recall: '回忆',
+        listening: '正在聆听', listenSub: '今日 8 小时', date: '4月30日 · 星期四', today: '今日记忆',
+        hr: '小时', min: '分', segCount: '8 段对话 · 今日声痕', now: '现在',
+        highlight: '刚刚聊到的重点', all8: '全部 8 段',
+        quote: '“樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。”',
+        quoteTitle: '和田中聊日本上线时机',
+        brief: '日报', briefDate: '2026年4月29日',
+        briefBody: '产品继续聚焦聆听、检索与召回；确认日本首发定价与代理节奏。',
+        people: '人物', peopleMain: '已标记 22 位人物', peopleSub: '7 位待标记，其中 2 位新发现',
+        connectAgent: '连接 Agent', gptTitle: '在 ChatGPT 中使用 Hemory',
+        gptBody: '授权后在 ChatGPT 里直接查找、整理和追问你的记忆，支持多账号授权。',
+        gptCta: '连接 ChatGPT'
+      },
+      en: {
+        home: 'Home', timeline: 'Timeline', agent: 'Agent', settings: 'Settings', recall: 'Recall',
+        listening: 'Listening', listenSub: '8h today', date: 'Thursday, Apr 30', today: 'Today’s memories',
+        hr: 'hr', min: 'min', segCount: '8 memories · trace', now: 'Now',
+        highlight: 'Latest highlight', all8: 'All 8',
+        quote: '“Launching before cherry blossom season is ideal — lock channel pricing first.”',
+        quoteTitle: 'Japan launch timing with Tanaka',
+        brief: 'Daily brief', briefDate: 'Apr 29, 2026',
+        briefBody: 'Focused on listening, retrieval, and recall; aligned on Japan launch pricing.',
+        people: 'People', peopleMain: '22 people labeled', peopleSub: '7 to label, including 2 new',
+        connectAgent: 'Connect Agent', gptTitle: 'Use Hemory in ChatGPT',
+        gptBody: 'Search and recall your conversations directly in ChatGPT. Multi-account ready.',
+        gptCta: 'Connect ChatGPT'
+      },
+      ja: {
+        home: 'ホーム', timeline: 'Timeline', agent: 'Agent', settings: '設定', recall: '思い出す',
+        listening: 'リスニング中', listenSub: '今日 8時間', date: '4月30日・木曜日', today: '今日の記憶',
+        hr: '時間', min: '分', segCount: '記憶 8 件・声の軌跡', now: '現在',
+        highlight: '直近のハイライト', all8: '全 8 件',
+        quote: '「桜の季節前にリリースできればベスト。まず代理店の価格帯を固めよう。」',
+        quoteTitle: '田中さんと日本リリースの時期を相談',
+        brief: '日報', briefDate: '2026年4月29日',
+        briefBody: 'リスニング、検索、リコール体験に注力。日本向け初回の価格帯と代理店進行を確認。',
+        people: '人物', peopleMain: '22 人の人物をラベル済み', peopleSub: '7 人がラベル付け待ち（新たに 2 人）',
+        connectAgent: 'Agent を接続', gptTitle: 'ChatGPT で Hemory を使う',
+        gptBody: '認証すると ChatGPT から過去の記憶を直接検索・整理できます。複数アカウント対応。',
+        gptCta: 'ChatGPT に接続'
+      }
+    };
+
+    const ic = (name, size = 18) => `<i data-lucide="${name}" width="${size}" height="${size}" aria-hidden="true"></i>`;
+    const tr = k => COPY[state.lang][k];
+
+    function listenPillHtml() {
+      return `
+        <div class="p-listen">
+          <div class="p-listen-copy"><b>${tr('listening')}</b><span>${tr('listenSub')}</span></div>
+          <canvas class="dither-canvas" data-dither="pill" width="42" height="28"></canvas>
+        </div>
+      `;
+    }
+
+    function homeBodyHtml(withDockedFab) {
+      return `
+        <div class="p-nav"><div class="p-wordmark">Hem<span class="o">o</span>ry</div>${listenPillHtml()}</div>
+        <div class="p-body ${withDockedFab ? 'with-docked-fab' : ''}" data-home-scroll>
+          <div>
+            <div class="eyebrow">${tr('date')}</div>
+            <h2 class="h1-day">${tr('today')}</h2>
+            <div class="p-card rhythm-card">
+              <div class="rhythm-top">
+                <div class="rhythm-num">6<small>${tr('hr')}</small>05<small>${tr('min')}</small></div>
+                <span class="eyebrow">${tr('segCount')}</span>
+              </div>
+              <canvas class="dither-canvas" data-dither="rhythm" width="320" height="44" style="width:100%;height:44px"></canvas>
+              <div class="rhythm-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>${tr('now')}</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <button class="sec-head-btn">${tr('highlight')} ${ic('chevron-right', 16)}</button>
+              <span class="sec-more">${tr('all8')}</span>
+            </div>
+            <div class="p-card">
+              <div class="quote-who"><span class="speaker-pill">田中 · Sarah</span><span>19:00 – 19:30</span></div>
+              <div class="quote-text">${tr('quote')}</div>
+              <div class="quote-sub"><span>${tr('quoteTitle')}</span>${ic('chevron-right', 15)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <button class="sec-head-btn">${tr('brief')} ${ic('chevron-right', 16)}</button>
+            </div>
+            <div class="p-card">
+              <div style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;margin-bottom:6px">${tr('briefDate')} <span style="width:6px;height:6px;border-radius:50%;background:var(--ds-danger)"></span></div>
+              <div style="font-size:14.5px;line-height:1.55;color:var(--ds-ink-secondary)">${tr('briefBody')}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <button class="sec-head-btn">${tr('people')} ${ic('chevron-right', 16)}</button>
+            </div>
+            <div class="people-card">
+              <span class="people-icon">${ic('users-round', 22)}</span>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:16px;font-weight:600">${tr('peopleMain')}</div>
+                <div style="font-size:13px;color:var(--ds-ink-secondary);margin-top:2px">${tr('peopleSub')}</div>
+              </div>
+              ${ic('chevron-right', 16)}
+            </div>
+          </div>
+
+          <!-- 首屏之下的「连接 Agent」卡片（带可跳转标题） -->
+          <div>
+            <div class="sec-head">
+              <button class="sec-head-btn" data-jump-agent>${tr('connectAgent')} ${ic('chevron-right', 16)}</button>
+            </div>
+            <div class="home-agent-card">
+              <div class="home-agent-top">
+                <div class="home-agent-brand">
+                  <span class="agent-mini-badge">${ic('sparkles', 16)}</span>
+                  <span>${tr('gptTitle')}</span>
+                </div>
+                <canvas class="dither-canvas" data-dither="mini" width="34" height="16"></canvas>
+              </div>
+              <div style="font-size:14px;line-height:1.5;color:var(--ds-ink-secondary)">${tr('gptBody')}</div>
+              <button class="cta-btn">${tr('gptCta')} ${ic('arrow-up-right', 15)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function navDockedHtml(active) {
+      return `
+        <div class="fab-above-docked">${ic('message-square-plus', 19)}<span>${tr('recall')}</span></div>
+        <nav class="tabbar-docked">
+          <div class="tab-item ${active==='home'?'active':''}">${ic('house', 20)}<span>${tr('home')}</span></div>
+          <div class="tab-item ${active==='timeline'?'active':''}">${ic('history', 20)}<span>${tr('timeline')}</span></div>
+          <div class="tab-item ${active==='agent'?'active':''}">${ic('bot', 20)}<span>${tr('agent')}</span></div>
+          <div class="tab-item ${active==='settings'?'active':''}">${ic('settings-2', 20)}<span>${tr('settings')}</span></div>
+        </nav>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function navFloatingDockHtml(active, orbVariant = 'glass') {
+      return `
+        <div class="floating-scrim"></div>
+        <div class="floating-dock-row">
+          <nav class="floating-nav-pill">
+            <div class="floating-tab ${active==='home'?'active':''}">${ic('house', 19)}<span>${tr('home')}</span></div>
+            <div class="floating-tab ${active==='timeline'?'active':''}">${ic('history', 19)}<span>${tr('timeline')}</span></div>
+            <div class="floating-tab ${active==='agent'?'active':''}">${ic('bot', 19)}<span>${tr('agent')}</span></div>
+            <div class="floating-tab ${active==='settings'?'active':''}">${ic('settings-2', 19)}<span>${tr('settings')}</span></div>
+          </nav>
+          <button type="button" class="floating-recall-orb ${orbVariant === 'accent' ? 'accent' : ''}" aria-label="${tr('recall')}" title="${tr('recall')}">
+            ${ic('message-square-plus', 22)}
+          </button>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function phoneShell(inner, { homeWash = false } = {}) {
+      return `
+        <div class="phone-shell">
+          <div class="phone ${homeWash ? 'home-wash' : ''}" data-ds-theme="${state.theme}" style="--sim-w:${state.width}px">
+            <div class="p-status"><span>9:41</span><div class="p-island"></div><span style="display:flex;gap:5px">${ic('wifi', 14)}${ic('battery-full', 16)}</span></div>
+            ${inner}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeBoard() {
+      const el = document.getElementById('boardHome');
+      const cols = [
+        {
+          tag: '方案 C1 · 推荐',
+          name: '双岛同源玻璃圆钮（纯图标居中 · 绿色点缀）',
+          inner: homeBodyHtml(false) + navFloatingDockHtml('home', 'glass'),
+          note: '<strong>彻底修复 3 处瑕疵</strong>：① 右钮与左侧 4-Tab 胶囊完全同材质（白玻璃/深炭玻璃），消除黑球重心右坠与黑机框粘连；② 纯图标 <code>22px</code> 光学居中，中/英/日/德多语言 0 裁切；③ 保持右上角「正在聆听」黑胶囊的硬件唯一性。'
+        },
+        {
+          tag: '方案 C2 · 备选',
+          name: '品牌绿强调圆钮（纯图标居中 · 主动作高亮）',
+          inner: homeBodyHtml(false) + navFloatingDockHtml('home', 'accent'),
+          note: '<strong>对比参考</strong>：同样纯图标免疫多语言、同样不与黑框粘连；区别在于用品牌绿实底将「回忆」提升为全站最强主操作焦点（视觉更醒目，色彩克制度略低于 C1）。'
+        }
+      ];
+      el.innerHTML = cols.map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner, { homeWash: true })}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+    }
+
+    const MCP_TOOLS = [
+      ['Claude', 'Cl'], ['OpenAI Codex', 'OA'], ['Hermes', 'He'],
+      ['Cursor', 'Cu'], ['Antigravity', 'Ag'], ['OpenClaw', 'OC'],
+      ['Grok', 'Gr'], ['WorkBuddy', 'WB'], ['DeepSeek', 'DS'], ['更多', '+']
+    ];
+
+    let customNames = {
+      gpt1: 'ChatGPT · 工作号',
+      claude1: '公司 Mac · Claude',
+      claude2: '家里电脑 · Claude',
+      cursor1: 'Cursor · Hemory 研发'
+    };
+
+    function agentViewHtml(isMulti) {
+      const connectionsSection = isMulti ? `
+        <div>
+          <div class="sec-head">
+            <span style="font-size:15px;font-weight:600;color:var(--ds-ink)">已创建的连接（5）</span>
+            <span class="eyebrow">点名称可改名</span>
+          </div>
+          <div class="conn-list">
+            <div class="conn-row">
+              <div class="conn-main">
+                <div class="conn-name-line">
+                  <span class="conn-dot"></span>
+                  <span data-rename="gpt1">${customNames.gpt1}</span>
+                  <span class="conn-kind">OAuth</span>
+                  <button class="rename-btn" data-rename-trigger="gpt1" title="改名">${ic('pencil', 12)}</button>
+                </div>
+                <div class="conn-sub">已授权 · 04/28 14:20</div>
+              </div>
+              <button class="conn-action-sm danger">撤销</button>
+            </div>
+            <div class="conn-row">
+              <div class="conn-main">
+                <div class="conn-name-line">
+                  <span>ChatGPT · 个人号</span>
+                  <span class="conn-kind">OAuth</span>
+                </div>
+                <div class="conn-sub expired">已过期 · 需重新授权</div>
+              </div>
+              <button class="conn-action-sm">重连 ↗</button>
+            </div>
+            <div class="conn-row">
+              <div class="conn-main">
+                <div class="conn-name-line">
+                  <span class="conn-dot"></span>
+                  <span data-rename="claude1">${customNames.claude1}</span>
+                  <span class="conn-kind">MCP</span>
+                  <button class="rename-btn" data-rename-trigger="claude1" title="改名">${ic('pencil', 12)}</button>
+                </div>
+                <div class="conn-sub">上次使用 · 今天 19:12</div>
+              </div>
+              ${ic('chevron-right', 16)}
+            </div>
+            <div class="conn-row">
+              <div class="conn-main">
+                <div class="conn-name-line">
+                  <span class="conn-dot"></span>
+                  <span data-rename="claude2">${customNames.claude2}</span>
+                  <span class="conn-kind">MCP</span>
+                  <button class="rename-btn" data-rename-trigger="claude2" title="改名">${ic('pencil', 12)}</button>
+                </div>
+                <div class="conn-sub">上次使用 · 昨天 21:08</div>
+              </div>
+              ${ic('chevron-right', 16)}
+            </div>
+            <div class="conn-row">
+              <div class="conn-main">
+                <div class="conn-name-line">
+                  <span data-rename="cursor1">${customNames.cursor1}</span>
+                  <span class="conn-kind">MCP</span>
+                  <button class="rename-btn" data-rename-trigger="cursor1" title="改名">${ic('pencil', 12)}</button>
+                </div>
+                <div class="conn-sub">创建于 04/24 · 尚未调用</div>
+              </div>
+              ${ic('chevron-right', 16)}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="p-nav"><div class="p-title-lg">Agent</div>${listenPillHtml()}</div>
+        <div class="p-body">
+          <!-- 顶部 ChatGPT OAuth 接入卡：支持同模型授权多个账号 -->
+          <div class="p-card" style="display:flex;flex-direction:column;gap:12px">
+            <div class="bridge-strip">
+              <span style="font-size:13px;font-weight:600">Hem<span style="color:var(--ds-listen-dot)">o</span>ry</span>
+              <canvas class="dither-canvas" data-dither="bridge" width="146" height="20" style="flex:1;height:20px"></canvas>
+              <span style="font-size:13px;font-weight:600">ChatGPT</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:600">${isMulti ? '继续授权新的 ChatGPT 账号' : '在 ChatGPT 中使用 Hemory 插件'}</div>
+              <div style="font-size:13.5px;line-height:1.5;color:var(--ds-ink-secondary);margin-top:4px">
+                ${isMulti ? '已授权 2 个账号；可继续为工作或个人账号新增独立授权，互不干扰。' : '在 ChatGPT 中直接查找、整理和追问你的历史记忆，支持分别授权多个账号。'}
+              </div>
+            </div>
+            <button class="cta-btn">${isMulti ? '新增 ChatGPT 账号授权' : '在 ChatGPT 中连接插件'} ${ic('arrow-up-right', 15)}</button>
+          </div>
+
+          <!-- 多账号 + 多连接统一管理列表（有连接时置顶高位） -->
+          ${connectionsSection}
+
+          <!-- MCP 多连接创建网格：点谁即新建一把独立可改名 Key -->
+          <div>
+            <div class="sec-head">
+              <span style="font-size:15px;font-weight:600">用 MCP 新建连接</span>
+              <span class="eyebrow">同工具可建多个</span>
+            </div>
+            <div class="mcp-grid-3">
+              ${MCP_TOOLS.map(([name, abbr]) => `
+                <div class="mcp-tile">
+                  <span class="mcp-tile-plus">${ic('plus', 13)}</span>
+                  <span class="mcp-tile-icon">${abbr}</span>
+                  <span class="mcp-tile-name">${name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="text-align:center;font-size:11.5px;color:var(--ds-ink-muted);padding-top:2px">
+            基于 MCP 开放协议 · 主流 AI 工具通用
+          </div>
+        </div>
+        ${navFloatingDockHtml('agent')}
+      `;
+    }
+
+    function renderAgentBoard() {
+      const el = document.getElementById('boardAgent');
+      const cols = [
+        {
+          tag: '状态 1 · 首次进入',
+          name: '未连接态（动态点阵传输卡 + 新建 MCP 网格）',
+          inner: agentViewHtml(false),
+          note: '<strong>完整保留原功能</strong>：顶部 ChatGPT 接入卡加入与聆听胶囊同源的<strong>不透明度流动点阵条</strong>，消除广告按钮感；下方保留全部 10 个 MCP 工具入口，右上角用克制 <code>+</code> 明确传达「点一次新建一个连接」。'
+        },
+        {
+          tag: '状态 2 · 多账号 + 多连接态',
+          name: '已创建 5 个连接（2 个 ChatGPT + 2 个 Claude + 1 个 Cursor）',
+          inner: agentViewHtml(true),
+          note: '<strong>核心业务完整支持</strong>：① 顶部仍可继续授权新 ChatGPT 账号；② 「已创建的连接」置顶展示 OAuth 多账号与 MCP 多连接（如公司/家里两台 Claude）；③ <strong>点列表里的铅笔图标可直接体验改名</strong>，绿点实时标出近期活跃调用。'
+        }
+      ];
+      el.innerHTML = cols.map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner)}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+    }
+
+    /* ── 真实不透明度运动点阵引擎（零黄光、纯绿系克制呼吸/流动） ── */
+    let animFrame = 0;
+    const HOUR_WEIGHTS = [0.7,0.3,0.1,0,0,0,0,0.35,0.55,0.6,0.95,0.55,0.6,0.55,0.08,0.08,0.55,0.1,0.6,0.1,0,0,0,0];
+
+    function startDither() {
+      cancelAnimationFrame(animFrame);
+      const canvases = [...document.querySelectorAll('canvas[data-dither]')];
+      const dark = state.theme === 'dark';
+      const accentRGB = dark ? [150, 204, 71] : [93, 138, 20];
+      const pillRGB = [166, 219, 78];
+      const muteRGB = dark ? [229, 232, 235] : [22, 28, 31];
+
+      function tick(ts) {
+        const t = ts * 0.0016;
+        for (const cv of canvases) {
+          const kind = cv.dataset.dither;
+          const ctx = cv.getContext('2d');
+          const w = cv.width, h = cv.height;
+          ctx.clearRect(0, 0, w, h);
+
+          if (kind === 'pill') {
+            for (let x = 2; x < w; x += 5) {
+              for (let y = 3; y < h; y += 5) {
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.4 - x * 0.16 + y * 0.22);
+                const alpha = (0.10 + 0.68 * wave) * (0.25 + 0.75 * (x / w));
+                ctx.fillStyle = `rgba(${pillRGB[0]},${pillRGB[1]},${pillRGB[2]},${alpha.toFixed(3)})`;
+                ctx.fillRect(x, y, 2, 2);
+              }
+            }
+          } else if (kind === 'rhythm') {
+            const step = 5, cols = Math.floor(w / step), rows = Math.floor(h / step);
+            for (let c = 0; c < cols; c++) {
+              const hr = Math.min(23, Math.floor((c / cols) * 24));
+              const energy = HOUR_WEIGHTS[hr];
+              for (let r = 0; r < rows; r++) {
+                const fromBottom = (rows - 1 - r) / (rows - 1);
+                const active = energy > 0.05 && fromBottom <= energy;
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 1.2 + c * 0.35 + r * 0.6);
+                if (active) {
+                  const alpha = 0.30 + 0.65 * shimmer * (0.5 + 0.5 * energy);
+                  ctx.fillStyle = `rgba(${accentRGB[0]},${accentRGB[1]},${accentRGB[2]},${alpha.toFixed(3)})`;
+                } else {
+                  ctx.fillStyle = `rgba(${muteRGB[0]},${muteRGB[1]},${muteRGB[2]},${dark ? 0.08 : 0.055})`;
+                }
+                ctx.fillRect(c * step + 1, r * step + 1, 2.2, 2.2);
+              }
+            }
+          } else if (kind === 'bridge') {
+            for (let x = 2; x < w; x += 6) {
+              for (let y = 3; y < h; y += 6) {
+                const flow = 0.5 + 0.5 * Math.sin(t * 2.4 - x * 0.09 + Math.abs(y - h / 2) * 0.25);
+                const edgeFade = Math.sin((x / w) * Math.PI);
+                const alpha = (0.12 + 0.82 * Math.pow(flow, 1.8)) * (0.28 + 0.72 * edgeFade);
+                ctx.fillStyle = `rgba(${pillRGB[0]},${pillRGB[1]},${pillRGB[2]},${alpha.toFixed(3)})`;
+                ctx.fillRect(x, y, 2.2, 2.2);
+              }
+            }
+          } else if (kind === 'mini') {
+            for (let x = 1; x < w; x += 4.5) {
+              for (let y = 2; y < h; y += 4.5) {
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.8 - x * 0.25 + y * 0.3);
+                ctx.fillStyle = `rgba(${accentRGB[0]},${accentRGB[1]},${accentRGB[2]},${(0.16 + 0.72 * wave).toFixed(3)})`;
+                ctx.fillRect(x, y, 2, 2);
+              }
+            }
+          }
+        }
+        animFrame = requestAnimationFrame(tick);
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      document.body.classList.toggle('wb-dark', state.theme === 'dark');
+      document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.board === state.board)));
+      document.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === state.width)));
+      document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+
+      const isHome = state.board === 'home';
+      document.getElementById('boardHome').hidden = !isHome;
+      document.getElementById('boardAgent').hidden = isHome;
+
+      if (isHome) renderHomeBoard();
+      else renderAgentBoard();
+      if (window.lucide) lucide.createIcons();
+      startDither();
+    }
+
+    document.addEventListener('click', e => {
+      const jump = e.target.closest('[data-jump-agent]');
+      if (jump) { state.board = 'agent'; sync(); return; }
+
+      const ren = e.target.closest('[data-rename-trigger]');
+      if (ren) {
+        const key = ren.dataset.renameTrigger;
+        const next = prompt('重命名此连接：', customNames[key]);
+        if (next && next.trim()) { customNames[key] = next.trim(); sync(); }
+        return;
+      }
+
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.board) state.board = btn.dataset.board;
+      if (btn.dataset.width) state.width = btn.dataset.width;
+      if (btn.dataset.lang) state.lang = btn.dataset.lang;
+      if (btn.dataset.theme) state.theme = btn.dataset.theme;
+      sync();
+    });
+
+    sync();
+  </script>
+</body>
+</html>

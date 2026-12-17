@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory Next Design System v1.0 · 完整规范标本站</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <script src="../../../shared/vendor/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--ds-bg); color: var(--ds-ink);
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .bar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+      padding: 14px 28px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ds-line-subtle);
+    }
+    .bar-left { display: flex; align-items: center; gap: 12px; }
+    .pill-badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--ds-ink); color: var(--ds-surface);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+    }
+    .bar-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .bar-sub { font-size: 12px; color: var(--ds-ink-muted); }
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--ds-surface-muted); gap: 2px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--ds-ink-secondary);
+      font: 500 13px/1 inherit; padding: 8px 14px; border-radius: 7px; cursor: pointer;
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--ds-surface); color: var(--ds-ink); font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .bar-right { display: flex; align-items: center; gap: 10px; }
+    .link-btn {
+      padding: 8px 14px; border-radius: 999px; text-decoration: none;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      font-size: 13px; font-weight: 600;
+    }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 12px; }
+    .sec-head h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .sec-head span { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .swatch {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-md); overflow: hidden; box-shadow: var(--ds-card-shadow);
+    }
+    .swatch-top { height: 54px; border-bottom: 1px solid var(--ds-line-subtle); }
+    .swatch-body { padding: 10px 12px; }
+    .swatch-name { font-size: 13px; font-weight: 600; }
+    .swatch-code { margin-top: 2px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+    }
+    .type-row {
+      display: grid; grid-template-columns: 160px 160px 1fr; align-items: center; gap: 16px;
+      padding: 15px 20px; border-bottom: 1px solid var(--ds-line-subtle);
+    }
+    .type-row:last-child { border-bottom: 0; }
+    .meta { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .radius-item {
+      padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+    }
+    .radius-box {
+      width: 108px; height: 58px; background: var(--ds-bg); border: 1.5px solid var(--ds-line-strong);
+      display: grid; place-items: center; font-size: 13px; font-weight: 600;
+    }
+
+    .comp-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .comp-title { font-size: 11px; font-weight: 600; color: var(--ds-ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* 图标与层级表 */
+    .icon-demo {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      border-radius: var(--ds-radius-md); background: var(--ds-bg);
+    }
+    .z-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 14px; border-bottom: 1px solid var(--ds-line-subtle); font-size: 13px;
+    }
+    .z-row:last-child { border-bottom: 0; }
+    .z-pill {
+      padding: 2px 8px; border-radius: var(--ds-radius-sm);
+      background: var(--ds-tag-bg); color: var(--ds-tag-fg);
+      font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+
+    /* 按钮与交互态 */
+    .ds-btn {
+      min-height: 44px; padding: 0 20px; border-radius: var(--ds-radius-pill); border: 0;
+      font: 600 15px/1 var(--ds-font-sans); display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .ds-btn-primary { background: var(--ds-accent); color: var(--ds-on-accent); }
+    .ds-btn-primary.is-pressed { background: var(--ds-accent-hover); transform: scale(0.97); }
+    .ds-btn-primary.is-disabled { opacity: var(--ds-disabled-opacity); cursor: not-allowed; }
+    .ds-btn-primary.is-focus { outline: var(--ds-focus-ring); outline-offset: 2px; }
+    .ds-btn-secondary { background: var(--ds-surface-muted); color: var(--ds-ink); }
+    .ds-btn-danger { background: var(--ds-danger-soft); color: var(--ds-danger); }
+
+    .listen-pill {
+      height: 48px; padding: 0 16px; border-radius: var(--ds-radius-pill);
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .listen-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ds-listen-dot);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-listen-dot) 24%, transparent);
+    }
+    .modes-demo {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px;
+      border-radius: var(--ds-radius-md); background: var(--ds-surface-muted);
+    }
+    .modes-demo span {
+      height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 13px; font-weight: 500; color: var(--ds-ink-secondary);
+    }
+    .modes-demo span.active { background: var(--ds-ink); color: var(--ds-surface); font-weight: 600; }
+
+    /* Hemory 专属业务组件演示 */
+    .state-card {
+      background: var(--ds-bg); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .state-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-badge {
+      padding: 2px 8px; border-radius: var(--ds-radius-sm);
+      background: var(--ds-accent-soft); color: var(--ds-brand);
+      font-size: 11px; font-weight: 600;
+    }
+    .state-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+    .state-desc { font-size: 14px; line-height: 1.5; color: var(--ds-ink-secondary); }
+    .state-btn {
+      align-self: flex-start; min-height: 44px; padding: 0 14px;
+      border-radius: var(--ds-radius-sm); border: 0; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 500 13px/1 var(--ds-font-sans);
+    }
+
+    /* 二次确认弹窗演示 */
+    .confirm-sheet {
+      background: var(--ds-surface); border: 1px solid var(--ds-line-crisp);
+      border-radius: var(--ds-radius-lg); padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--ds-fab-shadow);
+    }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--ds-line-strong); margin: 0 auto 4px; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+
+    /* 详情页逐字稿 + Composer 演示 */
+    .utt-row { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 14px; line-height: 1.55; }
+    .utt-time { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+    .composer-demo {
+      display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px;
+      border-radius: var(--ds-radius-lg); background: var(--ds-bg);
+      border: 1px solid var(--ds-line-crisp);
+    }
+    .composer-send {
+      width: 44px; height: 44px; border-radius: 999px; border: 0;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      display: grid; place-items: center; flex: none;
+    }
+
+    /* 空态演示 */
+    .empty-box {
+      padding: 28px 20px; border-radius: var(--ds-radius-lg); background: var(--ds-bg);
+      border: 1px dashed var(--ds-line-crisp); text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .type-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body data-ds-theme="light">
+  <header class="bar">
+    <div class="bar-left">
+      <span class="pill-badge">v1.0 COMPLETE</span>
+      <div>
+        <div class="bar-title">Hemory Next Design System · 轻盈浮卡（Airy Native）</div>
+        <div class="bar-sub">纯中性高阶影调 · ≤ 5% 控色 · 跨端 tokens.json · lint-ds.mjs 零违规</div>
+      </div>
+    </div>
+    <div class="bar-right">
+      <div class="seg" role="group" aria-label="主题切换">
+        <button data-theme="light" aria-pressed="true">浅色 Light</button>
+        <button data-theme="dark" aria-pressed="false">深色 Dark</button>
+      </div>
+      <a class="link-btn" href="../">打开实装原型 →</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="sec-head"><h2>01 · 色彩系统（纯中性底盘 + ≤ 5% 点睛绿）</h2><span>tokens.css · tokens.json</span></div>
+      <div class="swatches" id="swatchGrid"></div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>02 · 字体、6 档封闭字阶与 3 档字重</h2><span>Plus Jakarta Sans + PingFang SC · tabular-nums</span></div>
+      <div class="card">
+        <div class="type-row"><span class="meta">--ds-text-display</span><span class="meta">30px · 600 · -0.028em</span><span style="font-size:30px;font-weight:600;letter-spacing:-0.028em;font-variant-numeric:tabular-nums">今日记忆 · 6 小时 05 分钟</span></div>
+        <div class="type-row"><span class="meta">--ds-text-title</span><span class="meta">20px · 600 · -0.018em</span><span style="font-size:20px;font-weight:600;letter-spacing:-0.018em">日报 · 人物 · 日本上线节奏评估</span></div>
+        <div class="type-row"><span class="meta">--ds-text-headline</span><span class="meta">17px · 600 · -0.008em</span><span style="font-size:17px;font-weight:600;letter-spacing:-0.008em">和田中聊日本上线时机 · 卡片主标题与阅读正文</span></div>
+        <div class="type-row"><span class="meta">--ds-text-body</span><span class="meta">15px · 400 · 1.55</span><span style="font-size:15px;font-weight:400;line-height:1.55;color:var(--ds-ink-secondary)">“樱花季前上线最好，赶得上就冲一版。” 正文与摘要坚持 400 常规字重，避免中文过厚。</span></div>
+        <div class="type-row"><span class="meta">--ds-text-meta</span><span class="meta">13px · 500 · 1.45</span><span style="font-size:13px;font-weight:500;color:var(--ds-ink-muted);font-variant-numeric:tabular-nums">19:00 – 19:30 · 30 分钟 · 7 位待标记，其中 2 位新发现</span></div>
+        <div class="type-row"><span class="meta">--ds-text-micro</span><span class="meta">11px · 500 · +0.015em</span><span style="font-size:11px;font-weight:500;letter-spacing:0.015em;color:var(--ds-ink-muted);font-variant-numeric:tabular-nums">00:00 · 06:00 · 12:00 · 18:00 · 24:00 · 今日 8.0h</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>03 · 中圆角体系（4 档）与 4px 间距网格</h2><span>20px / 14px / 8px / 999px</span></div>
+      <div class="grid-4">
+        <div class="card radius-item"><div class="radius-box" style="border-radius:var(--ds-radius-lg)">20px</div><div class="meta">--ds-radius-lg<br>主卡片 / 设置组 / Sheet</div></div>
+        <div class="card radius-item"><div class="radius-box" style="border-radius:var(--ds-radius-md)">14px</div><div class="meta">--ds-radius-md<br>分段器 / 搜索框 / 瓷砖</div></div>
+        <div class="card radius-item"><div class="radius-box" style="border-radius:var(--ds-radius-sm)">8px</div><div class="meta">--ds-radius-sm<br>标签 / 徽章 / 同心内角</div></div>
+        <div class="card radius-item"><div class="radius-box" style="border-radius:var(--ds-radius-pill)">999px</div><div class="meta">--ds-radius-pill<br>主 CTA / 聆听胶囊 / FAB</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>04 · 图标规范（Iconography）与 Z-index 层级栈</h2><span>Lucide 线宽 1.65 / 选中 2.2 · 零 Emoji</span></div>
+      <div class="grid-2">
+        <div class="card comp-card">
+          <div class="comp-title">ICON SCALE (XS / SM / MD / LG)</div>
+          <div class="icon-demo"><i data-lucide="info" width="14" height="14"></i><div><strong>14px · --ds-icon-xs</strong><div class="meta">行内提示、工具行微箭头</div></div></div>
+          <div class="icon-demo"><i data-lucide="chevron-right" width="16" height="16"></i><div><strong>16px · --ds-icon-sm</strong><div class="meta">分段器图标、按钮前缀、列表箭头</div></div></div>
+          <div class="icon-demo"><i data-lucide="house" width="20" height="20" style="color:var(--ds-brand);stroke-width:2.2"></i><div><strong>20px · --ds-icon-md</strong><div class="meta">底栏 Tab（选中线宽 2.2）、设置行、人物入口</div></div></div>
+          <div class="icon-demo"><i data-lucide="message-square-plus" width="22" height="22" style="color:var(--ds-brand)"></i><div><strong>22px · --ds-icon-lg</strong><div class="meta">返回键（44×44 热区）、悬浮回忆按钮</div></div></div>
+        </div>
+        <div class="card comp-card" style="gap:0">
+          <div class="comp-title" style="margin-bottom:10px">ELEVATION &amp; Z-INDEX STACK</div>
+          <div class="z-row"><span>Toast 安全位提示（顶栏下方 +10px）</span><span class="z-pill">z: 80</span></div>
+          <div class="z-row"><span>底部半屏 / 二次确认 Sheet</span><span class="z-pill">z: 60</span></div>
+          <div class="z-row"><span>回忆入口飞行过渡层</span><span class="z-pill">z: 45</span></div>
+          <div class="z-row"><span>悬浮「回忆」FAB / 底部导航栏</span><span class="z-pill">z: 36 / 35</span></div>
+          <div class="z-row"><span>聆听展开面板 / 遮罩</span><span class="z-pill">z: 22 / 21</span></div>
+          <div class="z-row"><span>一级与二级顶栏 Navbar</span><span class="z-pill">z: 9</span></div>
+          <div class="z-row"><span>分段器 / 记忆列表独立工具行</span><span class="z-pill">z: 7 / 6</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>05 · 交互控件与完整状态（Default / Pressed / Disabled / Focus）</h2><span>触达底线 ≥ 44×44px</span></div>
+      <div class="grid-2">
+        <div class="card comp-card">
+          <div class="comp-title">BUTTON STATES (44PX FLOOR)</div>
+          <div class="row-wrap">
+            <button class="ds-btn ds-btn-primary">默认 Default</button>
+            <button class="ds-btn ds-btn-primary is-pressed">按下 Pressed</button>
+            <button class="ds-btn ds-btn-primary is-disabled">禁用 42%</button>
+            <button class="ds-btn ds-btn-primary is-focus">聚焦 Focus</button>
+          </div>
+          <div class="row-wrap">
+            <button class="ds-btn ds-btn-secondary">中性次级按钮</button>
+            <button class="ds-btn ds-btn-danger"><i data-lucide="trash-2" width="15" height="15"></i> 不可逆删除</button>
+          </div>
+        </div>
+        <div class="card comp-card">
+          <div class="comp-title">LISTENING PILL · SEGMENT · SAFE TOAST</div>
+          <div class="row-wrap">
+            <div class="listen-pill"><span class="listen-dot"></span><div><div style="font-size:13px;font-weight:600;line-height:1.2">正在聆听</div><div style="font-size:11px;color:var(--ds-listen-sub)">今日 8 小时</div></div></div>
+            <div class="listen-pill" style="gap:14px;padding-right:8px"><span class="listen-dot"></span><div><div style="font-size:13px;font-weight:600;line-height:1.2">正在聆听</div><div style="font-size:11px;color:var(--ds-listen-sub)">iPhone</div></div><span style="padding:6px 12px;border-radius:999px;background:var(--ds-listen-stop-bg);color:var(--ds-listen-stop-fg);font-size:12px;font-weight:600">停止</span></div>
+          </div>
+          <div class="modes-demo"><span><i data-lucide="clock-3" width="15" height="15"></i> 时间轴</span><span class="active"><i data-lucide="list" width="15" height="15"></i> 记忆列表</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>06 · Hemory 专属业务组件全集（状态卡 · 二次确认 · 详情追问 · 空态）</h2><span>完整覆盖核心状态与边界场景</span></div>
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="card comp-card">
+          <div class="comp-title">STATE CARD · LIVE 正在聆听</div>
+          <div class="state-card">
+            <div class="state-card-head"><span class="state-title"><span class="listen-dot" style="background:var(--ds-live)"></span>正在聆听</span><span class="live-badge">LIVE</span></div>
+            <div class="meta">Apple Watch Series 10 · 持续记录中</div>
+            <div style="font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px">00:18:04</div>
+          </div>
+        </div>
+        <div class="card comp-card">
+          <div class="comp-title">STATE CARD · 识别失败（≥44px 热区）</div>
+          <div class="state-card">
+            <div class="state-title"><i data-lucide="alert-circle" width="17" height="17" style="color:var(--ds-ink-muted)"></i>分析未完成</div>
+            <div class="state-desc">网络中断导致该段录音未能生成摘要，原始音频仍已安全保存。</div>
+            <button class="state-btn" style="background:var(--ds-surface-muted);color:var(--ds-ink)">反馈这个问题</button>
+          </div>
+        </div>
+        <div class="card comp-card">
+          <div class="comp-title">STATE CARD · 额度受限 / 年付推荐</div>
+          <div class="state-card" style="background:color-mix(in srgb,var(--ds-warn) 10%,var(--ds-surface));border-color:color-mix(in srgb,var(--ds-warn) 26%,transparent)">
+            <div class="state-card-head"><span class="state-title">本月免费额度已用完</span><span class="z-pill" style="background:var(--ds-warn-soft);color:var(--ds-warn)">年付省 20%</span></div>
+            <div class="state-desc">升级 Pro 解锁持续聆听与完整回顾。</div>
+            <button class="state-btn" style="background:var(--ds-accent);color:var(--ds-on-accent)">升级订阅 <i data-lucide="chevron-right" width="14" height="14"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card comp-card">
+          <div class="comp-title">CONFIRM SHEET · 不可逆二次确认</div>
+          <div class="confirm-sheet">
+            <div class="sheet-handle"></div>
+            <div style="font-size:17px;font-weight:600">撤销此 MCP Key？</div>
+            <div class="state-desc">使用该 Key 接入的工具将立即断连，且无法恢复。</div>
+            <div class="sheet-actions">
+              <button class="ds-btn ds-btn-secondary" style="justify-content:center">取消</button>
+              <button class="ds-btn ds-btn-danger" style="justify-content:center">确认撤销</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card comp-card">
+          <div class="comp-title">DETAIL · 逐字稿与底部追问 COMPOSER</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="utt-row"><span class="utt-time">19:04</span><span><strong>田中</strong>：樱花季前上线最好，赶得上就冲一版。</span></div>
+            <div class="utt-row"><span class="utt-time">19:06</span><span><strong>Sarah</strong>：那定价和代理渠道这周先锁死。</span></div>
+          </div>
+          <div class="composer-demo" style="margin-top:auto">
+            <span style="flex:1;font-size:14px;color:var(--ds-ink-muted)">关于这段对话，你想追问什么？</span>
+            <button class="composer-send" aria-label="发送"><i data-lucide="arrow-up" width="18" height="18"></i></button>
+          </div>
+        </div>
+
+        <div class="card comp-card">
+          <div class="comp-title">EMPTY STATE · 0-DAY 友好空态（零 EMOJI）</div>
+          <div class="empty-box" style="margin-top:auto;margin-bottom:auto">
+            <i data-lucide="audio-lines" width="24" height="24" style="color:var(--ds-ink-muted)"></i>
+            <div style="font-size:16px;font-weight:600">还没有今天的记忆</div>
+            <div class="meta">开启聆听后，你的对话会自动整理成摘要与时间线。</div>
+            <button class="ds-btn ds-btn-primary" style="margin-top:4px">开始聆听</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SWATCHES = [
+      ['画布底色', '--ds-bg', '#F2F3F5', '#121416'],
+      ['浮卡表面', '--ds-surface', '#FFFFFF', '#1C1F22'],
+      ['弱容器底', '--ds-surface-muted', '#E5E7EB', '#25292D'],
+      ['极淡提示底', '--ds-surface-tint', 'rgba(93,138,20,.085)', 'rgba(150,204,71,.08)'],
+      ['主文字 Ink', '--ds-ink', '#161C1F', '#E5E8EB'],
+      ['次文字', '--ds-ink-secondary', '#465056', '#A6AEB5'],
+      ['辅助文字', '--ds-ink-muted', '#6C757B', '#7E8790'],
+      ['主品牌绿', '--ds-accent', '#5D8A14', '#96CC47'],
+      ['品牌线/字', '--ds-brand', '#4B7315', '#96CC47'],
+      ['聆听胶囊', '--ds-listen-bg', '#1B1F22', '#24282C'],
+      ['实时青绿', '--ds-live', '#3D947E', '#5BB89E'],
+      ['未读/危险', '--ds-danger', '#D04437', '#EE7D74']
+    ];
+    let theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+    function render() {
+      document.body.dataset.dsTheme = theme;
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
+      document.getElementById('swatchGrid').innerHTML = SWATCHES.map(([name, tok, l, d]) => `
+        <div class="swatch">
+          <div class="swatch-top" style="background:var(${tok})"></div>
+          <div class="swatch-body">
+            <div class="swatch-name">${name}</div>
+            <div class="swatch-code">${tok}<br>${theme === 'dark' ? d : l}</div>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-theme]');
+      if (!btn) return;
+      theme = btn.dataset.theme;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Hemory Next · 交互原型预览</title>
+  <script>
+    (function () {
+      var isMobile = window.innerWidth <= 540 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      var target = isMobile
+        ? './mobile-app/next/design-system/showcase/mobile.html'
+        : './mobile-app/next/design-system/showcase/review.html';
+      location.replace(target + location.search + location.hash);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

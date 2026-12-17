@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 Cursor</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · Cursor(A 类:Agent 自己写 mcp.json)
+     配图=Cursor 编辑器面板重绘(默认深色),演示数据 + 英文界面,无任何用户数据。
+     路径来源(2026-09 官方文档):
+       https://cursor.com/docs/mcp        (三种 transport;.cursor/mcp.json 与 ~/.cursor/mcp.json;
+                                           url+headers 写法;${env:NAME} 插值;Customize 页开关;工具调用前确认)
+       https://cursor.com/docs/cli/mcp    (CLI 子命令只有 list/list-tools/login/enable/disable,无 add)
+       https://cursor.com/docs/agent/security/run-modes
+                                          「Prevents the agent from automatically creating, modifying or deleting
+                                           files outside the workspace」——这层保护凌驾于三种运行模式之上,
+                                           即使选「Run Everything」,动 ~/.cursor/ 仍要用户点头。
+     注:Cursor 没有 mcp add 命令,落地方式是 Agent 自己写 JSON 文件(细节不进正文)。
+     批 755(用户定):统一「对话框粘贴提示词」三步,正文去配置块与文件路径。
+     批 770(用户圈出两处质疑,均属实,已改):
+       ① 第 2 步原画「Adding MCP server "hemory"」专属确认卡 —— **Cursor 没有这个 UI**,我凭想象造的。
+          真实情况是 agent 写 ~/.cursor/mcp.json(家目录=工作区外),弹的是普通文件改动确认。
+          全局装才是我们要的(所有项目通用),所以这一下确认必然出现,文案改为说明「为什么躲不掉」。
+       ② 第 3 步原图把「设置页 Customize→MCP」与「对话里的工具确认框」拼在一张图里 ——
+          真实 Cursor 里这两个画面不会同时出现,用户看不懂是必然的。现重画为纯对话回执,与其余八页统一。
+          工具确认本身属实:「Cursor asks for approval before using MCP tools by default」(docs/mcp)。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>Cursor</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 Cursor</div>
+  <p class="tut-intro">Cursor 的 Agent 能自己动手完成配置——把提示词交给它就行,它动手前会让你确认一次。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开 Cursor 右侧的 <b>Agent</b> 对话面板。</div>
+    <div class="tut-step-sub">没展开的话,点右上角的对话图标即可。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:220px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">Explorer</div>
+          <div class="mw-item">src/</div>
+          <div class="mw-item cur">&nbsp;&nbsp;index.ts</div>
+          <div class="mw-item">package.json</div>
+          <div class="mw-item">README.md</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-crumb"><b>Agent</b> &nbsp;·&nbsp; New chat</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Plan, search, build anything</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>Agent　＋　@</span><span>Auto</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div>
+    <div class="tut-step-sub">它要改一份配置文件,会先把改动摆给你看——点 <b>Accept</b> 即可。这一下躲不掉,也不该躲:Cursor 规定,凡是动项目文件夹以外的东西,都得你亲自点头。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault (add an MCP server)…</div>
+          <div class="mw-toolline">Write file · outside workspace ›</div>
+          <div class="mw-row"><span class="mw-mono">~/.cursor/mcp.json</span><span><span class="mw-btn">Accept</span>&nbsp;<span class="mw-btn ghost">Reject</span></span></div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Plan, search, build anything</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">接好后问它一句只有翻你的记忆才答得出的话,比如「上周我们聊过什么?」。</div>
+    <div class="tut-step-sub">Cursor 每回头一次用某个工具都要先问一句「要运行吗」,点 <b>Run tool</b> 即可;它能答出真实内容就成了。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:210px">
+        <div class="mw-main">
+          <div class="mw-bubble">What did we talk about last week?</div>
+          <div class="mw-toolline">Run tool <span class="mw-mono">search_memory</span>?</div>
+          <div><span class="mw-btn">Run tool</span>&nbsp;&nbsp;<span class="mw-btn ghost">Cancel</span></div>
+          <div class="mw-para"><span class="mw-ok">✓ hemory</span> · Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike, and on Friday…</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Plan, search, build anything</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

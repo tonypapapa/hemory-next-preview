@@ -1,0 +1,12 @@
+/* 仅由新版 Agent 的内嵌教程加载。配图沿用各厂商自己的界面皮肤。 */
+:root {
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif;
+}
+.tut-title {font:600 23px/1.35 var(--font-body);letter-spacing:-.4px;margin:6px 0 8px;}
+.tut-intro,.tut-step-sub {font:400 15px/1.55 var(--font-body);}
+.tut-step-txt {font:400 17px/1.55 var(--font-body);}
+.tut-step {margin-top:20px;}
+.tut-num {font:550 13px/1 var(--font-body);}
+.tut-shot .shot {border-radius:16px;}
+.mockwin {--w-mute:var(--w-sub);}
+.mw-cap {font-size:11px;}

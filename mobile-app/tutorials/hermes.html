@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 Hermes</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · Hermes(形态=壳:自带 agent 运行时,用户拿自己的 key 驱动自选模型)
+     配图=Hermes 桌面端重绘(深色),演示数据 + 英文界面,无任何用户数据。
+     批 755(用户定):全系教程统一「对话框粘贴提示词」三步,正文不出现命令行与配置文件 ——
+     配置细节交给工具自己完成,接不上的兜底只留一行小字指向 App 的「查看配置和接入信息」。
+
+     批 771(查实,原第 3 步整句是错的,已改):
+       ① **那张「点 Install」的审批卡只认官方目录。** 官方原文位于章节
+          「Catalog: one-click install for Nous-approved MCPs」之内:"the agent calls manage_connections
+          with an mcp: true target, an approval card appears in the chat, and Install writes the same
+          config the CLI would." 而 manage_connections 的 mcp 动作集只有
+          install(catalog entry)/enable/disable/uninstall/authorize —— **没有「用任意 URL 新建」**。
+          catalog 条目来自仓库 optional-mcps/<name>/manifest.yaml,且 "There is no community submission
+          tier; entries are added by merging a PR." Hemory 不在其中,卡不会弹。
+          自建服务器的官方路径是 `hermes mcp add <name> --url … --auth header` 或直接写
+          ~/.hermes/config.yaml 的 mcp_servers(headers: Authorization: "Bearer ***")——
+          agent 自带 terminal 且默认 approvals.mode=smart(低风险命令自动放行),故这步它能自己完成,
+          正文只说「它会自己加好」,不出现命令。
+       ② **桌面端加完必须重启**(原页完全没提,用户会卡在验证那步并以为是 Hemory 坏了)。
+          官方按端分得很细:CLI/TUI 发 `/reload-mcp`;messaging gateway 自动 watch config.yaml、
+          约一分钟内生效、"No restart or /reload-mcp needed";**Desktop app: changes take effect
+          after restart**。本页写的正是桌面端,故第 3 步改为「加好 → 重启 → 再验证」。
+     来源:https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
+          https://hermes-agent.nousresearch.com/docs/reference/cli-commands (mcp add 的 flag 表)
+          https://hermes-agent.nousresearch.com/docs/getting-started/platform-support
+
+     需验证(两条):
+       · `--auth header` 到底是从命令行参数收 token,还是交互式追问 —— 官方 flag 表没写。
+         若是交互式,agent 的非交互 shell 可能卡住,那第 3 步就得再改。上线前实测一次。
+       · 官方桌面安装器 **macOS 仅 Apple Silicon**(原文 "The macOS installer is Apple Silicon only.")、
+         Windows 10/11;Intel Mac 用户只能走 shell 脚本装 CLI/gateway 形态。
+         此限制属「装 Hermes 本身」,与其余各页一样按前提处理、未写进正文 —— 若要写,提醒团队定口径。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>Hermes</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 Hermes</div>
+  <p class="tut-intro">在 Hermes 桌面端的对话里粘一句话,它自己就把 Hemory 接上了;加完重启一次 Hermes,新工具就能用。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开 <b>Hermes 桌面端</b>,开一个新对话。</div>
+    <div class="tut-step-sub">手机上通过 Telegram、Slack 等聊天平台用 Hemory 的话,请在电脑端先接一次,接好后各平台共用。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">Sessions</div>
+          <div class="mw-item cur">New session</div>
+          <div class="mw-item">Bots</div>
+          <div class="mw-item">Routines</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message Hermes</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己把 Hemory 加好,然后<b>重启一次 Hermes</b> —— 桌面端要重开才认得新工具。</div>
+    <div class="tut-step-sub">它动手前可能让你批准一次,同意即可。重开后问它一句只有翻你的记忆才答得出的话,能答出来就成了。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server <span class="mw-mono">hemory</span> ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Added.</span> Restart Hermes to load the new tools, then ask me anything from your memory.</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message Hermes</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

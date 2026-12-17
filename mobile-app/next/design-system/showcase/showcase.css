@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Hemory 设计评审展示模板 v2（极简画室舞台 + 建筑级超窄边 iPhone 16 Pro 比例）
+   - 真实 iPhone 16 Pro 几何：402×874（内屏 R54 + 8px 极窄黑边 R62 + 2.5px 哑光轮廓 R64.5）
+   - 现代 iOS 18/26 顶栏：54px 高度与 118×33px 灵动岛严格共中线（y = 27.5px）
+   ========================================================================== */
+:root {
+  --sc-bg: #EFF1F4;
+  --sc-ink: #111418;
+  --sc-sub: #666E78;
+  --sc-line: rgba(17, 20, 24, 0.08);
+  --sc-card: #FFFFFF;
+  --sc-zoom: 0.84;
+}
+body.sc-dark {
+  --sc-bg: #07080A;
+  --sc-ink: #F4F6F9;
+  --sc-sub: #88909B;
+  --sc-line: rgba(255, 255, 255, 0.09);
+  --sc-card: #16181D;
+}
+body.sc-page {
+  margin: 0; min-height: 100vh;
+  background: var(--sc-bg);
+  background-image: radial-gradient(920px 620px at 50% 42%, rgba(255, 255, 255, 0.82), transparent 72%);
+  color: var(--sc-ink);
+  font-family: var(--ds-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+body.sc-page.sc-dark {
+  background-image: radial-gradient(880px 620px at 50% 44%, rgba(255, 255, 255, 0.04), transparent 70%);
+}
+body.sc-page [hidden] { display: none !important; }
+
+/* 兼容旧实验室多屏顶栏 */
+.sc-top {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 14px 36px;
+  background: color-mix(in srgb, var(--sc-bg) 84%, transparent);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--sc-line);
+}
+.sc-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-sub); }
+.sc-h1 { margin: 3px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.sc-intent { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--sc-sub); max-width: 680px; }
+.sc-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.sc-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--sc-ink) 6.5%, transparent); }
+.sc-seg button {
+  border: 0; background: transparent; color: var(--sc-sub); cursor: pointer; white-space: nowrap;
+  font: 500 12px/1 var(--ds-font-sans); padding: 7px 11px; border-radius: 999px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.sc-seg button:hover { color: var(--sc-ink); }
+.sc-seg button[aria-pressed="true"] {
+  background: var(--sc-card); color: var(--sc-ink); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+
+/* 多屏实验舞台 */
+.sc-stage { padding: 36px 36px 72px; overflow-x: auto; }
+.sc-row { display: flex; justify-content: center; align-items: flex-start; gap: 48px; min-width: max-content; margin: 0 auto; }
+.sc-slot { width: min-content; display: flex; flex-direction: column; gap: 16px; }
+.sc-slot-head { display: flex; align-items: baseline; gap: 10px; padding: 0 6px; }
+.sc-no { font-size: 12px; font-weight: 600; color: var(--sc-sub); font-variant-numeric: tabular-nums; }
+.sc-slot-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.sc-cap { display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 0; }
+.sc-cap h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-sub); }
+.sc-cap ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; line-height: 1.55; color: var(--sc-ink); }
+.sc-kept { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-kept span {
+  padding: 4px 9px; border-radius: 999px; font-size: 11.5px; line-height: 1.2; color: var(--sc-sub);
+  background: color-mix(in srgb, var(--sc-ink) 6%, transparent);
+}
+
+/* ── 现代建筑级超窄边 iPhone 16 Pro / 15 Pro 外壳（纯比例、去厚框、去陈旧渐变） ── */
+.sc-device {
+  zoom: var(--sc-zoom);
+  --sc-r-screen: 54px;
+  --sc-bezel-w: 8px;
+  --sc-rim-w: 2.5px;
+  position: relative;
+  padding: var(--sc-rim-w);
+  border-radius: calc(var(--sc-r-screen) + var(--sc-bezel-w) + var(--sc-rim-w));
+  width: max-content;
+  background: #272A30;
+  box-shadow:
+    0 42px 84px -26px rgba(10, 14, 20, 0.36),
+    0 14px 28px -12px rgba(10, 14, 20, 0.18),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.24);
+}
+.sc-device[data-sc-w="375"] {
+  --sc-r-screen: 46px;
+  --sc-bezel-w: 7.5px;
+}
+body.sc-dark .sc-device {
+  background: #30343C;
+  box-shadow:
+    0 48px 96px -24px rgba(0, 0, 0, 0.92),
+    0 16px 32px -14px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.18);
+}
+
+.sc-bezel {
+  padding: var(--sc-bezel-w);
+  border-radius: calc(var(--sc-r-screen) + var(--sc-bezel-w));
+  background: #060708;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+
+.sc-device .sc-screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: var(--sc-w, 402px);
+  height: var(--sc-h, 874px);
+  border-radius: var(--sc-r-screen);
+  display: flex;
+  flex-direction: column;
+  background: #F4F5F7;
+}
+.sc-screen[data-ds-theme="dark"] {
+  background: #000000;
+}
+
+/* 极简微突侧键（iPhone 16 Pro 比例：左 Action + Vol Up/Down，右 Power） */
+.sc-key {
+  position: absolute;
+  width: 2.5px;
+  border-radius: 1.5px;
+  background: #2C3037;
+}
+body.sc-dark .sc-key { background: #363B44; }
+.sc-key.l1 { left: -2.2px; top: 158px; height: 28px; }
+.sc-key.l2 { left: -2.2px; top: 208px; height: 56px; }
+.sc-key.l3 { left: -2.2px; top: 278px; height: 56px; }
+.sc-key.r1 { right: -2.2px; top: 236px; height: 84px; }
+
+/* ── 现代 iOS 18 / 26 状态栏与灵动岛（严格共中线 y = 27.5px） ── */
+.sc-status {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px 0 33px;
+  color: #0B0D10;
+  pointer-events: none;
+}
+.sc-screen[data-sc-w="375"] .sc-status {
+  padding: 0 22px 0 28px;
+}
+body.sc-dark .sc-status,
+.sc-screen[data-ds-theme="dark"] .sc-status {
+  color: #F7F8FA;
+}
+.sc-time {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--ds-font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.sc-icons {
+  display: flex;
+  align-items: center;
+  gap: 6.5px;
+}
+.sc-icons svg { display: block; }
+
+.sc-island {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  width: 118px;
+  height: 33px;
+  border-radius: 999px;
+  background: #000000;
+  z-index: 40;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+.sc-screen[data-sc-w="375"] .sc-island {
+  width: 108px;
+  height: 31px;
+  top: 11.5px;
+}
+/* 极克制的光学前摄微镜点，保持哑光纯黑而不失现代硬件辨识度 */
+.sc-island::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 36%, rgba(84, 118, 184, 0.36), rgba(14, 18, 28, 0.92) 58%, #000000 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.sc-homebar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 138px;
+  height: 5px;
+  border-radius: 999px;
+  background: #0B0D10;
+  opacity: 0.84;
+  z-index: 60;
+  pointer-events: none;
+}
+body.sc-dark .sc-homebar,
+.sc-screen[data-ds-theme="dark"] .sc-homebar {
+  background: #FFFFFF;
+  opacity: 0.88;
+}
+
+/* 页面内的旧占位状态栏 / Home 条统一交给外框 */
+.sc-screen .p-status, .sc-screen .home-indicator { display: none !important; }
+
+@media (max-width: 1440px) { :root { --sc-zoom: 0.76; } }
+@media (max-width: 1240px) { :root { --sc-zoom: 0.68; } .sc-row { gap: 36px; } }

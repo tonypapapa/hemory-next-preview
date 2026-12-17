@@ -1,0 +1,145 @@
+/* 设计变量 — Night 深夜主题
+   石墨深底（沿用 dark.css 材质栈）+ 亮绿 accent（承接 pixelos 绿色系）。
+   底色 #17191B 石墨 + Accent #7DBA18 亮绿 + 文字冷白灰。
+
+   批（辅助配色整理）：原 night 把橙主题 dark.css 整套复制、只换了 accent 绿，
+   辅助色板（--green / 关系色 rgb / tag 字色 / role 水印）全是「给橙配的冷工业色」，
+   在绿主调里偏冷发闷、水印还因低 alpha 隐形。本批以「白天绿模式」pixelos 为锚，
+   把辅助色相对齐它的深底镜像 + 提升深底可见度（chip / 水印 alpha 提一档，中档浓度）。 */
+
+:root {
+  /* Surfaces: graphite material stack（同 dark.css）*/
+  --bg-panel:     #101112;
+  --bg:           #17191B;
+  --bg-elevated:  #23262A;
+  --bg-raised:    #32363B;
+  --bg-control:   #4C5259;
+  --bg-sidebar:   #101112;
+
+  /* Text — 批：--ink 近纯白 #F1F2F3 → 柔白 #D8DBDF。石墨深底上纯白标题/正文
+     过亮刺眼，柔白护眼、更贴 Braun 哑光。--ink-rgb 不动（线 / tint / 描边走
+     rgba(var(--ink-rgb))，只降文字直接色，不动结构体系）。 */
+  --ink:          #D8DBDF;
+  --ink-soft:     #ADB1B7;
+  --ink-mute:     #858A91;
+
+  /* Borders */
+  --line:         #2C3034;
+  --line-soft:    rgba(241, 242, 243, 0.09);
+  --line-strong:  rgba(241, 242, 243, 0.18);
+
+  /* Accent: 亮绿 — 石墨底对比清晰的中亮度绿 */
+  --accent:       #7DBA18;
+  --accent-hover: #8FCC1A;
+  --accent-pale:  rgba(125, 186, 24, 0.15);
+
+  /* --green：语义绿（聆听 / 语音 / granted 等功能态）。
+     批：原 #7FA98F 是从橙主题 dark 继承的灰绿（S≈20%），石墨底上发闷；
+     改为鲜青绿，对齐「白天绿模式」pixelos #4E9A87 的深底提亮版，呼应亮绿主调。 */
+  --green:        #5BB89E;
+  --user-bubble:  #1C2E24;
+
+  --display-bg:       var(--bg);
+  --display-ink:      var(--ink);
+  --display-ink-soft: var(--ink-soft);
+  --display-ink-mute: var(--ink-mute);
+
+  /* RGB triplets */
+  --ink-rgb:      242, 243, 244;
+  --bg-rgb:       23, 25, 27;
+  --accent-rgb:   125, 186, 24;
+  --green-rgb:    91, 184, 158;
+  /* dither 点阵：listening 主色(亮青绿) / paused·idle 中性灰 */
+  --m-dither-listen: 195, 228, 120;
+  --m-dither-mute:   130, 138, 148;
+  --team-rgb:     143, 167, 212;
+  /* 批：family 由青绿再往「青」挪一档，对齐 pixelos「family 偏青蓝、与 accent 绿
+     拉开色相距离」的决策，避免家庭色跟主调亮绿糊在一起 */
+  --family-rgb:   120, 206, 192;
+  --client-rgb:   224, 186, 132;
+  --friend-rgb:   185, 160, 210;
+
+  /* tag 字色（dark-adapted）—— family/friend 跟随上面色相微调同步往青 / 蓝紫 */
+  --tag-rel-team-fg:    #8FA7D4;
+  --tag-rel-family-fg:  #88D0C6;
+  --tag-rel-client-fg:  #E0BA84;
+  --tag-rel-friend-fg:  #B4A2CF;
+  --tag-cat-work-fg:     var(--tag-rel-team-fg);
+  --tag-cat-family-fg:   var(--tag-rel-family-fg);
+  --tag-cat-personal-fg: var(--tag-rel-client-fg);
+  --tag-cat-thought-fg:  var(--tag-rel-friend-fg);
+
+  /* activity 内容分类色（6 类 category_key，深底亮版）：会议=主色绿，用餐橙黄与闲聊橙拉开 */
+  --m-cat-meeting-fg:  var(--accent);
+  --m-cat-work-fg:     var(--tag-rel-team-fg);
+  --m-cat-meal-fg:     #DDB152;
+  --m-cat-social-fg:   var(--tag-rel-family-fg);
+  --m-cat-learning-fg: #6FA8D6;
+  --m-cat-chitchat-fg: #E0935C;
+  --m-cat-none-fg:     var(--ink-mute);
+
+  /* accent chip 字色：绿底上可读的亮黄绿 */
+  --tag-accent-fg:  #BCDF5E;
+
+  /* 批：关系 / 分类 chip 底色 alpha 0.14 → 0.22 —— 石墨深底上 0.14 几乎融进背景，
+     chip「没有底」、发闷无存在感；提一档让色彩浮出（覆盖 base.css 同名 0.14）。
+     中档浓度，贴 Braun 哑光克制，不抢正文。accent / 中性 chip 本就够亮，不动。 */
+  --tag-rel-team-bg:    rgba(var(--team-rgb),   0.22);
+  --tag-rel-family-bg:  rgba(var(--family-rgb), 0.22);
+  --tag-rel-client-bg:  rgba(var(--client-rgb), 0.22);
+  --tag-rel-friend-bg:  rgba(var(--friend-rgb), 0.22);
+
+  --card-frosted-base:   rgba(40, 44, 50, 0.55);
+
+  --shadow-color: 0, 0, 0;
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 2px 6px rgba(var(--shadow-color), 0.30);
+  --shadow-composer:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 16px 38px rgba(var(--shadow-color), 0.32);
+  --shadow-fab:
+    0 2px 4px rgba(var(--shadow-color), 0.40),
+    0 16px 40px rgba(var(--shadow-color), 0.45);
+  --shadow-sheet: 0 -6px 24px rgba(var(--shadow-color), 0.45);
+  /* composer 常驻底栏向上浮起(深底加强,对齐 sheet/composer 深色阴影强度) */
+  --shadow-composer-up:
+    0 -1px 2px rgba(var(--shadow-color), 0.30),
+    0 -14px 34px rgba(var(--shadow-color), 0.42);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   role 水印 / conversation 类型色 —— 深底可见度修复
+   病因：phone-tabs.css 的 --m-role-*-num/tint/border 用「为浅底调的硬编码 rgb
+        + 0.04~0.08 极低 alpha」，且不走主题变量；在石墨深底上几乎透不出 →
+        时间线类型水印（SOLO/CALL/MEETING/CASUAL）与卡身 tint 全部隐形。
+   修法：用更高特异性 [data-theme='night'] 覆盖（phone-tabs.css 后加载、特异性同为
+        :root，靠 [data-theme] 这一档压过它），改用本主题 rgb + 中档 alpha
+        （num 0.16 / tint 0.09 / border 0.32），水印隐约可见、类型可辨，
+        仍是「背景淡色」不抢正文。 */
+:root[data-theme='night'] {
+  --m-role-self-num:      rgba(var(--accent-rgb), 0.16);
+  --m-role-self-tint:     rgba(var(--accent-rgb), 0.09);
+  --m-role-self-border:   rgba(var(--accent-rgb), 0.32);
+
+  --m-role-team-num:      rgba(var(--team-rgb),   0.16);
+  --m-role-team-tint:     rgba(var(--team-rgb),   0.09);
+  --m-role-team-border:   rgba(var(--team-rgb),   0.32);
+
+  --m-role-family-num:    rgba(var(--family-rgb), 0.16);
+  --m-role-family-tint:   rgba(var(--family-rgb), 0.09);
+  --m-role-family-border: rgba(var(--family-rgb), 0.32);
+
+  --m-role-client-num:    rgba(var(--client-rgb), 0.16);
+  --m-role-client-tint:   rgba(var(--client-rgb), 0.09);
+  --m-role-client-border: rgba(var(--client-rgb), 0.32);
+
+  --m-role-friend-num:    rgba(var(--friend-rgb), 0.16);
+  --m-role-friend-tint:   rgba(var(--friend-rgb), 0.09);
+  --m-role-friend-border: rgba(var(--friend-rgb), 0.32);
+
+  /* other 无对应 --*-rgb token（与 phone-tabs.css 一致用字面中性灰）*/
+  --m-role-other-num:     rgba(150, 160, 172, 0.15);
+  --m-role-other-tint:    rgba(150, 160, 172, 0.08);
+  --m-role-other-border:  rgba(150, 160, 172, 0.30);
+}

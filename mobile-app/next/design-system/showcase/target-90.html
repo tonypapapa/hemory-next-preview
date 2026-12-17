@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 90 分目标稿（对标图）</title>
+  <link rel="stylesheet" href="../tokens.css?v=2.1.0">
+  <style>
+    /* 提案 token：会议换紫，绿色只留给"现在" */
+    :root { --ds-cat-meeting: #7A5FC0; --ds-watermark-mix: 48%; }
+    :root[data-theme="night"], [data-ds-theme="dark"] { --ds-cat-meeting: #A897F0; --ds-watermark-mix: 32%; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #E9EBEE; font-family: var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
+    button { font-family: inherit; font-size: inherit; }
+    b, strong { font-weight: 600; }
+    .board { display: flex; gap: 40px; padding: 40px; align-items: flex-start; flex-wrap: wrap; }
+    .wrap { display: flex; flex-direction: column; gap: 14px; }
+    .cap { font-size: 15px; font-weight: 600; color: #0E1114; }
+    .cap span { display: block; font-size: 13px; font-weight: 400; color: #5E6770; margin-top: 3px; }
+
+    .phone { position: relative; width: 402px; height: 874px; border-radius: 54px; overflow: hidden; background: var(--ds-bg); color: var(--ds-ink); box-shadow: 0 0 0 8px #0A0B0D, 0 0 0 10.5px #2A2D33, 0 40px 80px -30px rgba(10, 14, 20, 0.4); }
+    .status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 36px; font-size: 16px; font-weight: 600; }
+    .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 999px; background: #000; }
+    .body { position: absolute; inset: 54px 0 0; overflow: hidden; padding: 0 20px; }
+    .phone::after { content: ''; position: absolute; inset: auto 0 0; height: 94px; z-index: 32; pointer-events: none; background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--ds-bg) 22%, transparent) 28%, color-mix(in srgb, var(--ds-bg) 62%, transparent) 54%, var(--ds-bg) 72%); }
+    .hind { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 136px; height: 5px; border-radius: 999px; background: var(--ds-ink); z-index: 40; }
+
+    .head { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+    .word { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+    .word .o { color: var(--ds-brand); }
+    .l1t { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; }
+    .listen { position: relative; width: 148px; height: 52px; border-radius: 999px; background: var(--ds-listen-bg); color: var(--ds-listen-fg); overflow: hidden; display: flex; align-items: center; padding-left: 18px; }
+    .listen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .listen div { position: relative; display: flex; flex-direction: column; gap: 1px; }
+    .listen b { font-size: 15px; line-height: 1.2; }
+    .listen span { font-size: 11px; color: var(--ds-listen-sub); }
+
+    .hero { margin-top: 8px; display: flex; align-items: baseline; font-size: 44px; font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; font-variant-numeric: lining-nums proportional-nums; }
+    .hero small { font-size: 17px; color: color-mix(in srgb, var(--ds-ink) 74%, transparent); margin: 0 6px 0 3px; letter-spacing: 0; }
+    .hero .saved { font-size: 13px; font-weight: 400; color: var(--ds-ink-muted); letter-spacing: 0; margin-left: 8px; }
+    .sub { margin-top: 8px; font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* 会话录音带：静默 = 基线，会话 = 合并胶囊，零散 = 基线上的小点，现在 = 绿光 */
+    .tape { position: relative; height: 34px; margin-top: 18px; }
+    .tape .base { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--ds-line-crisp); }
+    .tape .future { position: absolute; top: 50%; height: 0; margin-top: -1px; border-top: 2px dotted var(--ds-line-crisp); }
+    .tape .seg { position: absolute; top: 9px; bottom: 9px; border-radius: 999px; }
+    .tape .seg.merge::after { content: ''; position: absolute; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: color-mix(in srgb, var(--ds-bg) 70%, transparent); }
+    .tape .frag { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--ds-ink-muted); }
+    .tape .now { position: absolute; top: 6px; bottom: 6px; border-radius: 999px; background: var(--ds-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-brand) 18%, transparent), 0 0 16px color-mix(in srgb, var(--ds-brand) 45%, transparent); }
+    .tape .sel { position: absolute; top: 4px; bottom: 4px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--ds-ink); }
+    .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .readout { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13px; color: var(--ds-ink-secondary); }
+    .readout .t { font-variant-numeric: tabular-nums; }
+    .readout .d { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* 编辑式引文：不套卡，靠字号与留白 */
+    .kick { display: flex; align-items: center; justify-content: space-between; margin-top: 34px; font-size: 13px; color: var(--ds-ink-muted); }
+    .kick b { font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
+    .quote { margin-top: 12px; font-size: 20px; font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; text-wrap: balance; }
+    .who { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .av { display: inline-flex; }
+    .av span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; background: var(--ds-surface-muted); color: var(--ds-ink-secondary); box-shadow: 0 0 0 2px var(--ds-bg); }
+    .av { gap: 4px; }
+    .who .dotc { width: 6px; height: 6px; border-radius: 50%; }
+
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 30px; }
+    .card { background: var(--ds-surface); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 8px; min-height: 124px; }
+    .ch { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
+    .ch span { display: inline-flex; align-items: center; gap: 5px; }
+    .stat { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+    .stat b { font-size: 28px; letter-spacing: -0.03em; line-height: 1.05; }
+    .stat span { font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
+    .foot { margin-top: auto; font-size: 13px; color: var(--ds-ink-muted); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: none; }
+    .chev { color: var(--ds-icon-chevron); display: inline-flex; }
+
+    .dock { position: absolute; left: 16px; right: 90px; bottom: 22px; height: 64px; padding: 4px; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 999px; background: var(--ds-glass-bg); backdrop-filter: var(--ds-glass-filter); -webkit-backdrop-filter: var(--ds-glass-filter); box-shadow: var(--ds-glass-shadow); z-index: 36; }
+    .dock.full { right: 16px; }
+    .dock .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: var(--ds-tab-pill); box-shadow: var(--ds-tab-pill-rim); }
+    .dock div.t { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 500; color: var(--ds-tab-inactive); }
+    .dock div.t.on { color: var(--ds-tab-active); font-weight: 600; }
+    .dock div.t.on svg { stroke-width: 2.05; }
+    .fab { position: absolute; right: 16px; bottom: 22px; width: 64px; height: 64px; border-radius: 50%; background: var(--ds-obsidian); color: var(--ds-obsidian-fg); box-shadow: var(--ds-fab-shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 500; z-index: 37; }
+
+    /* Timeline 头部（结构不变，只调细节） */
+    .seg2 { display: grid; grid-template-columns: 1fr 1fr; height: 40px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ds-ink) 6.5%, transparent); margin-top: 4px; }
+    .seg2 div { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
+    .seg2 div.on { background: var(--ds-surface); color: var(--ds-ink); box-shadow: 0 1px 4px rgba(14, 17, 20, 0.08); }
+    .month { display: flex; align-items: center; gap: 4px; margin-top: 14px; height: 30px; font-size: 17px; font-weight: 600; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+    .day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0 6px; border-radius: 14px; }
+    .day .dw { font-size: 11px; color: var(--ds-ink-muted); }
+    .day .dn { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .day .dd { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--ds-ink-muted) 45%, transparent); margin-top: 2px; }
+    .day.on { background: var(--ds-surface-muted); }
+    .day.today .dd { background: var(--ds-brand); }
+    .tl { display: grid; grid-template-columns: 40px 1fr; column-gap: 10px; row-gap: 10px; margin-top: 18px; }
+    .tt { font-size: 11px; color: var(--ds-ink-muted); padding-top: 17px; font-variant-numeric: tabular-nums; }
+    .tt.f { padding-top: 3px; opacity: 0.72; }
+    .tc { position: relative; background: var(--ds-surface); border-radius: 20px; box-shadow: var(--ds-card-shadow); padding: 15px 16px; overflow: hidden; }
+    .tc h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.38; letter-spacing: -0.01em; text-wrap: balance; }
+    .tc .c { margin-top: 4px; font-size: 13px; color: var(--ds-ink-muted); }
+    .tc .p { display: flex; gap: 6px; margin-top: 10px; }
+    .chip { padding: 3px 9px; border-radius: 999px; background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 11px; font-weight: 500; }
+    .wm { position: absolute; right: 16px; bottom: 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.09em; }
+    .fr { display: flex; justify-content: space-between; font-size: 13px; color: var(--ds-ink-muted); padding: 0 16px; }
+  </style>
+</head>
+<body>
+  <div class="board" id="board"></div>
+
+  <script>
+    const ICONS = {
+      house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+      bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+      user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+      plus: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/>',
+      chev: '<path d="m9 18 6-6-6-6"/>',
+      file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      list: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+      signal: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/>'
+    };
+    const ic = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+
+    const listen = `<div class="listen"><canvas data-listen></canvas><div><b>正在聆听</b><span>今日 8 小时</span></div></div>`;
+    const dock = (active, fab) => {
+      const tabs = [['house', '首页'], ['history', 'Timeline'], ['bot', 'Agent'], ['user', '我的']];
+      return `<div class="dock ${fab ? '' : 'full'}" data-active="${active}"><span class="pill"></span>${tabs.map(([i, l], k) => `<div class="t ${k === active ? 'on' : ''}">${ic(i)}<span>${l}</span></div>`).join('')}</div>${fab ? `<div class="fab">${ic('plus')}回忆</div>` : ''}`;
+    };
+
+    /* 会话录音带：hours = [开始小时, 结束小时, 分类]，相邻同会话合并成一个胶囊 */
+    function tape(sessions, frags, nowH, selH) {
+      const pct = h => (h / 24) * 100;
+      let html = `<div class="base" style="right: ${100 - pct(nowH)}%"></div><div class="future" style="left: ${pct(nowH + 1)}%; right: 0"></div>`;
+      sessions.forEach(([a, b, cat, merged]) => {
+        html += `<span class="seg ${merged ? 'merge' : ''}" style="left: calc(${pct(a)}% + 1px); width: calc(${pct(b - a)}% - 2px); background: var(--ds-cat-${cat});"></span>`;
+      });
+      frags.forEach(h => { html += `<span class="frag" style="left: ${pct(h + 0.5)}%"></span>`; });
+      html += `<span class="now" style="left: calc(${pct(nowH)}% + 1px); width: calc(${pct(1)}% - 2px)"></span>`;
+      if (selH !== undefined) { const s = sessions.find(x => x[0] <= selH && selH < x[1]); if (s) html += `<span class="sel" style="left: calc(${pct(s[0])}% - 2px); width: calc(${pct(s[1] - s[0])}% + 4px)"></span>`; }
+      return `<div class="tape">${html}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+    }
+
+    function home({ theme, sparse }) {
+      const sessions = sparse ? [[9, 10, 'work']] : [[0, 1.5, 'learning', 1], [8, 9, 'learning'], [9, 10, 'work'], [10, 12, 'meeting', 1], [12, 13, 'meal'], [14, 16, 'work', 1], [17, 18, 'social']];
+      const frags = sparse ? [15] : [2, 13, 16, 18];
+      const quote = sparse
+        ? { t: '“报价先按 3 万套算，开模费我们各出一半。”', who: ['D'], meta: '09:30 – 10:00 · 和 David 同步报价', cat: 'work' }
+        : { t: '“樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。”', who: ['田', 'S'], meta: '19:00 – 19:30 · 和田中聊日本上线时机', cat: 'chitchat' };
+      return `<div class="phone" data-ds-theme="${theme}"><div class="island"></div><div class="status"><span>9:41</span>${ic('signal', 16)}</div>
+        <div class="body">
+          <div class="head"><div class="word">Hem<span class="o">o</span>ry</div>${listen}</div>
+          <div class="hero">${sparse ? '0<small>h</small>42<small>m</small>' : '6<small>h</small>05<small>m</small>'}<span class="saved">今日已留存</span></div>
+          <div class="sub">${sparse ? '1 段对话 · 1 段零散 · 静默不计额' : '8 段对话 · 静默 13h 55m 不计额'}</div>
+          ${tape(sessions, frags, 19, sparse ? undefined : 10)}
+          <div class="readout">${sparse
+            ? '<span class="t">19:00 – 20:00</span><span class="d" style="background: var(--ds-brand)"></span><span>聆听中</span>'
+            : '<span class="t">10:30 – 12:00</span><span class="d" style="background: var(--ds-cat-meeting)"></span><span>硬件 SDK 评估会 · 合并 3 段</span>'}</div>
+          <div class="kick"><b>刚刚聊到的重点</b><span style="display:inline-flex;align-items:center;gap:2px;">记忆列表 <span class="chev">${ic('chev', 14)}</span></span></div>
+          <div class="quote">${quote.t}</div>
+          <div class="who"><span class="av">${quote.who.map(x => `<span>${x}</span>`).join('')}</span><span class="dotc" style="background: var(--ds-cat-${quote.cat})"></span>${quote.meta}</div>
+          <div class="bento">
+            <div class="card"><div class="ch"><span>${ic('file', 14)}日报<span class="dot" style="background: var(--ds-danger)"></span></span><span class="chev">${ic('chev', 14)}</span></div>
+              <div class="stat"><b>29</b><span>4月 · 周三</span></div><div class="foot">3 条要点 · 未读</div></div>
+            <div class="card"><div class="ch"><span>${ic('users', 14)}人物</span><span class="chev">${ic('chev', 14)}</span></div>
+              <div class="stat"><b>${sparse ? '3' : '22'}</b><span>位人物</span></div><div class="foot"><span class="dot" style="background: var(--ds-warn)"></span>${sparse ? '1' : '7'} 位待标记</div></div>
+          </div>
+        </div>${dock(0, true)}<div class="hind"></div></div>`;
+    }
+
+    function timeline(theme) {
+      const days = [['五', 24], ['六', 25], ['日', 26], ['一', 27], ['二', 28], ['三', 29], ['四', 30]];
+      return `<div class="phone" data-ds-theme="${theme}"><div class="island"></div><div class="status"><span>9:41</span>${ic('signal', 16)}</div>
+        <div class="body">
+          <div class="head"><div class="l1t">Timeline</div>${listen}</div>
+          <div class="seg2"><div class="on">${ic('clock', 14)}时间轴</div><div>${ic('list', 14)}列表</div></div>
+          <div class="month">2026年4月 <span class="chev">${ic('chev', 18)}</span></div>
+          <div class="week">${days.map(([w, d], i) => `<div class="day ${i === 6 ? 'on today' : ''}"><span class="dw">${w}</span><span class="dn">${d}</span><span class="dd"></span></div>`).join('')}</div>
+          <div class="tl">
+            <div class="tt">08:30</div><div class="tc"><h4>通勤路上语音备忘</h4><div class="c">学习 · 20 分钟</div><span class="wm" style="color: color-mix(in srgb, var(--ds-cat-learning) var(--ds-watermark-mix), transparent)">LEARNING</span></div>
+            <div class="tt f">08:58</div><div><div class="fr"><span>等电梯的几句嘀咕</span><span>4 分钟</span></div></div>
+            <div class="tt">09:30</div><div class="tc"><h4>和 David 电话同步供应商报价与开模费分摊方案</h4><div class="c">工作 · 30 分钟</div><div class="p"><span class="chip">David</span></div><span class="wm" style="color: color-mix(in srgb, var(--ds-cat-work) var(--ds-watermark-mix), transparent)">WORK</span></div>
+            <div class="tt">10:30</div><div class="tc"><h4>硬件 SDK 评估会：麦克风阵列与声纹延迟问题排查</h4><div class="c">会议 · 1 小时 30 分钟</div><div class="p"><span class="chip">David</span><span class="chip">Mike</span></div><span class="wm" style="color: color-mix(in srgb, var(--ds-cat-meeting) var(--ds-watermark-mix), transparent)">MEETING</span></div>
+          </div>
+        </div>${dock(1, true)}<div class="hind"></div></div>`;
+    }
+
+    const board = document.getElementById('board');
+    const variants = {
+      home_light: ['首页 · 目标稿 · 浅色', '会议改紫 · 会话录音带 · 编辑式引文 · 数字对称 Bento · Agent 卡已连接即隐藏', home({ theme: 'light' })],
+      home_dark: ['首页 · 目标稿 · 深色', '同上；绿色只剩聆听胶囊、Logo 字母与"现在"光点', home({ theme: 'dark' })],
+      home_sparse: ['首页 · 稀疏数据态', '只有 1 段对话时，基线 + 一个胶囊依然好看，不像空进度条', home({ theme: 'light', sparse: true })],
+      tl_light: ['Timeline · 目标稿', '结构不动：选中日改浅灰、去分割线、头部压缩、会议水印改紫', timeline('light')]
+    };
+    const only = new URLSearchParams(location.search).get('only');
+    Object.entries(variants).forEach(([k, [t, s, html]]) => {
+      if (only && only !== k) return;
+      board.insertAdjacentHTML('beforeend', `<div class="wrap" id="${k}"><div class="cap">${t}<span>${s}</span></div>${html}</div>`);
+    });
+
+    /* 底栏选中胶囊定位 */
+    document.querySelectorAll('.dock').forEach(d => {
+      const a = Number(d.dataset.active); const tabs = d.querySelectorAll('div.t'); const p = d.querySelector('.pill');
+      const nr = d.getBoundingClientRect(), br = tabs[a].getBoundingClientRect();
+      p.style.left = (br.left - nr.left) + 'px'; p.style.width = br.width + 'px';
+    });
+
+    /* 聆听胶囊（静帧） */
+    document.querySelectorAll('canvas[data-listen]').forEach(cv => {
+      const dpr = 2, w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+      const g = ctx.createRadialGradient(w, h / 2, 0, w, h / 2, w * 0.86); g.addColorStop(0, 'rgba(122,178,52,0.42)'); g.addColorStop(1, 'rgba(122,178,52,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const step = 5, cols = Math.floor(w * 0.78 / step), rows = Math.floor((h - 4) / step);
+      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+        const x = w - 6 - c * step, y = (h - (rows - 1) * step) / 2 + r * step;
+        const pf = 0.5 + 0.5 * Math.sin((r / (rows - 1)) * Math.PI), tail = Math.pow(1 - c / cols, 1.4), wave = Math.max(0, Math.sin(c * 0.5 + r * 0.7));
+        let a = tail * (0.2 + wave * 0.6) * (0.6 + 0.4 * pf); if (x < 70) a *= 0.22 + 0.78 * Math.max(0, (x - 40) / 30);
+        if (a < 0.03) continue; ctx.fillStyle = `rgba(198,238,128,${Math.min(1, a)})`; ctx.beginPath(); ctx.arc(x, y, 1.3 * (0.64 + 0.44 * Math.min(1, a * 1.6)), 0, Math.PI * 2); ctx.fill();
+      }
+    });
+  </script>
+</body>
+</html>

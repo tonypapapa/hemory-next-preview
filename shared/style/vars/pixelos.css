@@ -1,0 +1,93 @@
+/* 设计变量 — PixelOS 配色主题（手机端实验）
+   浅灰页面底色 + 绿色 Accent + 深墨绿文字。
+   覆盖 light.css 的同名变量；base.css theme-invariant 不动。 */
+
+:root {
+  /* Surfaces: 浅灰底 + 纯白卡片 */
+  --bg:           #EFF1F4;
+  --bg-panel:     #E1E4E9;
+  --bg-elevated:  #F9FAFC;
+  --bg-raised:    #FFFFFF;
+  --bg-control:   #CBD0D8;
+  --bg-sidebar:   #E1E4E9;
+
+  /* Text: 深墨绿（对浅青绿底高对比可读）*/
+  --ink:          #19282D;
+  --ink-soft:     #3D5258;
+  --ink-mute:     #607279;
+
+  /* Borders */
+  --line:         #D2D7DE;
+  --line-soft:    rgba(25, 40, 45, 0.12);
+  --line-strong:  rgba(25, 40, 45, 0.20);
+
+  /* Accent: 压深亮绿 — 提升 tab 选中态重量感和对比度 */
+  --accent:       #6B9A10;
+  --accent-hover: #5E880E;
+  --accent-pale:  rgba(107, 154, 16, 0.13);
+
+  --green:        #4E9A87;
+  --user-bubble:  #CDEAE4;
+
+  /* display surface 退役（同 light.css），重绑到本主题 ink 体系 */
+  --display-bg:       var(--bg);
+  --display-ink:      var(--ink);
+  --display-ink-soft: var(--ink-soft);
+  --display-ink-mute: var(--ink-mute);
+
+  /* RGB triplets */
+  --ink-rgb:      25, 40, 45;
+  --bg-rgb:       239, 241, 244;
+  --accent-rgb:   107, 154, 16;
+  --green-rgb:    78, 154, 135;
+  /* dither 点阵：listening 浅暖绿(黄绿，浅底白卡上的点阵) / paused·idle 中性灰 */
+  --m-dither-listen: 207, 243, 137;
+  --m-dither-mute:   120, 128, 140;
+  --team-rgb:     92, 116, 162;
+  --family-rgb:   112, 187, 160;
+  --client-rgb:   202, 154, 83;
+  --friend-rgb:   150, 122, 168;
+
+  /* chip 字色：accent chip 用橄榄绿（比纯深色亮一档，绿底 chip 字不发闷，小尺寸仍可读）*/
+  --tag-accent-fg:      #4E7610;
+
+  /* tag 字色：family 偏向青蓝，与 accent 绿拉开色相距离；其余不动 */
+  --tag-rel-team-fg:    #4C6498;
+  --tag-rel-family-fg:  #2E8A80;
+  --tag-rel-client-fg:  #976B2F;
+  --tag-rel-friend-fg:  #74608A;
+  --tag-cat-work-fg:     var(--tag-rel-team-fg);
+  --tag-cat-family-fg:   var(--tag-rel-family-fg);
+  --tag-cat-personal-fg: var(--tag-rel-client-fg);
+  --tag-cat-thought-fg:  var(--tag-rel-friend-fg);
+
+  /* activity 内容分类色（6 类 category_key）：会议=主色绿，其余同饱和柔色；
+     用餐用橙黄（偏黄与闲聊红橙拉开色相，且不与绿色人名 chip 撞红绿）。深色版见 night.css。 */
+  --m-cat-meeting-fg:  var(--accent);
+  --m-cat-work-fg:     var(--tag-rel-team-fg);
+  --m-cat-meal-fg:     #B5851E;
+  --m-cat-social-fg:   var(--tag-rel-family-fg);
+  --m-cat-learning-fg: #4982AB;
+  --m-cat-chitchat-fg: #C67139;
+  --m-cat-none-fg:     var(--ink-mute);
+
+  /* frosted 卡底层：浅青绿半透明提亮 */
+  --card-frosted-base:   #FFFFFF;
+
+  /* Shadows */
+  --shadow-color: 20, 38, 34;
+  --shadow-card:
+    0 1px 1px rgba(var(--shadow-color), 0.075),
+    0 2px 5px rgba(var(--shadow-color), 0.055);
+  --shadow-composer:
+    0 1px 1px rgba(var(--shadow-color), 0.075),
+    0 16px 38px rgba(var(--shadow-color), 0.08);
+  --shadow-fab:
+    0 1px 2px rgba(var(--shadow-color), 0.11),
+    0 6px 14px rgba(var(--shadow-color), 0.095);
+  --shadow-sheet: 0 -2px 8px rgba(var(--shadow-color), 0.08);
+  /* composer 常驻底栏向上浮起:比 sheet 沉一档(更大偏移+扩散),与下方滚动卡片区拉开层级 */
+  --shadow-composer-up:
+    0 -1px 2px rgba(var(--shadow-color), 0.06),
+    0 -14px 32px rgba(var(--shadow-color), 0.09);
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 完整全屏首页观感对照台（R1 / R2 / R3 × 三轴打分门禁）</title>
+  <link rel="stylesheet" href="../tokens.css?v=1.8.2">
+  <link rel="stylesheet" href="./showcase.css?v=1.8.2">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+      background: #E9ECEF;
+      color: #161C1F;
+    }
+    body.sc-dark { background: #0B0D0F; color: #E5E8EB; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+      padding: 11px 24px;
+      background: rgba(242, 243, 245, 0.90);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(22, 28, 31, 0.08);
+    }
+    body.sc-dark .topbar {
+      background: rgba(16, 18, 20, 0.90);
+      border-bottom-color: rgba(229, 232, 235, 0.09);
+    }
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .tb-pill {
+      padding: 4px 10px; border-radius: 999px;
+      background: #161C1F; color: #FFFFFF;
+      font-size: 11px; font-weight: 600;
+    }
+    body.sc-dark .tb-pill { background: #F2F4F6; color: #121416; }
+    .tb-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .tb-sub { font-size: 12px; color: #5C656C; margin-top: 2px; }
+    body.sc-dark .tb-sub { color: #8B949E; }
+
+    .seg {
+      display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+      background: rgba(22, 28, 31, 0.065);
+    }
+    body.sc-dark .seg { background: rgba(229, 232, 235, 0.08); }
+    .seg button {
+      border: 0; background: transparent; color: inherit; cursor: pointer;
+      padding: 6px 13px; border-radius: 999px;
+      font: 500 12px/1 var(--ds-font-sans); opacity: 0.74;
+    }
+    .seg button[aria-pressed="true"] {
+      opacity: 1; font-weight: 600;
+      background: #FFFFFF; color: #161C1F;
+      box-shadow: 0 1px 4px rgba(15, 20, 24, 0.08);
+    }
+    body.sc-dark .seg button[aria-pressed="true"] {
+      background: #25292D; color: #F2F4F6;
+    }
+
+    .stage {
+      max-width: 1460px; margin: 0 auto; padding: 18px 20px 44px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) { .stage { grid-template-columns: 1fr; } }
+
+    .col {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .col-meta {
+      width: 100%; max-width: 390px;
+      padding: 13px 16px; border-radius: 18px;
+      background: #FFFFFF; border: 1px solid rgba(22, 28, 31, 0.065);
+      box-shadow: 0 2px 10px rgba(15, 20, 24, 0.03);
+    }
+    body.sc-dark .col-meta {
+      background: #16191C; border-color: rgba(229, 232, 235, 0.08);
+    }
+    .cm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cm-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: #161C1F; color: #FFFFFF;
+    }
+    body.sc-dark .cm-tag { background: #F2F4F6; color: #121416; }
+    .cm-name { margin: 7px 0 3px; font-size: 15px; font-weight: 600; }
+    .cm-desc { margin: 0; font-size: 12px; line-height: 1.48; color: #5C656C; }
+    body.sc-dark .cm-desc { color: #8B949E; }
+    .cm-scores {
+      display: flex; gap: 6px; margin-top: 9px; padding-top: 8px;
+      border-top: 1px solid rgba(22, 28, 31, 0.06);
+      font-size: 11px; font-variant-numeric: tabular-nums; color: #5C656C;
+    }
+    body.sc-dark .cm-scores { border-top-color: rgba(229, 232, 235, 0.07); color: #8B949E; }
+    .cm-scores span {
+      padding: 2px 7px; border-radius: 999px; background: rgba(22, 28, 31, 0.05);
+    }
+    body.sc-dark .cm-scores span { background: rgba(229, 232, 235, 0.08); }
+    .cm-scores b { color: #161C1F; font-weight: 600; }
+    body.sc-dark .cm-scores b { color: #F2F4F6; }
+
+    /* 真机缩放到 0.80× 以便 3 台完整 iPhone 16 Pro 同屏并排，保留完整上下整屏观感 */
+    .phone-zoom-box {
+      width: 344px;
+      height: 724px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .phone-zoom-inner {
+      transform: scale(0.80);
+      transform-origin: top center;
+    }
+    .sc-screen iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+      background: var(--ds-bg); z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="tb-pill">规范君 · 全屏真实上下文对照台</span>
+      <div>
+        <div class="tb-title">3 套「S3 极简 × 多彩」方案装入完整真实首页（含聆听胶囊 / 引文卡 / Bento 双卡 / 底栏）</div>
+        <div class="tb-sub">每一台真机内皆为真实可点击 `app.html`（点击彩条可看时段合并/切分明细），彻底告别孤立切片盲猜</div>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="主题">
+      <button data-theme="light" aria-pressed="true">浅色全屏</button>
+      <button data-theme="dark" aria-pressed="false">深色全屏</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <script src="./showcase.js?v=1.8.2"></script>
+  <script>
+    const CANDIDATES = [
+      {
+        id: 'r1',
+        tag: 'R1+ · 26.4/30 · 硬件同源',
+        name: '黑曜石全胶囊光学窗（Obsidian Prism）',
+        desc: '与右上聆听胶囊、右下回忆印章形成三点黑曜石同源材质；暗玻璃窗内点亮光学分类彩带 + 底部星尘零散微点。',
+        scores: ['协调 9.0', '去AI味 8.9', '创意 8.5']
+      },
+      {
+        id: 'r2',
+        tag: 'R2 · 25.0/30 · 极简轻盈',
+        name: '陶瓷细釉彩带（Porcelain Ribbon）',
+        desc: '首轮淘汰后重做：零外盒零描边，11px 纤细分类瓷釉胶囊直落画布 + 48 拍腕表极微底刻 + 轨下零散灰点。',
+        scores: ['协调 8.7', '去AI味 8.4', '创意 7.9']
+      },
+      {
+        id: 'r3',
+        tag: 'R3 · 27.2/30 · 全组最高',
+        name: '多彩声织点阵带（Chromatic Dot Weave）',
+        desc: '首轮淘汰后重做：把 S3 合并彩带与右上 V3-A 圆点声场合二为一，用 1~3 排彩色呼吸圆点直接编织会话密集度！',
+        scores: ['协调 8.8', '去AI味 9.1', '创意 9.3']
+      }
+    ];
+
+    let curTheme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+
+    function mountAll() {
+      document.body.classList.toggle('sc-dark', curTheme === 'dark');
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === curTheme)));
+      const stage = document.getElementById('stage');
+      stage.innerHTML = CANDIDATES.map(c => {
+        const src = `../../app.html?frame=0&v=0.10.166&theme=${curTheme}&lang=zh&heroViz=${c.id}#pro20-2weeks`;
+        const phoneHtml = HemoryShowcase.device({
+          theme: curTheme,
+          width: '402',
+          inner: `<iframe id="live_${c.id}" title="Hemory ${c.id}" src="${src}"></iframe>`
+        });
+        return `
+          <section class="col">
+            <div class="col-meta">
+              <div class="cm-top"><span class="cm-tag">${c.tag}</span></div>
+              <h2 class="cm-name">${c.name}</h2>
+              <p class="cm-desc">${c.desc}</p>
+              <div class="cm-scores">${c.scores.map(s => `<span>${s}</span>`).join('')}</div>
+            </div>
+            <div class="phone-zoom-box">
+              <div class="phone-zoom-inner">${phoneHtml}</div>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      CANDIDATES.forEach(c => {
+        const f = document.getElementById(`live_${c.id}`);
+        f.addEventListener('load', () => {
+          const doc = f.contentDocument;
+          if (!doc || !doc.head) return;
+          doc.documentElement.classList.add('sc-framed', 'hm-redesign');
+          const l = doc.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = 'next/design-system/showcase/redesign-layer.css?v=1.9.1';
+          doc.head.appendChild(l);
+          const s = doc.createElement('script');
+          s.src = 'next/design-system/showcase/l1-enhance.js?v=1.9.1';
+          doc.body.appendChild(s);
+        });
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const tb = e.target.closest('[data-theme]');
+      if (!tb) return;
+      curTheme = tb.dataset.theme;
+      mountAll();
+    });
+
+    mountAll();
+  </script>
+</body>
+</html>

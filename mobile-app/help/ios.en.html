@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listening interruptions · iPhone</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="../tutorials/_framework.css?v=t25">
+<script src="../tutorials/_framework.js?v=t25"></script>
+<!-- ⚠ 这个文件是 **tools/gen-help-pages.py 生成的，不要直接手改** ⚠
+     改一次会在下次重跑时被覆盖。要改内容去改脚本里的数据，重跑，四页一起出。
+
+     聆听中断帮助 · iPhone（批 797 建，批 798 重做交互 + 出英文版）
+     框架整套复用接入教程的（顶栏/侧栏/面包屑/版心/900 两栏断点），只换一份侧栏名单 ——
+     _framework.js 的 SECTIONS.help，本页靠所在目录名 help/ 自动归属，不写 data-section。
+     框架文件仍住在 tutorials/ 下（同级目录，故 ../../shared/ 深度不变）；路径里的
+     ../tutorials/ 只是它的出生地，不代表本页属于教程。
+
+     ══ 内容是从 App 的 i18n 里抽出来的，不是手写 ══════════════════════════
+     七条 = phone-tabs-layout.html 的 MH._ITH_CATALOG，文案 = interrupt.rt.<key>.reason /
+     .guide / .guideWatch。端内端外必须说同一套话，所以**改文案要改 i18n 那边再重跑脚本**。
+     六条分 iPhone / Apple Watch 两行（MH._ITH_WATCH），只有「麦克风权限」是手机独有。
+
+     ══ 交互（批 798，用户：「手机上可以收起展开，以手机侧为主」）════════════
+     原先网页版七条全铺开、App 里却是点开才看 —— 同一份内容两种用法。现已统一成手风琴：
+     原因名常显、做法点开看、**单开**，与 App 内 m-ith-cat-item 一致。展开/收起由
+     _framework.js 的 bindIthAccordion 统一接管，页面里不写 onclick。
+
+     与 App 内那一页的唯一差别：端内顶部那张「最近一次被打断」读的是实时状态
+     （interruptStatusDB），网页上没有那份数据，故本页不做 —— 它属于端内状态，不属于手册。
+-->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">Help Center</span></div>
+  <div class="site-only site-crumb">Listening interruptions / <b>iPhone</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>
+  <div class="tut-wrap">
+  <div class="tut-title ith-title">Why listening gets interrupted on iPhone</div>
+  <p class="tut-intro ith-intro">Listening depends on Hemory staying active in the background on your iPhone, so interruptions are bound to happen. Hemory does its best to pick things up again on its own — the cases below are the ones where you need to step in once. iPhone and Apple Watch are handled differently, so they are listed separately.</p>
+
+  <div class="ith-h2">Common causes &amp; fixes</div>
+  <div class="ith-card">
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">A phone call</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>Calls take over the microphone. While listening, you can turn on Do Not Disturb from Control Center to reduce call interruptions.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>While listening, you can turn on Do Not Disturb from the watch Control Center.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Another app using the microphone</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>Apps that use the microphone, play audio, or record the screen can interrupt listening — try not to use them at the same time. If Siri keeps interrupting, turn off voice activation in Settings → Siri.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>Try not to play audio on the watch while listening. If Siri keeps interrupting, turn off 'Raise to Speak' and 'Press Digital Crown' in the watch Settings → Siri.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Microphone permission turned off</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>Please enable the microphone for Hemory in Settings → Privacy & Security → Microphone.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">A Hemory update</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>You can turn off automatic App Updates in Settings → App Store and update manually when not listening.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>You can turn off automatic updates in the iPhone Watch app → App Store.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Device powered off, or Hemory closed</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>Charge up before long listening sessions, or keep the device plugged in; aging batteries shut down more easily — check Settings → Battery → Battery Health. Also, swiping Hemory away in the app switcher stops listening — just leave it in the background.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>Charge the watch before long listening sessions.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Background activity limits</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>Low Power Mode limits background activity. While listening, turn it off in Settings → Battery.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>While listening, turn off the watch Low Power Mode, and enable 'Return to App' for Hemory in watch Settings → General → Return to Clock.</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Low storage or memory</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>If space runs low, free it up in Settings → General → iPhone Storage and start listening again; while listening, also avoid memory-heavy apps like games, the camera, or video editors.</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>Remove music, podcasts and other content synced to the watch, and try not to open other apps on the watch while listening.</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ith-h2">Still getting interrupted?</div>
+  <div class="ith-card ith-card-text"><p class="ith-p">If you have worked through the list and it still keeps happening, send us a note from Feedback &amp; Suggestions in the app with roughly when it happened — Hemory attaches the system log for that window so we can track it down faster.</p></div>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a class="ith-swap" href="android.en.html">On Android? → Android version</a></div>
+</body>
+</html>

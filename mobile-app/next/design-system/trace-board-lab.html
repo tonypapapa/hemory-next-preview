@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 方案 A 设计感进阶实验台（3 大跨界灵感流派）</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <script src="../../../shared/vendor/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #0C0E10; color: #E5E8EB; font-family: var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
+    html:has(body.wb-light), body.wb-light { background: #E6E8EC; color: #161C1F; }
+
+    .bar {
+      position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 16px;
+      align-items: center; justify-content: space-between; padding: 10px 22px;
+      background: rgba(18,20,22,.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    body.wb-light .bar { background: rgba(255,255,255,.92); border-bottom-color: rgba(22,28,31,.08); }
+    .brand { display: flex; gap: 10px; align-items: center; }
+    .badge { padding: 4px 10px; border-radius: 999px; background: #96CC47; color: #121B08; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    body.wb-light .badge { background: #161C1F; color: #fff; }
+    .title { font-size: 14.5px; font-weight: 600; }
+    .sub { font-size: 11.5px; color: #8C959E; }
+    body.wb-light .sub { color: #6C757B; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: rgba(255,255,255,.08); }
+    body.wb-light .seg { background: rgba(22,28,31,.07); }
+    .seg button { border: 0; background: transparent; color: inherit; font: 500 12px/1 var(--ds-font-sans); padding: 6px 11px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+    .seg button[aria-pressed="true"] { background: #2A2F34; color: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+    body.wb-light .seg button[aria-pressed="true"] { background: #fff; color: #161C1F; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+    main { max-width: 1360px; margin: 0 auto; padding: 16px 22px 44px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .spec-card {
+      border-radius: 22px; padding: 15px 18px 13px; background: #16191C; border: 1px solid rgba(229,232,235,.08);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    body.wb-light .spec-card { background: #FFFFFF; border-color: rgba(22,28,31,.07); box-shadow: 0 2px 12px rgba(15,20,24,.04); }
+    .spec-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .spec-head h3 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(229,232,235,.09); color: #A6AEB5; }
+    body.wb-light .tag { background: rgba(22,28,31,.06); color: #465056; }
+    .tag.rec { background: #96CC47; color: #121B08; }
+    body.wb-light .tag.rec { background: #161C1F; color: #fff; }
+    .spec-desc { margin: 0; font-size: 12.5px; line-height: 1.52; color: #A6AEB5; }
+    body.wb-light .spec-desc { color: #465056; }
+
+    .phone-slice {
+      border-radius: 18px; padding: 15px 20px 16px;
+      background: var(--ds-bg); color: var(--ds-ink);
+      border: 1px solid var(--ds-line-subtle);
+      display: flex; justify-content: center;
+    }
+    .board-wrap { width: 100%; max-width: 362px; }
+
+    /* 看板外壳 */
+    .b-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 15px 17px 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .b-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .b-metric-group { display: flex; flex-direction: column; gap: 3px; }
+    .b-label-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none;
+      color: var(--ds-ink-muted); font: 500 12px/1.3 var(--ds-font-sans); cursor: pointer; width: fit-content;
+    }
+    .b-dur {
+      font-size: 29px; font-weight: 600; line-height: 1.06; letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums; color: var(--ds-ink);
+    }
+    .b-dur small {
+      font-size: 13px; font-weight: 500; color: var(--ds-ink-secondary);
+      margin: 0 6px 0 2px; letter-spacing: 0;
+    }
+    .b-dur small:last-child { margin-right: 0; }
+
+    .b-count {
+      font-size: 13px; font-weight: 500; color: var(--ds-ink-secondary);
+      font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .b-count.pill-badge {
+      padding: 4px 9px; border-radius: 999px; background: var(--ds-tag-bg); font-size: 12px;
+    }
+    .b-count.active-inspect {
+      color: var(--ds-brand); font-weight: 600;
+    }
+    .b-help-box {
+      margin: 0; padding: 8px 11px; border-radius: 10px;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary);
+      font-size: 12px; line-height: 1.48;
+    }
+
+    /* A2 专属：微内凹黑曜石/柔灰声腔槽（与右上角聆听胶囊方案 1 形成双声腔呼应！） */
+    .well-stage {
+      border-radius: 14px; padding: 8px 10px 7px;
+      background: #EAECEF;
+      box-shadow: inset 0 1px 2px rgba(15,20,24,.06);
+    }
+    [data-ds-theme="dark"] .well-stage {
+      background: #0D1013;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    .b-canvas { width: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+
+    .b-axis {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; line-height: 1;
+    }
+
+    .spec-note {
+      font-size: 11.5px; line-height: 1.52; color: #8C959E;
+      border-top: 1px solid rgba(229,232,235,.07); padding-top: 9px;
+    }
+    body.wb-light .spec-note { color: #6C757B; border-top-color: rgba(22,28,31,.06); }
+    .spec-note strong { color: inherit; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <span class="badge">规范君 · 方案 A 提气实验台</span>
+      <div>
+        <div class="title">在「方案 A · 24h 圆点声珠」基础上提升设计感：3 大跨界灵感流派同屏实测</div>
+        <div class="sub">左上为原方案 A 基准，其余三格分别注入：① 精密仪器刻度游标 · ② 聆听胶囊同源内凹光腔 · ③ 体征峰值冠冕与包络丝线</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="数据场景">
+        <button data-scene="rich" aria-pressed="true">充实日 6h 5m</button>
+        <button data-scene="light" aria-pressed="false">轻度日 48m</button>
+        <button data-scene="empty" aria-pressed="false">0 分钟空态</button>
+      </div>
+      <div class="seg" role="group" aria-label="语言">
+        <button data-lang="zh" aria-pressed="true">中文</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+        <button data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <div class="seg" role="group" aria-label="主题">
+        <button data-theme="dark" aria-pressed="true">深色</button>
+        <button data-theme="light" aria-pressed="false">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+  const state = { scene: 'rich', lang: 'zh', theme: 'dark', helpOpen: false, selectedHour: null };
+  const CURRENT_HOUR = 19;
+  const CURRENT_FRAC = 19 + 32 / 60; // 19:32 精确时刻位置
+
+  const I18N = {
+    zh: {
+      totalLabel: '记忆总时长',
+      helpText: '仅统计录到有效记忆的时长（多设备重叠时段自动合并去重，因此小于右上角全天聆听待机时长）。',
+      hr: '小时', min: '分钟',
+      count: n => `${n} 段记忆`,
+      peakTag: h => `峰值 ${String(h).padStart(2,'0')}:00`,
+      nowTag: '19:32',
+      hourDetail: (h, m, title) => `${String(h).padStart(2,'0')}:00 · ${m}分钟${title ? ' · ' + title : ''}`
+    },
+    en: {
+      totalLabel: 'Total memory time',
+      helpText: 'Counts only captured memory segments (overlapping intervals merged).',
+      hr: 'hr', min: 'min',
+      count: n => n === 1 ? '1 memory' : `${n} memories`,
+      peakTag: h => `Peak ${String(h).padStart(2,'0')}:00`,
+      nowTag: '19:32',
+      hourDetail: (h, m, title) => `${String(h).padStart(2,'0')}:00 · ${m}m${title ? ' · ' + title : ''}`
+    },
+    ja: {
+      totalLabel: '記憶の合計時間',
+      helpText: '有効な記憶として残った時間のみ集計します（重複時間帯は自動統合）。',
+      hr: '時間', min: '分',
+      count: n => `記憶 ${n} 件`,
+      peakTag: h => `ピーク ${String(h).padStart(2,'0')}:00`,
+      nowTag: '19:32',
+      hourDetail: (h, m, title) => `${String(h).padStart(2,'0')}:00 · ${m}分${title ? '・' + title : ''}`
+    }
+  };
+
+  const SCENES = {
+    rich: {
+      bins: [38, 14, 0, 0, 0, 0, 0, 18, 34, 38, 56, 34, 36, 28, 0, 6, 31, 0, 0, 32, 0, 0, 0, 0],
+      titles: {
+        0: { zh: '深夜灵感备忘', en: 'Late-night memo', ja: '深夜の着想メモ' },
+        8: { zh: '早间通勤晨会', en: 'Morning standup', ja: '朝の定例' },
+        10: { zh: '渠道定价评审', en: 'Pricing review', ja: '価格帯レビュー' },
+        12: { zh: '午餐产品闲聊', en: 'Lunch product chat', ja: 'ランチ雑談' },
+        16: { zh: '硬件固件对齐', en: 'Firmware sync', ja: 'ファームウェア確認' },
+        19: { zh: '和田中聊日本上线', en: 'Japan launch w/ Tanaka', ja: '田中さんと日本リリース' }
+      },
+      count: 8
+    },
+    light: {
+      bins: [0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0],
+      titles: {
+        9: { zh: '咖啡店简短碰头', en: 'Quick coffee catch-up', ja: 'カフェで打ち合わせ' },
+        19: { zh: '晚间复盘口述', en: 'Evening reflection', ja: '夜の振り返りメモ' }
+      },
+      count: 2
+    },
+    empty: {
+      bins: new Array(24).fill(0),
+      titles: {},
+      count: 0
+    }
+  };
+
+  const tr = () => I18N[state.lang];
+  const curScene = () => SCENES[state.scene];
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function formatDurationHtml(totalMin) {
+    const L = tr();
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    let html = '';
+    if (h > 0) html += `${h}<small>${L.hr}</small>`;
+    if (h === 0 || m > 0) html += `${m}<small>${L.min}</small>`;
+    return html;
+  }
+
+  const SPECS = [
+    {
+      id: 'a0_base',
+      name: '方案 A 基础版（75 分对照：干净但偏平淡）',
+      tag: '改前基准',
+      desc: '圆珠直接浮在平底卡片上，没有刻度骨架、没有当前时刻分界、也没有底层光影衬托——信息清楚，但少了让人记住的器物精致感。',
+      note: '诊断：缺精密标尺骨架 · 缺过去/未到时间张力 · 缺虚实双层光影'
+    },
+    {
+      id: 'a1_scale',
+      name: '演化 A1 · 精密仪器刻度游标风（灵感：Braun / TP-7 录音尺）',
+      tag: '器物秩序感最强',
+      desc: '给悬空的圆珠加上「24h 长短主次微齿刻度尺」与「19:32 实时走带细光针」——光针左侧是已走过的清晰刻度与圆珠，右侧是尚未到来的极淡虚空区，瞬间拥有精密声学仪器的冷峻秩序。',
+      note: '借用手法：<strong>长短主次刻度细齿</strong> + <strong>19:32 走带游标针切分过去/未来</strong> + 胶囊计数微标'
+    },
+    {
+      id: 'a2_cavity',
+      name: '演化 A2 · 内凹声腔 + 声能余温场（灵感：呼应右上聆听暗腔）',
+      tag: '强烈推荐 · 家族同源',
+      rec: true,
+      desc: '直接把刚在聆听胶囊打磨成功的「黑曜石内凹声腔 + 深润苔青绿底层漫射光」移植过来：下半截开一道微内凹暗槽，有对话的时段底下泛起连绵的底层余温绿光，清亮圆珠浮在光层之上！',
+      note: '借用手法：<strong>内凹暗槽（深色 #0D1013 / 浅色柔灰槽）</strong> + <strong>底层深润余温漫射光托住顶层亮圆珠</strong>'
+    },
+    {
+      id: 'a3_crown',
+      name: '演化 A3 · 峰值冠冕 + 张力包络丝线（灵感：watchOS Vitals / Oura）',
+      tag: '叙事感最强',
+      desc: '用一根极细（1px 低透明）的三次曲线丝线把 24 列顶珠轻轻串成连绵山势，底部托一丝极淡薄雾；自动给全天最高峰点亮白绿冠冕核与「峰值 10:00」微标，一眼读出今天的高潮。',
+      note: '借用手法：<strong>1px 顶珠张力包络丝线（离散珠粒 + 连续韵律）</strong> + <strong>全天峰值自动冠冕微标</strong>'
+    }
+  ];
+
+  function rightMetaHtml(specId) {
+    const L = tr(), sc = curScene();
+    if (state.selectedHour !== null && sc.bins[state.selectedHour] > 0) {
+      const h = state.selectedHour, m = sc.bins[h];
+      const tObj = sc.titles[h];
+      return `<span class="b-count active-inspect">${L.hourDetail(h, m, tObj ? tObj[state.lang] : '')} <i data-lucide="chevron-right" width="13" height="13"></i></span>`;
+    }
+    const pillCls = (specId === 'a1_scale' || specId === 'a2_cavity') ? 'pill-badge' : '';
+    return `<span class="b-count ${pillCls}">${L.count(sc.count)}</span>`;
+  }
+
+  function boardCardHtml(spec) {
+    const L = tr(), sc = curScene();
+    const total = sc.bins.reduce((a, b) => a + b, 0);
+    const inWell = spec.id === 'a2_cavity';
+    // A1 把刻度尺直接画在画布底部保证与 24 列像素级对齐；A3 预留顶部峰值微标高度
+    const cvH = spec.id === 'a1_scale' ? 72 : spec.id === 'a3_crown' ? 62 : 52;
+    const hideHtmlAxis = spec.id === 'a1_scale';
+
+    const chartInner = `
+      <canvas class="b-canvas" data-cv="${spec.id}" style="height:${cvH}px"></canvas>
+      ${hideHtmlAxis ? '' : `
+        <div class="b-axis" style="${inWell ? 'margin-top:6px;padding:0 2px' : ''}">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+        </div>
+      `}
+    `;
+
+    return `
+      <div class="b-card" data-card="${spec.id}">
+        <div class="b-top">
+          <div class="b-metric-group">
+            <button type="button" class="b-label-btn" data-toggle-help aria-expanded="${state.helpOpen}">
+              <span>${L.totalLabel}</span>
+              <i data-lucide="info" width="13" height="13"></i>
+            </button>
+            <div class="b-dur">${formatDurationHtml(total)}</div>
+          </div>
+          <div>${rightMetaHtml(spec.id)}</div>
+        </div>
+        ${state.helpOpen ? `<p class="b-help-box">${L.helpText}</p>` : ''}
+        ${inWell ? `<div class="well-stage">${chartInner}</div>` : chartInner}
+      </div>
+    `;
+  }
+
+  function renderDOM() {
+    document.body.classList.toggle('wb-light', state.theme === 'light');
+    document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === state.scene)));
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+    document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = SPECS.map(sp => `
+      <article class="spec-card">
+        <div class="spec-head"><h3>${sp.name}</h3><span class="tag ${sp.rec ? 'rec' : ''}">${sp.tag}</span></div>
+        <p class="spec-desc">${sp.desc}</p>
+        <div class="phone-slice" data-ds-theme="${state.theme}">
+          <div class="board-wrap">${boardCardHtml(sp)}</div>
+        </div>
+        <div class="spec-note">${sp.note}</div>
+      </article>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
+    bindCanvases();
+  }
+
+  const cvMap = {};
+  function bindCanvases() {
+    const dpr = window.devicePixelRatio || 1;
+    SPECS.forEach(sp => {
+      const cv = document.querySelector(`canvas[data-cv="${sp.id}"]`);
+      if (!cv) return;
+      const w = cv.clientWidth || 320, h = parseFloat(cv.style.height) || 52;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cvMap[sp.id] = { cv, ctx: cv.getContext('2d'), w, h, dpr };
+    });
+  }
+
+  function palette() {
+    const dark = state.theme === 'dark';
+    return {
+      dark,
+      accent: dark ? [150, 204, 71] : [93, 138, 20],
+      bright: dark ? [207, 243, 137] : [72, 112, 18],
+      core:   dark ? [246, 255, 226] : [58, 94, 12],
+      under:  dark ? [122, 178, 52]  : [93, 138, 20],
+      ink:    dark ? [229, 232, 235] : [22, 28, 31],
+      muted:  dark ? 'rgba(229,232,235,0.42)' : 'rgba(22,28,31,0.45)'
+    };
+  }
+
+  /* 通用圆珠列绘制（供 A0/A1/A2/A3 共用核心声珠几何，叠加各自流派的骨架与光影） */
+  function drawBeadColumns(ctx, { w, topY, botY, padX, bins, pal, t, pulse, maxR = 2.85, highContrastCore = false }) {
+    const [ar, ag, ab] = pal.accent;
+    const [br, bg, bb] = pal.bright;
+    const [crCore, cgCore, cbCore] = pal.core;
+    const [ir, ig, ib] = pal.ink;
+    const colStep = (w - padX * 2) / 23;
+    const rows = 6, rowStep = (botY - topY) / (rows - 1);
+    const topPoints = [];
+
+    if (state.selectedHour !== null) {
+      const sx = padX + state.selectedHour * colStep;
+      ctx.fillStyle = pal.dark ? 'rgba(150,204,71,0.13)' : 'rgba(93,138,20,0.09)';
+      ctx.beginPath(); ctx.roundRect(sx - 6.5, topY - 4, 13, botY - topY + 8, 6.5); ctx.fill();
+    }
+
+    let peakHr = -1, peakVal = 0;
+    for (let h = 0; h < 24; h++) if (bins[h] > peakVal) { peakVal = bins[h]; peakHr = h; }
+
+    for (let hr = 0; hr < 24; hr++) {
+      const cx = padX + hr * colStep;
+      const mins = bins[hr];
+      const isFuture = hr > CURRENT_HOUR;
+      const isNow = hr === CURRENT_HOUR;
+      const isPeak = hr === peakHr && peakVal > 0;
+      const isSel = state.selectedHour === hr;
+
+      if (mins <= 0) {
+        ctx.fillStyle = `rgba(${ir},${ig},${ib},${isFuture ? (pal.dark ? 0.07 : 0.06) : (pal.dark ? 0.19 : 0.15)})`;
+        ctx.beginPath(); ctx.arc(cx, botY, isFuture ? 1.1 : 1.5, 0, Math.PI * 2); ctx.fill();
+        topPoints.push({ x: cx, y: botY, mins: 0, isFuture, isPeak: false });
+        continue;
+      }
+
+      const exactBeads = Math.max(0.55, (mins / 60) * rows);
+      const fullCount = Math.ceil(exactBeads);
+      let topCy = botY;
+
+      for (let b = 0; b < fullCount; b++) {
+        const cy = botY - b * rowStep;
+        topCy = cy;
+        const fillFrac = clamp01(exactBeads - b);
+        const wave = 0.5 + 0.5 * Math.sin(t * (isNow ? 2.2 : 1.1) - b * 0.55 + hr * 0.7);
+        const isTop = b === fullCount - 1;
+
+        let rad = maxR * (0.62 + 0.38 * fillFrac) * (isNow && isTop ? (0.94 + 0.16 * pulse) : 1.0);
+        if (isSel || (highContrastCore && isPeak && isTop)) rad *= 1.10;
+
+        let alpha = (0.40 + 0.58 * fillFrac) * (0.85 + 0.15 * wave);
+        if ((isNow && isTop) || (highContrastCore && isPeak && isTop)) alpha = 1.0;
+
+        let rCol, gCol, bCol;
+        if (highContrastCore && pal.dark && isTop && (isPeak || isNow)) {
+          rCol = crCore; gCol = cgCore; bCol = cbCore;
+        } else {
+          const hot = (isNow && isTop) || isSel ? 0.65 : (b / rows) * 0.45;
+          rCol = Math.round(lerp(ar, br, hot));
+          gCol = Math.round(lerp(ag, bg, hot));
+          bCol = Math.round(lerp(ab, bb, hot));
+        }
+
+        ctx.fillStyle = `rgba(${rCol},${gCol},${bCol},${clamp01(alpha).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      topPoints.push({ x: cx, y: topCy, mins, isFuture, isPeak });
+    }
+    return { colStep, topPoints, peakHr, peakVal };
+  }
+
+  function drawAll(ts) {
+    const t = ts * 0.0018;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.7);
+    const bins = curScene().bins;
+    const pal = palette();
+    const [ar, ag, ab] = pal.accent;
+    const [br, bg, bb] = pal.bright;
+    const [ur, ug, ub] = pal.under;
+    const [ir, ig, ib] = pal.ink;
+
+    // ── A0：基础方案 A（对照） ──
+    if (cvMap.a0_base) {
+      const { ctx, w, h, dpr } = cvMap.a0_base;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const padX = 6, colStep = (w - padX * 2) / 23;
+      const nowX = padX + CURRENT_HOUR * colStep;
+      const g = ctx.createRadialGradient(nowX, h - 16, 1, nowX, h - 16, 20);
+      g.addColorStop(0, `rgba(${ur},${ug},${ub},${pal.dark ? 0.20 : 0.12})`);
+      g.addColorStop(1, `rgba(${ur},${ug},${ub},0)`);
+      ctx.fillStyle = g; ctx.fillRect(nowX - 22, 0, 44, h);
+      drawBeadColumns(ctx, { w, topY: 7, botY: h - 7, padX, bins, pal, t, pulse });
+    }
+
+    // ── A1：精密仪器刻度游标风（24h 长短微齿标尺 + 19:32 实时走带细光针） ──
+    if (cvMap.a1_scale) {
+      const { ctx, w, h, dpr } = cvMap.a1_scale;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const padX = 8, topY = 8, botY = 44;
+      const colStep = (w - padX * 2) / 23;
+      const playheadX = padX + (CURRENT_FRAC / 23) * (w - padX * 2);
+
+      // 过去已走区域的极轻底色场域切分（左实右虚）
+      const fieldGrad = ctx.createLinearGradient(playheadX - 56, 0, playheadX, 0);
+      fieldGrad.addColorStop(0, `rgba(${ur},${ug},${ub},0)`);
+      fieldGrad.addColorStop(1, `rgba(${ur},${ug},${ub},${pal.dark ? 0.11 : 0.07})`);
+      ctx.fillStyle = fieldGrad;
+      ctx.fillRect(Math.max(0, playheadX - 56), topY - 4, Math.min(56, playheadX), botY - topY + 12);
+
+      drawBeadColumns(ctx, { w, topY, botY, padX, bins, pal, t, pulse, highContrastCore: true });
+
+      // 精密仪器长短主次刻度尺（y = 51..58）
+      const ruleY = 51;
+      ctx.fillStyle = `rgba(${ir},${ig},${ib},${pal.dark ? 0.08 : 0.08})`;
+      ctx.fillRect(padX, ruleY, playheadX - padX, 1);
+      ctx.fillStyle = `rgba(${ir},${ig},${ib},${pal.dark ? 0.035 : 0.04})`;
+      ctx.fillRect(playheadX, ruleY, (w - padX) - playheadX, 1);
+
+      ctx.font = '500 10.5px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textBaseline = 'bottom';
+      for (let hr = 0; hr <= 24; hr++) {
+        const tx = padX + (hr / 24) * (w - padX * 2);
+        const major = hr % 6 === 0;
+        const past = tx <= playheadX + 1;
+        const tickH = major ? 5.5 : 2.8;
+        ctx.fillStyle = `rgba(${ir},${ig},${ib},${past ? (major ? 0.36 : 0.17) : (major ? 0.16 : 0.07)})`;
+        ctx.fillRect(Math.round(tx) - 0.5, ruleY, 1, tickH);
+
+        if (major) {
+          ctx.fillStyle = pal.muted;
+          ctx.textAlign = hr === 0 ? 'left' : hr === 24 ? 'right' : 'center';
+          ctx.fillText(`${String(hr).padStart(2, '0')}:00`, tx, h);
+        }
+      }
+
+      // 19:32 实时走带细光针（上端小圆冠 + 向下贯通标尺）
+      const pinGrad = ctx.createLinearGradient(0, topY - 4, 0, ruleY + 6);
+      pinGrad.addColorStop(0, `rgba(${br},${bg},${bb},${(0.85 + 0.15 * pulse).toFixed(3)})`);
+      pinGrad.addColorStop(1, `rgba(${ar},${ag},${ab},0.25)`);
+      ctx.fillStyle = pinGrad;
+      ctx.fillRect(playheadX - 0.6, topY - 2, 1.2, ruleY - topY + 7);
+      ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+      ctx.beginPath(); ctx.arc(playheadX, topY - 2.5, 2.0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ── A2：内凹声腔 + 声能余温场（与右上角聆听胶囊深润底光 100% 家族同源！） ──
+    if (cvMap.a2_cavity) {
+      const { ctx, w, h, dpr } = cvMap.a2_cavity;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const padX = 6, topY = 7, botY = h - 7;
+      const colStep = (w - padX * 2) / 23;
+
+      // 1. 底层深润苔青绿「声能余温漫射光」（有记忆的时段在暗腔槽底层连成柔和发光岛屿！）
+      for (let hr = 0; hr < 24; hr++) {
+        const mins = bins[hr];
+        if (mins <= 0) continue;
+        const cx = padX + hr * colStep;
+        const energy = mins / 60;
+        const isNow = hr === CURRENT_HOUR;
+        const radius = 16 + 12 * energy;
+        const alpha = (pal.dark ? 0.24 : 0.15) * (0.35 + 0.65 * energy) * (isNow ? (0.85 + 0.25 * pulse) : 1);
+        const g = ctx.createRadialGradient(cx, botY - 6 * energy, 1, cx, botY - 6 * energy, radius);
+        g.addColorStop(0, `rgba(${ur},${ug},${ub},${alpha.toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(${ur},${ug},${ub},${(alpha * 0.42).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${ur},${ug},${ub},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - radius, 0, radius * 2, h);
+      }
+
+      // 2. 顶层高对比清亮圆珠悬浮在余温底光正上方
+      drawBeadColumns(ctx, { w, topY, botY, padX, bins, pal, t, pulse, maxR: 2.9, highContrastCore: true });
+    }
+
+    // ── A3：峰值冠冕 + 张力包络丝线（离散圆珠 + 1px 连续山势丝线 + 峰值微标） ──
+    if (cvMap.a3_crown) {
+      const { ctx, w, h, dpr } = cvMap.a3_crown;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const padX = 6, topY = 17, botY = h - 6;
+
+      // 先算每列顶珠包络坐标，画底层极淡山势薄雾 + 1px 包络丝线
+      const colStep = (w - padX * 2) / 23, rows = 6, rowStep = (botY - topY) / (rows - 1);
+      const pts = [];
+      for (let hr = 0; hr <= CURRENT_HOUR; hr++) {
+        const cx = padX + hr * colStep;
+        const mins = bins[hr];
+        const exact = mins > 0 ? Math.max(0.55, (mins / 60) * rows) : 0;
+        const cy = mins > 0 ? botY - (Math.ceil(exact) - 1) * rowStep : botY;
+        pts.push([cx, cy]);
+      }
+
+      if (pts.length > 1 && bins.some(v => v > 0)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) * 0.5;
+          ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1);
+        }
+        // 丝线描边
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${pal.dark ? 0.28 : 0.24})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        // 丝线下方极轻薄雾
+        ctx.lineTo(pts[pts.length - 1][0], botY + 2);
+        ctx.lineTo(pts[0][0], botY + 2);
+        ctx.closePath();
+        const areaG = ctx.createLinearGradient(0, topY, 0, botY + 2);
+        areaG.addColorStop(0, `rgba(${ur},${ug},${ub},${pal.dark ? 0.15 : 0.10})`);
+        areaG.addColorStop(1, `rgba(${ur},${ug},${ub},0)`);
+        ctx.fillStyle = areaG;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const { topPoints, peakHr, peakVal } = drawBeadColumns(ctx, { w, topY, botY, padX, bins, pal, t, pulse, highContrastCore: true });
+
+      // 全天最高峰自动冠冕微标（如「峰值 10:00」）
+      if (peakHr >= 0 && peakVal > 0) {
+        const pk = topPoints[peakHr];
+        // 外圈微呼吸光环
+        ctx.strokeStyle = `rgba(${br},${bg},${bb},${(0.32 + 0.22 * pulse).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(pk.x, pk.y, 5.4 + 0.8 * pulse, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.font = '600 10px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillStyle = pal.dark ? `rgba(${br},${bg},${bb},0.88)` : 'rgba(75,115,21,0.88)';
+        ctx.textAlign = peakHr < 3 ? 'left' : peakHr > 20 ? 'right' : 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(tr().peakTag(peakHr), pk.x, Math.max(11, pk.y - 6));
+      }
+    }
+
+    requestAnimationFrame(drawAll);
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-toggle-help]')) {
+      state.helpOpen = !state.helpOpen;
+      renderDOM();
+      return;
+    }
+    const cv = e.target.closest('canvas[data-cv]');
+    if (cv) {
+      const rect = cv.getBoundingClientRect();
+      const padX = cv.dataset.cv === 'a1_scale' ? 8 : 6;
+      const hr = Math.max(0, Math.min(23, Math.round(((e.clientX - rect.left - padX) / (rect.width - padX * 2)) * 23)));
+      const sc = curScene();
+      state.selectedHour = (state.selectedHour === hr || sc.bins[hr] <= 0) ? null : hr;
+      renderDOM();
+      return;
+    }
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.scene) { state.scene = btn.dataset.scene; state.selectedHour = null; }
+    if (btn.dataset.lang) state.lang = btn.dataset.lang;
+    if (btn.dataset.theme) state.theme = btn.dataset.theme;
+    renderDOM();
+  });
+
+  window.addEventListener('resize', bindCanvases);
+  renderDOM();
+  requestAnimationFrame(drawAll);
+  </script>
+</body>
+</html>

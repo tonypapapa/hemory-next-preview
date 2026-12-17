@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 Grok</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · Grok(形态=模型,经「壳」接入)
+     配图=OpenClaw Control UI 重绘(默认主题为深色系,官方原文「Manuscript is the one light-first theme」),
+     演示数据 + 英文界面,无任何用户数据。
+
+     批 770(用户定方向)——本页由「在 grok.com 填表」整体改写为「把 Grok 接进 OpenClaw 用」。
+     原因:Grok 是模型,不是客户端,它自己没有「粘提示词、它自己配好」的路径:
+       · X / grok.com / 手机 App 的对话是纯聊天窗;自定义 MCP 官方只有电脑网页 grok.com/connectors
+         填表一条路(https://docs.x.ai/grok/connectors,全文不出现 mobile/iOS/Android)
+       · 企业版更要团队管理员去 console.x.ai 加(https://docs.x.ai/grok/connector-management)
+       · Grok Bot 虽有云电脑+终端,但接应用仍是 设置 → Plugins 表单,且该页全篇不提 MCP
+       · Grok Build 是 xAI 官方终端 agent、原生支持 MCP,但官方定位
+         "a powerful and extensible coding agent"、装它要敲命令、界面是全屏 TUI ——
+         面向程序员,不适合本教程的读者(https://docs.x.ai/build/overview)
+
+     选 OpenClaw 的依据(实测数据,非印象):同类壳里星标与分发量均压倒性第一;
+     且 OpenClaw 内置 xAI provider 插件,官方推荐 Grok OAuth ——
+       "The recommended path is Grok OAuth with an eligible SuperGrok or X Premium subscription."
+       (https://docs.openclaw.ai/providers/xai)
+     顶栏可点选模型(不必敲命令):"The chat header model and thinking pickers patch the active session
+       immediately through sessions.patch"(https://docs.openclaw.ai/web/control-ui/chat)
+
+     批 773(用户定):措辞不锁死 OpenClaw —— 用户不一定用它调模型。
+       正文改为「你的 agent 客户端」+ 拿 OpenClaw 作举例(配图仍是 OpenClaw,小字点明「图里是 OpenClaw」);
+       并在第 3 步补一行兜底:客户端不会自己动手(如 Cherry Studio 那类只能设置页填表的)
+       就走 App 的「查看配置和接入信息」手填。**别在正文点名推荐未验证过的第三方客户端** ——
+       已查的里面 Cherry Studio 只能填表、ChatWise 的 agent 模式干脆禁用 MCP、
+       Open WebUI 仅管理员可加,点名会误导。
+     需验证(两条,上线前请实测):
+       ① 安装向导里用 Grok 账号登录的实际措辞 —— 官方只给出 `--auth-choice xai-oauth` 这个参数名,
+          我没有向导截图,故正文只说「装的时候可以直接用 Grok 账号登录」,不写按钮原名。
+       ② 对话里让 agent 自行加 MCP:官方写成推荐路径的是「+ → Connectors」表单与 openclaw mcp add 命令,
+          agent 具备 exec 能力故可达,但官方未背书。OpenClaw 一家现承载三页(自己/Grok/DeepSeek),值得实测。
+     配图里模型选择器只写模型名(窄屏不换行);OpenClaw 内置完整 id 为 `xai/grok-4.6`。
+     另注:模型 id `grok-4.6` 会随版本更替,改版时对照 docs.openclaw.ai/providers/xai 的内置清单。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>Grok</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 Grok</div>
+  <p class="tut-intro">Grok 是个模型,没有自己的桌面端——得把它装进一个 agent 客户端里用,Hemory 才跟着能用。下面拿最主流的 <b>OpenClaw</b> 举例;你要是已经在用别的客户端,道理完全一样:选好 Grok 当模型,再粘提示词。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">在你的 agent 客户端里,把模型换成 <b>Grok</b>。</div>
+    <div class="tut-step-sub">图里是 OpenClaw——顶栏的模型选择器点一下就能换,选完当场生效。它内置了 Grok,用 SuperGrok 或 X Premium 账号直接登录即可,不用另外申请密钥。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">OpenClaw</div>
+          <div class="mw-item cur">New session</div>
+          <div class="mw-item">Settings</div>
+          <div class="mw-item">MCP</div>
+          <div class="mw-item">Plugins</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-crumb">Model　<b>grok-4.6</b>　▾</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-crumb">Model　<b>grok-4.6</b>　▾</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己把 Hemory 加好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">如果它提示需要你批准执行,同意即可。万一你用的客户端不会自己动手(只能在设置里手动填),就点 Hemory 底部的<b>「查看配置和接入信息」</b>,把地址与 Key 填进它的 MCP 设置里。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server "hemory" ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

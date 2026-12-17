@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 订阅与用量全屏优化对照台（现状 vs 方案 P1 vs 方案 P2）</title>
+  <link rel="stylesheet" href="../tokens.css?v=2.0.5">
+  <link rel="stylesheet" href="./showcase.css?v=2.0.5">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+      background: #E9ECEF;
+      color: #0E1114;
+    }
+    body.sc-dark { background: #050607; color: #F7F8FA; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+      padding: 11px 24px;
+      background: rgba(244, 245, 247, 0.90);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(14, 17, 20, 0.08);
+    }
+    body.sc-dark .topbar { background: rgba(10, 11, 13, 0.90); border-bottom-color: rgba(255, 255, 255, 0.08); }
+    .tb-left { display: flex; align-items: center; gap: 12px; }
+    .tb-pill { padding: 4px 10px; border-radius: 999px; background: #0E1114; color: #FFFFFF; font-size: 11px; font-weight: 600; }
+    body.sc-dark .tb-pill { background: #F7F8FA; color: #000000; }
+    .tb-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .tb-sub { font-size: 12px; color: #5E6770; margin-top: 2px; }
+    body.sc-dark .tb-sub { color: #889099; }
+
+    .tb-ctrls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(14, 17, 20, 0.065); }
+    body.sc-dark .seg { background: rgba(255, 255, 255, 0.08); }
+    .seg button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 6px 13px; border-radius: 999px; font: 500 12px/1 var(--ds-font-sans); opacity: 0.74; }
+    .seg button[aria-pressed="true"] { opacity: 1; font-weight: 600; background: #FFFFFF; color: #0E1114; box-shadow: 0 1px 4px rgba(14, 17, 20, 0.08); }
+    body.sc-dark .seg button[aria-pressed="true"] { background: #1E2024; color: #F7F8FA; }
+
+    .stage {
+      max-width: 1460px; margin: 0 auto; padding: 18px 20px 44px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start;
+    }
+    @media (max-width: 1180px) { .stage { grid-template-columns: 1fr; } }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .col-meta {
+      width: 100%; max-width: 390px; min-height: 162px; padding: 13px 16px; border-radius: 18px;
+      display: flex; flex-direction: column; align-items: flex-start;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(14, 17, 20, 0.03);
+    }
+    body.sc-dark .col-meta { background: #141518; box-shadow: none; }
+    .cm-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #0E1114; color: #FFFFFF; }
+    .cm-tag.muted { background: rgba(14, 17, 20, 0.10); color: #464E56; }
+    body.sc-dark .cm-tag { background: #F7F8FA; color: #000000; }
+    body.sc-dark .cm-tag.muted { background: rgba(255, 255, 255, 0.10); color: #A3AAB2; }
+    .cm-name { margin: 7px 0 3px; font-size: 15px; font-weight: 600; }
+    .cm-desc { margin: 0; font-size: 12px; line-height: 1.48; color: #5E6770; }
+    body.sc-dark .cm-desc { color: #889099; }
+    .cm-scores { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(14, 17, 20, 0.06); font-size: 11px; font-variant-numeric: tabular-nums; color: #5E6770; }
+    body.sc-dark .cm-scores { border-top-color: rgba(255, 255, 255, 0.07); color: #889099; }
+    .cm-scores span { padding: 2px 7px; border-radius: 999px; background: rgba(14, 17, 20, 0.05); }
+    body.sc-dark .cm-scores span { background: rgba(255, 255, 255, 0.08); }
+
+    .phone-zoom-box { width: 344px; height: 724px; position: relative; display: flex; justify-content: center; }
+    .phone-zoom-inner { transform: scale(0.80); transform-origin: top center; }
+    .sc-screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ds-bg); z-index: 5; }
+
+    /* ── 真机内部交互原型样式（方案 P1 & P2） ── */
+    .pl-screen {
+      position: absolute; inset: 0; z-index: 6;
+      background: var(--ds-bg); color: var(--ds-ink);
+      display: flex; flex-direction: column;
+      padding-top: 56px;
+      font-family: var(--ds-font-sans);
+    }
+    .pl-nav {
+      flex: none; height: 52px; padding: 0 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pl-back {
+      width: 36px; height: 36px; margin-left: -10px; border: 0; background: none; color: var(--ds-ink);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .pl-nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .pl-scroll {
+      flex: 1; overflow-y: auto; scrollbar-width: none;
+      padding: 6px 20px 132px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .pl-scroll::-webkit-scrollbar { display: none; }
+
+    /* 无壳主角额度区（与首页 100% 同源设计语言） */
+    .pl-hero { display: flex; flex-direction: column; gap: 8px; }
+    .pl-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pl-tier-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--ds-ink-secondary);
+    }
+    .pl-tier-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ds-brand); }
+    .pl-tier-dot.hot { background: var(--ds-warn); }
+    .pl-tier-dot.full { background: var(--ds-danger); }
+    .pl-renew { font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .pl-renew.danger { color: var(--ds-danger); font-weight: 500; }
+
+    .pl-num-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .pl-num {
+      margin: 0; font-size: 44px; font-weight: 600; line-height: 1.04;
+      letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--ds-ink);
+    }
+    .pl-num small { font-size: 15px; font-weight: 400; color: var(--ds-ink-muted); margin: 0 6px 0 2px; letter-spacing: 0; }
+    .pl-of { font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* 20 格等高精工额度槽（复用首页无壳槽位基因，零 2016 扁平进度条） */
+    .pl-slots {
+      display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px;
+      height: 18px; margin-top: 4px;
+    }
+    .pl-slot { border-radius: 3px; background: var(--ds-surface-muted); }
+    [data-ds-theme="dark"] .pl-slot { background: #181A1E; }
+    .pl-slot.on { background: var(--ds-brand); }
+    .pl-slot.hot { background: var(--ds-warn); }
+    .pl-slot.full { background: var(--ds-danger); }
+    .pl-slot.rem { background: transparent; border: 1px solid rgba(14, 17, 20, 0.12); }
+    [data-ds-theme="dark"] .pl-slot.rem { border-color: rgba(255, 255, 255, 0.13); }
+
+    .pl-guide { font-size: 13px; line-height: 1.5; color: var(--ds-ink-secondary); margin: 2px 0 0; }
+    .pl-guide strong { color: var(--ds-danger); font-weight: 600; }
+
+    /* P1：2×2 无描边 Bento 资产卡 + 省额底条 */
+    .pl-ledger-card {
+      background: var(--ds-surface); border-radius: var(--ds-radius-lg);
+      box-shadow: var(--ds-card-shadow); padding: 15px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .pl-ledger-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 500; color: var(--ds-ink-muted);
+    }
+    .pl-saved-pill {
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--ds-accent-soft); color: var(--ds-brand);
+      font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .pl-ledger-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .pl-stat { display: flex; flex-direction: column; gap: 3px; }
+    .pl-stat b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ds-ink); }
+    .pl-stat span { font-size: 11px; color: var(--ds-ink-muted); }
+
+    /* P2：单行轻质感资产汇总条（可点击展开完整 5 项明细，首屏直给套餐决策） */
+    .pl-ledger-strip {
+      width: 100%; border: 0; text-align: left; cursor: pointer;
+      background: var(--ds-surface); border-radius: var(--ds-radius-md);
+      box-shadow: var(--ds-card-shadow); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px; color: var(--ds-ink);
+    }
+    .pl-strip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    .pl-strip-txt { font-size: 13px; color: var(--ds-ink-secondary); font-variant-numeric: tabular-nums; }
+    .pl-strip-txt b { color: var(--ds-ink); font-weight: 600; }
+    .pl-strip-chev { font-size: 11px; color: var(--ds-ink-muted); white-space: nowrap; }
+
+    /* 套餐区块头 */
+    .pl-sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pl-sec-title { font-size: 15px; font-weight: 600; color: var(--ds-ink); margin: 0; }
+    .pl-sec-sub { font-size: 11px; color: var(--ds-ink-muted); }
+
+    /* P1：无描边单列精排选档卡（零泥褐色块、零刺眼绿框、零老旧单选圆圈） */
+    .pl-list { display: flex; flex-direction: column; gap: 10px; }
+    .pl-card {
+      width: 100%; text-align: left; border: 0; cursor: pointer;
+      background: var(--ds-surface); border-radius: var(--ds-radius-lg);
+      box-shadow: var(--ds-card-shadow); padding: 15px 16px;
+      color: var(--ds-ink); display: flex; flex-direction: column; gap: 6px;
+      position: relative;
+      transition: background 160ms ease, transform 120ms ease;
+    }
+    [data-ds-theme="dark"] .pl-card.selected { background: #22252C; box-shadow: none; }
+    [data-ds-theme="light"] .pl-card { opacity: 0.86; }
+    [data-ds-theme="light"] .pl-card.selected { opacity: 1; background: #FFFFFF; box-shadow: 0 8px 24px rgba(14, 17, 20, 0.09), 0 1px 3px rgba(14, 17, 20, 0.04); }
+
+    .pl-card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pl-card-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .pl-card-name { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    .pl-chip-cur {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary);
+    }
+    .pl-chip-save {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--ds-warn-soft); color: var(--ds-warn);
+      font-variant-numeric: tabular-nums;
+    }
+    .pl-card-price {
+      font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+      display: inline-flex; align-items: baseline; gap: 2px;
+    }
+    .pl-card-price small { font-size: 13px; font-weight: 400; color: var(--ds-ink-muted); }
+    .pl-card-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ds-ink-secondary); }
+    .pl-card-check {
+      width: 18px; height: 18px; border-radius: 50%; flex: none;
+      display: grid; place-items: center;
+      background: transparent; color: transparent;
+    }
+    .pl-card.selected .pl-card-check { background: var(--ds-cta-bg); color: var(--ds-cta-fg); }
+
+    /* P2：Max 无限旗舰双列锚定（左年付 / 右月付，一眼看穿省 $235）+ 下方紧凑按量档 */
+    .pl-max-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pl-tile {
+      width: 100%; text-align: left; border: 0; cursor: pointer;
+      background: var(--ds-surface); border-radius: var(--ds-radius-lg);
+      box-shadow: var(--ds-card-shadow); padding: 14px 14px 15px;
+      color: var(--ds-ink); display: flex; flex-direction: column; gap: 8px;
+      transition: background 160ms ease;
+    }
+    [data-ds-theme="dark"] .pl-tile.selected { background: #22252C; box-shadow: none; }
+    [data-ds-theme="light"] .pl-tile { opacity: 0.86; }
+    [data-ds-theme="light"] .pl-tile.selected { opacity: 1; background: #FFFFFF; box-shadow: 0 8px 24px rgba(14, 17, 20, 0.09), 0 1px 3px rgba(14, 17, 20, 0.04); }
+    .pl-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 20px; }
+    .pl-tile-name { font-size: 15px; font-weight: 600; }
+    .pl-tile-price { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+    .pl-tile-price small { font-size: 13px; font-weight: 400; color: var(--ds-ink-muted); margin-left: 2px; }
+    .pl-tile-meta { font-size: 11px; color: var(--ds-ink-muted); line-height: 1.4; }
+
+    .pl-compact-list {
+      background: var(--ds-surface); border-radius: var(--ds-radius-lg);
+      box-shadow: var(--ds-card-shadow); overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .pl-compact-row {
+      width: 100%; border: 0; background: transparent; color: var(--ds-ink);
+      text-align: left; cursor: pointer; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: relative;
+    }
+    .pl-compact-row + .pl-compact-row::before {
+      content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+      background: var(--ds-line-subtle);
+    }
+    [data-ds-theme="dark"] .pl-compact-row.selected { background: #1E2026; }
+    [data-ds-theme="light"] .pl-compact-row.selected { background: rgba(14, 17, 20, 0.035); }
+    .pl-cr-l { display: flex; flex-direction: column; gap: 2px; }
+    .pl-cr-head { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; }
+    .pl-cr-sub { font-size: 13px; color: var(--ds-ink-muted); }
+    .pl-cr-r { display: flex; align-items: center; gap: 10px; }
+
+    /* 权益折叠行 & Apple IAP 合规页脚 */
+    .pl-cap-btn {
+      width: 100%; border: 0; background: none; padding: 6px 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--ds-ink-muted);
+    }
+    .pl-cap-btn span:last-child { color: var(--ds-ink-secondary); font-weight: 500; }
+    .pl-cap-list {
+      margin: 0; padding: 12px 16px; list-style: none;
+      background: var(--ds-surface); border-radius: var(--ds-radius-lg);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+      font-size: 13px; color: var(--ds-ink-secondary);
+    }
+    .pl-cap-list li { display: flex; align-items: center; gap: 6px; }
+    .pl-cap-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ds-brand); flex: none; }
+
+    .pl-foot {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 4px 0 8px; font-size: 13px; color: var(--ds-ink-muted);
+    }
+    .pl-foot button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 6px 4px; }
+
+    /* 底部智能购买栏（干净微毛玻璃托盘 + 高对比度黑白主 CTA，绝不与滚动正文叠字） */
+    .pl-cta-bar {
+      position: absolute; inset: auto 0 0; z-index: 12;
+      padding: 12px 20px 30px;
+      background: color-mix(in srgb, var(--ds-bg) 94%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--ds-line-subtle);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pl-cta-info {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums;
+    }
+    .pl-cta-info strong { font-size: 15px; font-weight: 600; color: var(--ds-ink); }
+    .pl-cta-btn {
+      width: 100%; height: 48px; border: 0; border-radius: var(--ds-radius-pill); cursor: pointer;
+      background: var(--ds-cta-bg); color: var(--ds-cta-fg);
+      font: 600 15px/1 var(--ds-font-sans);
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="tb-pill">规范君 · L2 订阅与用量全屏优化台</span>
+      <div>
+        <div class="tb-title">左：现有原型现状（暴露 5 处硬伤） vs 中：方案 P1（无壳读数 + Bento 资产） vs 右：方案 P2（一屏全览 + Max 双列锚定）</div>
+        <div class="tb-sub">保留 100% 既有业务规则与 Apple IAP 合规，支持一键切「深色 / 浅色」与「Pro 正常态 80% / 额度用完态 100%」，机内可直接点选套餐</div>
+      </div>
+    </div>
+    <div class="tb-ctrls">
+      <div class="seg" role="group" aria-label="账号状态">
+        <button data-state="normal" aria-pressed="true">Pro 正常态（已用 80%）</button>
+        <button data-state="depleted" aria-pressed="false">Pro 额度用完态（100%）</button>
+      </div>
+      <div class="seg" role="group" aria-label="主题">
+        <button data-theme="dark" aria-pressed="true">深色</button>
+        <button data-theme="light" aria-pressed="false">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <script src="./showcase.js?v=2.0.5"></script>
+  <script>
+    const qs = new URLSearchParams(location.search);
+    let curTheme = qs.get('theme') === 'light' ? 'light' : 'dark';
+    let curState = qs.get('state') === 'depleted' ? 'depleted' : 'normal';
+    const picked = { p1: 'max_y', p2: 'max_y' };
+    const capOpen = { p1: false, p2: false };
+    const stripOpen = { p2: false };
+
+    const TIERS = [
+      { id: 'max_y', name: 'Max 年付', short: '年付', price: '$365', cad: '/年', hours: '无限聆听 · 一次支付用一年', sub: '省 $235', save: '省 $235', note: '立即生效 · 每年自动续订，可随时取消', cta: '升级到 Max 年付' },
+      { id: 'max_m', name: 'Max 月付', short: '月付', price: '$50', cad: '/月', hours: '无限聆听 · 每日 24h 上限', sub: '全天在场', note: '立即生效 · 每月自动续订，可随时取消', cta: '升级到 Max 月付' },
+      { id: 'pro', name: 'Pro', price: '$20', cad: '/月', hours: '60 小时 / 月', current: true, note: '当前套餐', cta: '' },
+      { id: 'starter', name: 'Starter', price: '$10', cad: '/月', hours: '20 小时 / 月', note: '将于 5 月 14 日下周期生效', cta: '更换为 Starter · 下周期生效' }
+    ];
+
+    const CHECK_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.2 6.3L4.8 8.9L9.8 3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const BACK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function buildSlots(usedSlots, mode) {
+      return Array.from({ length: 20 }, (_, i) => {
+        if (i < usedSlots) return `<span class="pl-slot ${mode}"></span>`;
+        return '<span class="pl-slot rem"></span>';
+      }).join('');
+    }
+
+    function buildHeroHtml() {
+      const depleted = curState === 'depleted';
+      const dotCls = depleted ? 'full' : 'hot';
+      const usedSlots = depleted ? 20 : 16;
+      const numHtml = depleted
+        ? '<h1 class="pl-num">60<small>h</small>00<small>m</small></h1>'
+        : '<h1 class="pl-num">48<small>h</small>02<small>m</small></h1>';
+      return `
+        <section class="pl-hero">
+          <div class="pl-hero-top">
+            <span class="pl-tier-badge"><span class="pl-tier-dot ${dotCls}"></span>Pro · 60 小时 / 月</span>
+            <span class="pl-renew ${depleted ? 'danger' : ''}">${depleted ? '额度已用完' : '5 月 14 日自动续订'}</span>
+          </div>
+          <div class="pl-num-row">
+            ${numHtml}
+            <span class="pl-of">${depleted ? '100% 已耗尽' : '余 11h 58m'}</span>
+          </div>
+          <div class="pl-slots" aria-hidden="true">${buildSlots(usedSlots, dotCls)}</div>
+          ${depleted ? '<p class="pl-guide"><strong>本月 Pro 额度已用完</strong>，将于 5 月 14 日恢复。升级到 Max 可立即继续聆听，已排队内容将自动补齐总结。</p>' : ''}
+        </section>`;
+    }
+
+    function buildCtaHtml(selId) {
+      const t = TIERS.find(x => x.id === selId);
+      if (!t || (t.current && curState !== 'depleted')) return '';
+      if (t.current && curState === 'depleted') return '';
+      return `
+        <div class="pl-cta-bar">
+          <div class="pl-cta-info">
+            <strong>${t.price}${t.cad}</strong>
+            <span>${t.note}</span>
+          </div>
+          <button type="button" class="pl-cta-btn">${t.cta}</button>
+        </div>`;
+    }
+
+    function buildCapsHtml(key) {
+      return `
+        <div>
+          <button type="button" class="pl-cap-btn" data-cap="${key}">
+            <span>全系享 VAD 静默不计额 · 能力一致仅差时长</span>
+            <span>${capOpen[key] ? '收起' : '6 项能力 ▾'}</span>
+          </button>
+          ${capOpen[key] ? `
+            <ul class="pl-cap-list">
+              <li><span class="pl-cap-dot"></span>100+ 语言识别</li>
+              <li><span class="pl-cap-dot"></span>智能摘要与日报</li>
+              <li><span class="pl-cap-dot"></span>全局记忆追问</li>
+              <li><span class="pl-cap-dot"></span>人物声纹识别</li>
+              <li><span class="pl-cap-dot"></span>Apple Watch 伴侣</li>
+              <li><span class="pl-cap-dot"></span>外部 Agent / MCP</li>
+            </ul>` : ''}
+        </div>
+        <div class="pl-foot">
+          <button type="button">恢复购买</button>
+          <span>·</span>
+          <button type="button">在系统设置管理或取消</button>
+        </div>`;
+    }
+
+    function renderP1() {
+      const sel = picked.p1;
+      const cards = TIERS.map(t => `
+        <button type="button" class="pl-card ${sel === t.id ? 'selected' : ''}" data-pick="p1" data-tier="${t.id}">
+          <div class="pl-card-row">
+            <div class="pl-card-left">
+              <span class="pl-card-name">${t.name}</span>
+              ${t.save ? `<span class="pl-chip-save">${t.save}</span>` : ''}
+              ${t.current ? '<span class="pl-chip-cur">当前</span>' : ''}
+            </div>
+            <span class="pl-card-price">${t.price}<small>${t.cad}</small></span>
+          </div>
+          <div class="pl-card-sub">
+            <span>${t.hours}</span>
+            <span class="pl-card-check">${CHECK_SVG}</span>
+          </div>
+        </button>`).join('');
+
+      return `
+        <div class="pl-screen">
+          <div class="pl-nav"><button type="button" class="pl-back" aria-label="返回">${BACK_SVG}</button><div class="pl-nav-title">订阅与用量</div></div>
+          <div class="pl-scroll">
+            ${buildHeroHtml()}
+            <section class="pl-ledger-card">
+              <div class="pl-ledger-head">
+                <span>过去 10 天已为你留存</span>
+                <span class="pl-saved-pill">VAD 已省 ≈$12</span>
+              </div>
+              <div class="pl-ledger-grid">
+                <div class="pl-stat"><b>80h</b><span>对话时长</span></div>
+                <div class="pl-stat"><b>40万</b><span>转写字数</span></div>
+                <div class="pl-stat"><b>62</b><span>活动总结</span></div>
+                <div class="pl-stat"><b>6位</b><span>识别人物</span></div>
+              </div>
+            </section>
+            <section>
+              <div class="pl-sec-head">
+                <h2 class="pl-sec-title">选择方案</h2>
+                <span class="pl-sec-sub">升档立即生效 · 随时取消</span>
+              </div>
+              <div class="pl-list">${cards}</div>
+            </section>
+            ${buildCapsHtml('p1')}
+          </div>
+          ${buildCtaHtml(sel)}
+        </div>`;
+    }
+
+    function renderP2() {
+      const sel = picked.p2;
+      const maxY = TIERS[0], maxM = TIERS[1], pro = TIERS[2], starter = TIERS[3];
+      return `
+        <div class="pl-screen">
+          <div class="pl-nav"><button type="button" class="pl-back" aria-label="返回">${BACK_SVG}</button><div class="pl-nav-title">订阅与用量</div></div>
+          <div class="pl-scroll">
+            ${buildHeroHtml()}
+            <button type="button" class="pl-ledger-strip" data-strip="p2">
+              <div class="pl-strip-top">
+                <span class="pl-strip-txt">过去 10 天 · <b>80h</b> 对话 · <b>62</b> 总结 · 省 <b>≈$12</b></span>
+                <span class="pl-strip-chev">${stripOpen.p2 ? '收起' : '明细 ▾'}</span>
+              </div>
+              ${stripOpen.p2 ? `
+                <div class="pl-ledger-grid">
+                  <div class="pl-stat"><b>80h</b><span>对话时长</span></div>
+                  <div class="pl-stat"><b>40万</b><span>转写字数</span></div>
+                  <div class="pl-stat"><b>62</b><span>活动总结</span></div>
+                  <div class="pl-stat"><b>6位</b><span>识别人物</span></div>
+                </div>` : ''}
+            </button>
+            <section>
+              <div class="pl-sec-head">
+                <h2 class="pl-sec-title">Max · 无限聆听</h2>
+                <span class="pl-sec-sub">全天在场，不再顾虑额度</span>
+              </div>
+              <div class="pl-max-pair">
+                <button type="button" class="pl-tile ${sel === 'max_y' ? 'selected' : ''}" data-pick="p2" data-tier="max_y">
+                  <div class="pl-tile-top">
+                    <span class="pl-tile-name">年付</span>
+                    <span class="pl-chip-save">省 $235</span>
+                  </div>
+                  <div class="pl-tile-price">${maxY.price}<small>/年</small></div>
+                  <div class="pl-tile-meta">折合 $30.4 / 月 · 无限聆听</div>
+                </button>
+                <button type="button" class="pl-tile ${sel === 'max_m' ? 'selected' : ''}" data-pick="p2" data-tier="max_m">
+                  <div class="pl-tile-top">
+                    <span class="pl-tile-name">月付</span>
+                    <span class="pl-card-check" style="width:16px;height:16px">${CHECK_SVG}</span>
+                  </div>
+                  <div class="pl-tile-price">${maxM.price}<small>/月</small></div>
+                  <div class="pl-tile-meta">按月灵活续订 · 无限聆听</div>
+                </button>
+              </div>
+            </section>
+            <section>
+              <div class="pl-sec-head">
+                <h2 class="pl-sec-title">按量月付</h2>
+                <span class="pl-sec-sub">静默不计额</span>
+              </div>
+              <div class="pl-compact-list">
+                ${[pro, starter].map(t => `
+                  <button type="button" class="pl-compact-row ${sel === t.id ? 'selected' : ''}" data-pick="p2" data-tier="${t.id}">
+                    <div class="pl-cr-l">
+                      <div class="pl-cr-head"><span>${t.name}</span>${t.current ? '<span class="pl-chip-cur">当前</span>' : ''}</div>
+                      <span class="pl-cr-sub">${t.hours}</span>
+                    </div>
+                    <div class="pl-cr-r">
+                      <span class="pl-card-price">${t.price}<small>${t.cad}</small></span>
+                      <span class="pl-card-check">${CHECK_SVG}</span>
+                    </div>
+                  </button>`).join('')}
+              </div>
+            </section>
+            ${buildCapsHtml('p2')}
+          </div>
+          ${buildCtaHtml(sel)}
+        </div>`;
+    }
+
+    function mountAll() {
+      document.body.classList.toggle('sc-dark', curTheme === 'dark');
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === curTheme)));
+      document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === curState)));
+
+      const tierHash = curState === 'depleted' ? '#pro20-depleted' : '#pro20-2weeks';
+      const origSrc = `../../app.html?frame=0&v=0.10.210&theme=${curTheme}&lang=zh&planOrig=1${tierHash}`;
+
+      const cols = [
+        {
+          muted: true,
+          tag: '现有原型 · 现状体检',
+          name: '老式表单清单 + 泥褐色年付块 + 暗底黑字穿帮',
+          desc: '额度无焦点层级、5 行绿勾占去半屏、年付呈浑浊泥褐底套绿框、每张卡重复唠叨 VAD 文案，吸底主按钮深色态几乎隐身。',
+          scores: ['5 处明显硬伤', '作为对照基准'],
+          phone: HemoryShowcase.device({ theme: curTheme, width: '402', inner: `<iframe id="live_orig" title="Current Plan" src="${origSrc}"></iframe>` })
+        },
+        {
+          tag: '方案 P1 · 同源无壳 + Bento 资产 · 27.0/30',
+          name: '首页同源 44px 无壳额度槽 + 4 格资产卡',
+          desc: '顶部直接延续首页 44px 无壳读数 + 20 格等高额度槽；5 行绿勾压缩为 1 张 4 格资产卡 +「VAD 已省 ≈$12」微标；4 档套餐去泥褐去描边，纯靠抬升层级与高对比黑白 CTA 收口。',
+          scores: ['协调 9.2', '去AI味 9.3', '创意 8.5', '总分 27.0'],
+          phone: HemoryShowcase.device({ theme: curTheme, width: '402', inner: renderP1() })
+        },
+        {
+          tag: '方案 P2 · 推荐最高 · 27.6/30',
+          name: '轻资产汇总条 + Max 年/月双列锚定 + 紧凑按量档',
+          desc: '资产浓缩为单行可展开轻条，首屏 60% 空间直给套餐决策；Max 年付（$365·省 $235）与月付（$50）左右 1:1 锚定对比，下方 Pro/Starter 合为紧凑无描边组卡，整页几乎免滚动一屏看完。',
+          scores: ['协调 9.4', '去AI味 9.2', '创意 9.0', '总分 27.6'],
+          phone: HemoryShowcase.device({ theme: curTheme, width: '402', inner: renderP2() })
+        }
+      ];
+
+      document.getElementById('stage').innerHTML = cols.map(c => `
+        <section class="col">
+          <div class="col-meta">
+            <span class="cm-tag ${c.muted ? 'muted' : ''}">${c.tag}</span>
+            <h2 class="cm-name">${c.name}</h2>
+            <p class="cm-desc">${c.desc}</p>
+            <div class="cm-scores">${c.scores.map(s => `<span>${s}</span>`).join('')}</div>
+          </div>
+          <div class="phone-zoom-box"><div class="phone-zoom-inner">${c.phone}</div></div>
+        </section>`).join('');
+
+      const f = document.getElementById('live_orig');
+      f.addEventListener('load', () => {
+        const doc = f.contentDocument, win = f.contentWindow;
+        if (!doc || !doc.head) return;
+        doc.documentElement.classList.add('sc-framed', 'hm-redesign');
+        const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = 'next/design-system/showcase/redesign-layer.css?v=2.0.4'; doc.head.appendChild(l);
+        const s = doc.createElement('script'); s.src = 'next/design-system/showcase/l1-enhance.js?v=2.0.4'; doc.body.appendChild(s);
+        setTimeout(() => {
+          doc.querySelector('#nxNav [data-next="settings"]')?.click();
+          setTimeout(() => {
+            const track = doc.getElementById('mAcPaneTrack');
+            if (track) track.style.transition = 'none';
+            win.MH?.acPaneOpen?.('plan');
+          }, 220);
+        }, 220);
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const tb = e.target.closest('[data-theme]');
+      if (tb) { curTheme = tb.dataset.theme; mountAll(); return; }
+      const sb = e.target.closest('[data-state]');
+      if (sb) { curState = sb.dataset.state; mountAll(); return; }
+      const pk = e.target.closest('[data-pick]');
+      if (pk) { picked[pk.dataset.pick] = pk.dataset.tier; mountAll(); return; }
+      const cp = e.target.closest('[data-cap]');
+      if (cp) { capOpen[cp.dataset.cap] = !capOpen[cp.dataset.cap]; mountAll(); return; }
+      const st = e.target.closest('[data-strip]');
+      if (st) { stripOpen[st.dataset.strip] = !stripOpen[st.dataset.strip]; mountAll(); }
+    });
+
+    mountAll();
+  </script>
+</body>
+</html>

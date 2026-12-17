@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f0f1f0">
+  <title>Hemory · Mobile</title>
+  <style>
+    * { box-sizing:border-box; }
+    html,body { height:100%;margin:0;overflow:hidden; }
+    html,body { background:var(--preview-surface,#f0f1f0); }
+    iframe { display:block;width:100%;height:100%;border:0; }
+    body.framed iframe {
+      position:absolute;left:50%;top:50%;
+      width:402px;height:874px;border-radius:50px;
+      transform:translate(-50%,-50%) scale(var(--preview-scale));
+      box-shadow:0 12px 28px -12px #20272454,0 2px 8px #2027241a;
+    }
+  </style>
+</head>
+<body><iframe title="Hemory" allow="clipboard-write"></iframe><script>
+  const preview = document.querySelector('iframe');
+  const params = new URLSearchParams(location.search);
+  params.set('v', '0.10.166');
+  const handset = matchMedia('(pointer:coarse) and (max-width:720px)').matches;
+  const fullScreen = ['1','phone'].includes(params.get('phone')) || params.get('preview') === 'phone';
+  const framed = params.get('frame') === '1' || (!handset && !fullScreen);
+  document.body.classList.toggle('framed', framed);
+  params.set('frame', framed ? '1' : '0');
+  if (framed) {
+    function fitDevice() {
+      const gutter = innerWidth < 640 ? 12 : 24;
+      const scale = Math.min(1, (innerWidth - 2*gutter)/preview.offsetWidth, (innerHeight - 2*gutter)/preview.offsetHeight);
+      document.body.style.setProperty('--preview-scale', Math.max(0, scale));
+    }
+    fitDevice();
+    window.addEventListener('resize', fitDevice);
+  } else {
+    let observer;
+    preview.addEventListener('load', () => {
+      observer?.disconnect();
+      const doc = preview.contentDocument;
+      const source = doc?.querySelector('meta[name="theme-color"]');
+      if (!source) return;
+      const syncChrome = () => {
+        document.querySelector('meta[name="theme-color"]').content = source.content;
+        document.documentElement.style.setProperty('--preview-surface', source.content);
+        document.documentElement.style.colorScheme = doc.documentElement.dataset.theme === 'night' ? 'dark' : 'light';
+      };
+      syncChrome();
+      observer = new MutationObserver(syncChrome);
+      observer.observe(source, {attributes:true, attributeFilter:['content']});
+    });
+  }
+  function showPreview() {
+    preview.src = 'app.html?' + params + (location.hash || '#pro20-2weeks');
+  }
+  showPreview();
+  window.addEventListener('hashchange', showPreview);
+</script></body></html>

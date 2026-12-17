@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聆听中断帮助 · iPhone</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="../tutorials/_framework.css?v=t25">
+<script src="../tutorials/_framework.js?v=t25"></script>
+<!-- ⚠ 这个文件是 **tools/gen-help-pages.py 生成的，不要直接手改** ⚠
+     改一次会在下次重跑时被覆盖。要改内容去改脚本里的数据，重跑，四页一起出。
+
+     聆听中断帮助 · iPhone（批 797 建，批 798 重做交互 + 出英文版）
+     框架整套复用接入教程的（顶栏/侧栏/面包屑/版心/900 两栏断点），只换一份侧栏名单 ——
+     _framework.js 的 SECTIONS.help，本页靠所在目录名 help/ 自动归属，不写 data-section。
+     框架文件仍住在 tutorials/ 下（同级目录，故 ../../shared/ 深度不变）；路径里的
+     ../tutorials/ 只是它的出生地，不代表本页属于教程。
+
+     ══ 内容是从 App 的 i18n 里抽出来的，不是手写 ══════════════════════════
+     七条 = phone-tabs-layout.html 的 MH._ITH_CATALOG，文案 = interrupt.rt.<key>.reason /
+     .guide / .guideWatch。端内端外必须说同一套话，所以**改文案要改 i18n 那边再重跑脚本**。
+     六条分 iPhone / Apple Watch 两行（MH._ITH_WATCH），只有「麦克风权限」是手机独有。
+
+     ══ 交互（批 798，用户：「手机上可以收起展开，以手机侧为主」）════════════
+     原先网页版七条全铺开、App 里却是点开才看 —— 同一份内容两种用法。现已统一成手风琴：
+     原因名常显、做法点开看、**单开**，与 App 内 m-ith-cat-item 一致。展开/收起由
+     _framework.js 的 bindIthAccordion 统一接管，页面里不写 onclick。
+
+     与 App 内那一页的唯一差别：端内顶部那张「最近一次被打断」读的是实时状态
+     （interruptStatusDB），网页上没有那份数据，故本页不做 —— 它属于端内状态，不属于手册。
+-->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb">聆听中断帮助 / <b>iPhone</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>
+  <div class="tut-wrap">
+  <div class="tut-title ith-title">iPhone 上聆听为什么会被打断</div>
+  <p class="tut-intro ith-intro">聆听要靠 iPhone 一直留在后台工作,中途被系统或别的 App 打断在所难免。被打断后 Hemory 会尽力自己恢复;下面这些情况需要你动手处理一次。手机和 Apple Watch 的做法不一样,分开列了。</p>
+
+  <div class="ith-h2">常见原因与解决方法</div>
+  <div class="ith-card">
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">来电</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>通话会占用麦克风。聆听时可在控制中心打开「勿扰模式」,减少来电打断。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>聆听时可在手表控制中心打开勿扰模式。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">其他 App 占用麦克风</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>其他 App 使用麦克风、播放声音或录屏时,都可能打断聆听,聆听期间请尽量不要同时使用。如果经常被 Siri 打断,可在「设置 → Siri」关闭语音唤醒。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>聆听期间请尽量不要在手表上播放音频。如果经常被 Siri 打断,可在手表「设置 → Siri」关闭「抬腕说话」和「按下数码表冠」。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">麦克风权限被关闭</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>请在「设置 → 隐私与安全性 → 麦克风」中为 Hemory 打开权限。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">Hemory 更新</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>可在「设置 → App Store」关闭自动「App 更新」,改在不聆听时手动更新。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>可在 iPhone「Watch」App → App Store 中关闭自动更新。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">设备没电或 Hemory 被关闭</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>长时间聆听前请先充电,或接上电源;电池老化后更容易意外关机,可在「设置 → 电池 → 电池健康」查看。另外,从后台划掉 Hemory 也会同时停止聆听——聆听期间请让它留在后台,不需要手动清理。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>长时间聆听前请先给手表充电。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">后台运行受限</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>低电量模式会限制后台运行。聆听时请在「设置 → 电池」关闭低电量模式。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>聆听时请关闭手表的低电量模式,并在手表「设置 → 通用 → 返回时钟」里为 Hemory 打开「返回 App」。</span></div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span class="ith-item-head">存储空间或内存不足</span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-dev"><svg><use href="#i-phone"/></svg><span>空间不够时,请在「设置 → 通用 → iPhone 储存空间」清理后重新开启聆听;聆听期间也请尽量少用游戏、相机、视频剪辑等占内存较多的 App。</span></div>
+        <div class="ith-dev"><svg><use href="#i-watch"/></svg><span>请删除同步到手表的音乐、播客等内容;聆听期间尽量少打开手表上的其他 App。</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ith-h2">还是经常被打断?</div>
+  <div class="ith-card ith-card-text"><p class="ith-p">如果对照上面处理过还是反复中断,请在 App 的「反馈与建议」里提交一次反馈,把大概的时间告诉我们——Hemory 会带上那段时间的系统记录,帮我们尽快定位。</p></div>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a class="ith-swap" href="android.html">用的是安卓手机? → Android 版</a></div>
+</body>
+</html>

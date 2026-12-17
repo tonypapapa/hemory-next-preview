@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory Next · 批次 2 校准版（还原分类色水印 + 3 种切换器对照 + 纯净概览）</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <script src="../../../shared/vendor/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #E8EAEE; color: #161C1F;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.wb-dark { background: #0C0E10; color: #E5E8EB; }
+
+    /* 顶部工作台控制栏 */
+    .wb-bar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 18px; padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(22, 28, 31, 0.08);
+    }
+    body.wb-dark .wb-bar { background: rgba(18, 20, 22, 0.92); border-bottom-color: rgba(255,255,255,0.08); }
+    .wb-brand { display: flex; align-items: center; gap: 10px; }
+    .wb-badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: #161C1F; color: #FFFFFF; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    body.wb-dark .wb-badge { background: #96CC47; color: #121B08; }
+    .wb-title { font-size: 15px; font-weight: 600; }
+    .wb-sub { font-size: 12px; color: #6C757B; }
+    body.wb-dark .wb-sub { color: #8C959E; }
+    .wb-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .wb-seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: rgba(22, 28, 31, 0.07); gap: 2px;
+    }
+    body.wb-dark .wb-seg { background: rgba(255,255,255,0.08); }
+    .wb-seg button {
+      border: 0; background: transparent; color: inherit;
+      font: 500 12.5px/1 inherit; padding: 7px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .wb-seg button[aria-pressed="true"] {
+      background: #FFFFFF; color: #161C1F; font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    body.wb-dark .wb-seg button[aria-pressed="true"] { background: #2A2F34; color: #FFFFFF; }
+
+    .wb-main { max-width: 1420px; margin: 0 auto; padding: 20px 20px 64px; }
+    [hidden] { display: none !important; }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 420px));
+      justify-content: center; gap: 24px; align-items: start;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 460px));
+      justify-content: center; gap: 36px; align-items: start;
+    }
+    @media (max-width: 1320px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 420px)); } }
+    @media (max-width: 900px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 11px; }
+    .col-head {
+      width: 100%; max-width: 400px;
+      display: flex; align-items: center; gap: 8px; padding: 0 4px;
+    }
+    .col-tag {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #161C1F; color: #FFFFFF; white-space: nowrap; flex: none;
+    }
+    body.wb-dark .col-tag { background: #E5E8EB; color: #121416; }
+    .col-name { font-size: 14.5px; font-weight: 600; }
+    .col-note {
+      width: 100%; max-width: 400px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.86); border: 1px solid rgba(22,28,31,0.08);
+      font-size: 12.5px; line-height: 1.55; color: #465056;
+    }
+    body.wb-dark .col-note { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: #A6AEB5; }
+    .col-note strong { color: inherit; font-weight: 600; }
+
+    /* 手机壳 */
+    .phone-shell {
+      padding: 8px; border-radius: 46px; background: #141719;
+      box-shadow: 0 22px 48px -18px rgba(15, 20, 24, 0.36), 0 4px 14px rgba(15, 20, 24, 0.14);
+    }
+    .phone {
+      position: relative; width: var(--sim-w, 386px); height: 780px; border-radius: 38px; overflow: hidden;
+      background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-sans);
+      display: flex; flex-direction: column;
+    }
+
+    /* 时间轴语义分类色（还原原版细腻分类色） */
+    .phone {
+      --cat-learning: #6EA1C6;
+      --cat-work:     #7A89C2;
+      --cat-meeting:  #7AA646;
+      --wm-alpha:     0.20;
+    }
+    .phone[data-ds-theme="dark"] {
+      --cat-learning: #7BB4DC;
+      --cat-work:     #94A3DB;
+      --cat-meeting:  #96CC47;
+      --wm-alpha:     0.17;
+    }
+
+    /* 状态栏 & 顶栏 */
+    .p-status {
+      position: relative; z-index: 3; height: 44px; padding: 12px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none;
+    }
+    .p-island { width: 96px; height: 26px; border-radius: 999px; background: #0C0E0E; }
+    .p-nav {
+      position: relative; z-index: 3; height: 58px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
+    }
+    .p-title-lg { font-size: 27px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .p-nav-sub {
+      position: relative; z-index: 3; height: 52px; padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none;
+    }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--ds-ink); display: grid; place-items: center; cursor: pointer; flex: none;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 2px; }
+
+    /* 硬件态聆听胶囊 */
+    .p-listen {
+      position: relative; height: 44px; padding: 0 11px 0 14px; border-radius: 999px;
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      display: flex; align-items: center; gap: 9px; overflow: hidden; flex: none;
+    }
+    .p-listen-copy { display: flex; flex-direction: column; gap: 1px; }
+    .p-listen-copy b { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+    .p-listen-copy span { font-size: 10.5px; color: var(--ds-listen-sub); font-variant-numeric: tabular-nums; }
+    .dither-canvas { display: block; flex: none; }
+
+    /* ════════════════════════════════════════════════════════════════════
+       3 种更协调的「时间轴 / 记忆列表」切换器方案
+       ════════════════════════════════════════════════════════════════════ */
+
+    /* 样式 1：全胶囊同心滑块（999px 完整胶囊 + 无生硬外描边，与上下胶囊几何完全统一） */
+    .sw-pill-wrap { padding: 2px 20px 10px; flex: none; }
+    .sw-pill {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      padding: 3px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-ink) 6%, transparent);
+    }
+    .sw-pill button {
+      height: 34px; border: 0; border-radius: 999px; background: transparent;
+      color: var(--ds-ink-muted); font: 500 13px/1 var(--ds-font-sans);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+    }
+    .sw-pill button.active {
+      background: var(--ds-surface); color: var(--ds-ink); font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 20, 24, 0.08), 0 0.5px 1.5px rgba(15, 20, 24, 0.05);
+    }
+    [data-ds-theme="dark"] .sw-pill button.active {
+      background: var(--ds-surface-muted); box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    /* 样式 2：极简双底线 Tab（零外框轨道，与记忆详情子 Tab 同源，清爽释放空间） */
+    .sw-line-wrap {
+      display: flex; align-items: center; gap: 22px;
+      padding: 2px 20px 0; border-bottom: 1px solid var(--ds-line-subtle); flex: none;
+    }
+    .sw-line-btn {
+      position: relative; height: 38px; border: 0; background: none; padding: 0 2px;
+      color: var(--ds-ink-muted); font: 500 14.5px/1 var(--ds-font-sans);
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .sw-line-btn.active { color: var(--ds-ink); font-weight: 600; }
+    .sw-line-btn.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      border-radius: 99px; background: var(--ds-brand);
+    }
+
+    /* 样式 3：大标题并排直切（省掉一整行切换栏！零外框零边界冲突，首屏多露 46px 内容） */
+    .sw-head-tabs { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+    .sw-head-tab {
+      border: 0; background: none; padding: 0; cursor: pointer;
+      font-family: var(--ds-font-sans); letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap;
+      transition: color 160ms ease;
+    }
+    .sw-head-tab.active { font-size: 26px; font-weight: 600; color: var(--ds-ink); }
+    .sw-head-tab:not(.active) { font-size: 19px; font-weight: 500; color: var(--ds-ink-muted); opacity: 0.72; }
+
+    /* 日历 7 日条 */
+    .cal-strip {
+      padding: 8px 20px 10px; flex: none;
+      border-bottom: 1px solid var(--ds-line-subtle);
+    }
+    .cal-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .cal-month-btn {
+      display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 0;
+      color: var(--ds-ink); font: 600 14.5px/1 var(--ds-font-sans); font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .cal-month-btn svg { color: var(--ds-ink-muted); }
+    .cal-acts { display: flex; align-items: center; gap: 6px; }
+    .mini-pill-btn {
+      height: 28px; padding: 0 9px; border-radius: 999px;
+      border: 1px solid var(--ds-line-subtle); background: var(--ds-surface);
+      color: var(--ds-ink-secondary); font: 500 12px/1 var(--ds-font-sans);
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+    }
+    .mini-pill-btn.recall {
+      border-color: color-mix(in srgb, var(--ds-brand) 24%, transparent);
+      color: var(--ds-brand); font-weight: 600;
+    }
+    .mini-pill-btn.recall svg { color: var(--ds-brand); }
+    .dot-unread { width: 5px; height: 5px; border-radius: 50%; background: var(--ds-danger); flex: none; }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .cal-day {
+      border: 0; background: transparent; border-radius: 12px; padding: 5px 2px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      color: var(--ds-ink);
+    }
+    .cal-day .wd { font-size: 11px; color: var(--ds-ink-muted); font-weight: 500; }
+    .cal-day .dn { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .cal-day .dots { display: flex; gap: 2px; height: 4px; align-items: center; }
+    .cal-day .dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--ds-ink-muted); opacity: 0.45; }
+    .cal-day.active { background: var(--ds-surface); box-shadow: var(--ds-card-shadow); border: var(--ds-card-border); }
+    .cal-day.active .dn { color: var(--ds-brand); }
+    .cal-day.active .dots i { background: var(--ds-brand); opacity: 1; }
+
+    /* 滚动主体 */
+    .p-body {
+      position: relative; z-index: 2; flex: 1; overflow-y: auto; scrollbar-width: none;
+      padding: 13px 20px 104px; display: flex; flex-direction: column; gap: 13px;
+    }
+    .p-body::-webkit-scrollbar { display: none; }
+
+    /* ── 还原时间轴原版分类色彩（左细竖条）+ 淡雅分类水印（右下角） ── */
+    .tl-row { display: grid; grid-template-columns: 40px 10px 1fr; gap: 0 8px; align-items: stretch; }
+    .tl-times {
+      display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0;
+      font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; text-align: right;
+    }
+    .tl-rail { display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
+    .tl-bar { width: 2.5px; flex: 1; border-radius: 99px; background: var(--bar-col, var(--ds-line-crisp)); }
+
+    .tl-card {
+      position: relative; overflow: hidden;
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 14px 16px 15px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    /* 还原分类语义水印（中性卡面 + 极克制同分类色淡水印，不遮文字） */
+    .tl-card::after {
+      content: attr(data-mark);
+      position: absolute; right: 13px; bottom: 10px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--bar-col, var(--ds-ink-muted)); opacity: var(--wm-alpha);
+      pointer-events: none; line-height: 1;
+    }
+    .tl-card-title { font-size: 15.5px; font-weight: 600; line-height: 1.38; letter-spacing: -0.01em; color: var(--ds-ink); }
+    .tl-card-meta { font-size: 12.5px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+    .speaker-chip {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 12px; font-weight: 500;
+    }
+    .speaker-chip.tint { background: var(--ds-accent-soft); color: var(--ds-brand); }
+
+    /* 零散短片段（轻量弱化行） */
+    .tl-micro-row { display: grid; grid-template-columns: 40px 10px 1fr; gap: 0 8px; align-items: center; }
+    .tl-micro-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ds-line-strong); margin: 0 auto; }
+    .tl-micro-box {
+      padding: 7px 12px; border-radius: 12px;
+      background: color-mix(in srgb, var(--ds-ink) 3%, transparent);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .tl-micro-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--ds-ink-muted);
+    }
+    .tl-micro-line span:last-child { font-variant-numeric: tabular-nums; flex: none; }
+
+    /* 记忆详情（100% 还原原版纯净概览，零新增框/文案！） */
+    .rec-head { padding: 4px 20px 12px; display: flex; flex-direction: column; gap: 8px; flex: none; }
+    .rec-h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+    .rec-meta { font-size: 12.5px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .rec-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 0 20px; border-bottom: 1px solid var(--ds-line-subtle); flex: none;
+    }
+    .rec-tab {
+      position: relative; height: 42px; border: 0; background: none;
+      color: var(--ds-ink-muted); font: 500 14px/1 var(--ds-font-sans); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .rec-tab.active { color: var(--ds-ink); font-weight: 600; }
+    .rec-tab.active::after {
+      content: ''; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2.5px;
+      border-radius: 99px; background: var(--ds-brand);
+    }
+    /* 原版纯净可编辑一行梗概（零外框、零额外眉标、零编造内容） */
+    .rec-gist-plain {
+      font-size: 15.5px; font-weight: 400; line-height: 1.55; color: var(--ds-ink);
+      padding: 2px 2px 4px;
+    }
+    .qa-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 15px 17px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .qa-q { font-size: 15.5px; font-weight: 600; line-height: 1.38; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .qa-a { font-size: 14px; line-height: 1.55; color: var(--ds-ink-secondary); }
+    .qa-time { font-size: 12px; color: var(--ds-ink-muted); margin-top: 2px; }
+
+    /* 逐字稿 & 标准空态 */
+    .search-pill {
+      height: 42px; padding: 0 14px; border-radius: 12px; flex: none;
+      background: var(--ds-surface); border: 1px solid var(--ds-line-subtle);
+      display: flex; align-items: center; gap: 8px; color: var(--ds-ink-muted); font-size: 14px;
+    }
+    .tip-bar {
+      padding: 9px 12px; border-radius: 12px; flex: none;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;
+    }
+    .tr-item {
+      padding: 12px 14px; border-radius: var(--ds-radius-md);
+      background: var(--ds-surface); border: var(--ds-card-border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .tr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tr-speaker {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      background: var(--ds-tag-bg); color: var(--ds-ink); font-size: 12.5px; font-weight: 600; border: 0;
+    }
+    .tr-speaker.self { background: var(--ds-accent-soft); color: var(--ds-brand); }
+    .tr-time { font-size: 11.5px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .tr-body { font-size: 14.5px; line-height: 1.55; color: var(--ds-ink); }
+
+    .empty-state {
+      margin: 14px 0; padding: 30px 22px; border-radius: var(--ds-radius-lg);
+      background: var(--ds-surface); border: var(--ds-card-border);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+    }
+    .empty-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--ds-bg); border: 1px solid var(--ds-line-subtle);
+      color: var(--ds-ink-muted); display: grid; place-items: center;
+    }
+    .empty-title { font-size: 16px; font-weight: 600; }
+    .empty-desc { font-size: 13.5px; line-height: 1.55; color: var(--ds-ink-muted); max-width: 260px; }
+    .empty-btn {
+      margin-top: 4px; min-height: 40px; padding: 0 18px; border-radius: 999px;
+      border: 1px solid var(--ds-line-crisp); background: var(--ds-bg);
+      color: var(--ds-ink); font: 600 13.5px/1 var(--ds-font-sans); cursor: pointer;
+    }
+
+    /* 悬浮玻璃追问栏 */
+    .floating-scrim {
+      position: absolute; inset: auto 0 0; height: 96px; z-index: 14; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--ds-bg) 86%, transparent) 48%, var(--ds-bg) 100%);
+    }
+    .ask-float-row {
+      position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 16;
+      height: 52px; padding: 6px 6px 6px 18px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    [data-ds-theme="dark"] .ask-float-row {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .ask-placeholder { font-size: 14px; color: var(--ds-ink-muted); }
+    .ask-send-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: 0;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      display: grid; place-items: center; flex: none;
+    }
+
+    /* ── 全局最终定型（解法 3）：恒定单岛浮动玻璃 4-Tab 胶囊（4 页位置 100% 锁死零跳动） ── */
+    .floating-dock-row {
+      position: absolute; left: 20px; right: 20px; bottom: 22px; z-index: 16;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .floating-nav-pill {
+      width: 100%; height: 56px; padding: 4px 5px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    [data-ds-theme="dark"] .floating-nav-pill {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .floating-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border-radius: 999px; color: var(--ds-ink-muted); font-size: 10.5px; font-weight: 500;
+      letter-spacing: -0.01em; min-width: 0; padding: 0 2px;
+    }
+    .floating-tab.active { background: var(--ds-tag-bg); color: var(--ds-brand); font-weight: 600; }
+    .floating-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    /* 仅在首页与 Timeline 呈现：恒定单岛底栏右上方的轻量同源玻璃纯图标「回忆」圆钮（48×48px） */
+    .recall-corner-orb {
+      position: absolute; right: 20px; bottom: 90px; z-index: 16;
+      width: 48px; height: 48px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 6px 20px rgba(15, 20, 24, 0.11), 0 1px 3px rgba(15, 20, 24, 0.05);
+      color: var(--ds-brand); display: grid; place-items: center; cursor: pointer;
+    }
+    [data-ds-theme="dark"] .recall-corner-orb {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    }
+    .home-indicator {
+      position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 18;
+      width: 120px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ds-ink) 26%, transparent);
+    }
+
+    /* 首页解法 3 页内「回忆」轻入口条 & 声痕卡样式 */
+    .p-wordmark { font-size: 24px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .p-wordmark .o { color: var(--ds-accent); }
+    .eyebrow { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .h1-day { margin: 2px 0 10px; font-size: 27px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+    .p-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); padding: 14px 16px;
+    }
+    .rhythm-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+    .rhythm-num { font-size: 25px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .rhythm-num small { font-size: 12.5px; font-weight: 400; color: var(--ds-ink-secondary); margin: 0 4px 0 2px; }
+    .rhythm-axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .home-recall-bar {
+      width: 100%; height: 48px; padding: 0 14px 0 16px; border-radius: 999px;
+      background: var(--ds-surface); border: var(--ds-card-border); box-shadow: var(--ds-card-shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      color: var(--ds-ink-muted); font-size: 14px; cursor: pointer;
+    }
+    .home-recall-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .home-recall-left svg { color: var(--ds-brand); flex: none; }
+    .home-recall-cta {
+      height: 30px; padding: 0 12px; border-radius: 999px;
+      background: var(--ds-accent-soft); color: var(--ds-brand);
+      font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; flex: none;
+    }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .sec-head-title { display: inline-flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; color: var(--ds-ink); }
+    .quote-who { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ds-ink-muted); margin-bottom: 7px; }
+    .quote-text { font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--ds-ink); margin-bottom: 8px; }
+    .quote-sub { font-size: 12.5px; color: var(--ds-ink-muted); display: flex; align-items: center; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <header class="wb-bar">
+    <div class="wb-brand">
+      <span class="wb-badge">规范君 · 批次 2 v3（解法 3 定型）</span>
+      <div>
+        <div class="wb-title">恒定单岛浮动底栏 · 还原分类色水印 · 3 种切换器直选 · 纯净概览</div>
+        <div class="wb-sub">「回忆」剥离底栏浮层，回归首页与 Timeline 专属页内入口；全站底栏 4 页位置 100% 恒定零跳动</div>
+      </div>
+    </div>
+
+    <div class="wb-controls">
+      <div class="wb-seg" role="group" aria-label="画板">
+        <button data-board="switchers" aria-pressed="true">画板 1 · 3 种切换器对照（单岛底栏 + 分类色水印）</button>
+        <button data-board="detail" aria-pressed="false">画板 2 · 纯净概览 &amp; 首页解法 3 联动预览</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="屏宽">
+        <button data-width="386" aria-pressed="true">标准对照</button>
+        <button data-width="375" aria-pressed="false">375px 下限</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="语言">
+        <button data-lang="zh" aria-pressed="true">中文</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+        <button data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="主题">
+        <button data-theme="light" aria-pressed="true">浅色</button>
+        <button data-theme="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wb-main">
+    <section id="boardSwitchers" class="grid-3"></section>
+    <section id="boardDetail" class="grid-2" hidden></section>
+  </main>
+
+  <script>
+    const state = {
+      board: 'switchers', width: '386', lang: 'zh', theme: 'light',
+      activeDay: 30,
+      detailTab: 'detail'
+    };
+
+    const COPY = {
+      zh: {
+        home: '首页', timeline: 'Timeline', agent: 'Agent', settings: '设置', recall: '回忆',
+        listening: '正在聆听', listenSub: '今日 8 小时',
+        segEvents: '时间轴', segList: '记忆列表', headEvents: '时间轴', headList: '记忆列表',
+        brief: '日报', backToday: '回今天',
+        wd: ['五', '六', '日', '一', '二', '三', '四'],
+        ev1: '通勤路上语音备忘', ev1m: '学习 · 20 分钟',
+        m1: '等电梯的几句嘀咕', m1d: '4 分钟', m2: '找耳机的两句嘟囔', m2d: '2 分钟', m3: '倒咖啡时的自言自语', m3d: '3 分钟',
+        ev2: '和 David 电话同步供应商报价与开模费分摊方案', ev2m: '工作 · 30 分钟',
+        ev3: '硬件 SDK 评估会：麦克风阵列与声纹延迟问题排查', ev3m: '会议 · 1 小时 30 分钟',
+        mem1t: '和田中聊日本上线时机',
+        recDate: '2026 年 4 月 30 日 周四 · 19:00 至 19:30 · 30 分钟',
+        tDetail: '概览', tTrans: '逐字稿', tVoice: '声纹',
+        gist: '樱花季前上线最好，赶得上就冲一版。',
+        q1: '樱花季前上线来得及吗', a1: '田中的判断是「赶得上就冲一版」—— 樱花季前是最好的窗口，前提是日本本地化和代理商合同本周内落定。', t1: '刚刚',
+        q2: '日本上线还卡在哪', a2: '三个点：日文本地化还没排人、代理商合同的分成条款没谈拢、日本那边的隐私合规要单独过一遍。', t2: '30 分钟前',
+        q3: '下一步谁来推进', a3: '你答应本周内给他一版上线排期初稿；他去问代理商最终阶梯报价。', t3: '30 分钟前',
+        askPh: '发起新的追问',
+        trSearch: '搜索说话人或逐字稿…', trTip: '点说话人名字可标注 / 改名',
+        vEmptyT: '本条没有待识别声纹', vEmptyD: '新说话人出现时会在这里等你确认。', vEmptyB: '查看全部人物',
+        scopeTip: '进入 Agent / 设置页时，右下角「回忆」圆钮自动退场，底栏收拢为干净单岛胶囊。'
+      },
+      en: {
+        home: 'Home', timeline: 'Timeline', agent: 'Agent', settings: 'Settings', recall: 'Recall',
+        listening: 'Listening', listenSub: '8h today',
+        segEvents: 'Time view', segList: 'Memory list', headEvents: 'Timeline', headList: 'Memories',
+        brief: 'Brief', backToday: 'Today',
+        wd: ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'],
+        ev1: 'Commute voice memo', ev1m: 'Learning · 20 min',
+        m1: 'Quick mutter by elevator', m1d: '4 min', m2: 'Looking for earbuds', m2d: '2 min', m3: 'Thinking aloud by coffee', m3d: '3 min',
+        ev2: 'Synced supplier quotes & tooling split with David', ev2m: 'Work · 30 min',
+        ev3: 'Hardware SDK review: mic array & voiceprint latency', ev3m: 'Meeting · 1h 30m',
+        mem1t: 'Japan launch timing with Tanaka',
+        recDate: 'Thu, Apr 30, 2026 · 19:00 – 19:30 · 30 min',
+        tDetail: 'Overview', tTrans: 'Transcript', tVoice: 'Voices',
+        gist: 'Launching before cherry blossom season is ideal — ship if we can.',
+        q1: 'Can we make cherry blossom season?', a1: 'Tanaka thinks it’s the best window if JP localization and distributor contract close this week.', t1: 'Just now',
+        q2: 'What’s still blocking launch?', a2: 'Three blockers: JP localization owner, rev-share terms, and privacy review.', t2: '30m ago',
+        q3: 'Who owns next steps?', a3: 'You share a draft schedule this week; Tanaka checks tier pricing.', t3: '30m ago',
+        askPh: 'Ask a follow-up…',
+        trSearch: 'Search speakers or transcript…', trTip: 'Tap speaker name to label or rename',
+        vEmptyT: 'No unrecognized voices', vEmptyD: 'New speakers will show up here automatically.', vEmptyB: 'All people',
+        scopeTip: 'On Agent & Settings tabs, the Recall orb hides automatically — leaving one centered dock pill.'
+      },
+      ja: {
+        home: 'ホーム', timeline: 'Timeline', agent: 'Agent', settings: '設定', recall: '思い出す',
+        listening: 'リスニング中', listenSub: '今日 8時間',
+        segEvents: '時間軸', segList: '記憶一覧', headEvents: '時間軸', headList: '記憶一覧',
+        brief: '日報', backToday: '今日へ',
+        wd: ['金', '土', '日', '月', '火', '水', '木'],
+        ev1: '通勤途中の音声メモ', ev1m: '学習 · 20 分',
+        m1: 'エレベーター待ちの独り言', m1d: '4 分', m2: 'イヤホン探し', m2d: '2 分', m3: 'コーヒー中のメモ', m3d: '3 分',
+        ev2: 'David とサプライヤー見積・金型費分担を確認', ev2m: '仕事 · 30 分',
+        ev3: 'SDK 評価会議：マイク配列と声紋遅延の調査', ev3m: '会議 · 1 時間 30 分',
+        mem1t: '田中さんと日本リリースの時期を相談',
+        recDate: '2026年4月30日（木）· 19:00 – 19:30 · 30 分',
+        tDetail: '概要', tTrans: '文字起こし', tVoice: '声紋',
+        gist: '桜の季節前にリリースできればベスト、間に合うなら一版出したい。',
+        q1: '桜の季節前に間に合う？', a1: '今週中にローカライズ担当と代理店契約を決められれば最良のタイミング。', t1: 'たった今',
+        q2: '残っている課題は？', a2: '日本語担当、代理店分配条件、プライバシー確認の 3 点。', t2: '30 分前',
+        q3: '次のアクションは？', a3: '今週中に予定初稿を共有し、田中さんが最終価格帯を確認する。', t3: '30 分前',
+        askPh: '新しく質問する',
+        trSearch: '話者や文字起こしを検索…', trTip: '話者名をタップしてラベル付け・改名',
+        vEmptyT: '未識別の声紋はありません', vEmptyD: '新しい話者が見つかるとここに表示されます。', vEmptyB: '人物一覧',
+        scopeTip: 'Agent・設定タブでは「思い出す」ボタンを隠し、すっきりした単一ドックに収めます。'
+      }
+    };
+
+    const ic = (name, size = 18) => `<i data-lucide="${name}" width="${size}" height="${size}" aria-hidden="true"></i>`;
+    const tr = k => COPY[state.lang][k];
+
+    function listenPillHtml() {
+      return `
+        <div class="p-listen">
+          <div class="p-listen-copy"><b>${tr('listening')}</b><span>${tr('listenSub')}</span></div>
+          <canvas class="dither-canvas" data-dither="pill" width="38" height="26"></canvas>
+        </div>
+      `;
+    }
+
+    function navSingleDockHtml(active, withRecallOrb = false) {
+      return `
+        <div class="floating-scrim"></div>
+        ${withRecallOrb ? `<button type="button" class="recall-corner-orb" aria-label="${tr('recall')}" title="${tr('recall')}">${ic('message-square-plus', 21)}</button>` : ''}
+        <div class="floating-dock-row">
+          <nav class="floating-nav-pill">
+            <div class="floating-tab ${active==='home'?'active':''}">${ic('house', 19)}<span>${tr('home')}</span></div>
+            <div class="floating-tab ${active==='timeline'?'active':''}">${ic('history', 19)}<span>${tr('timeline')}</span></div>
+            <div class="floating-tab ${active==='agent'?'active':''}">${ic('bot', 19)}<span>${tr('agent')}</span></div>
+            <div class="floating-tab ${active==='settings'?'active':''}">${ic('settings-2', 19)}<span>${tr('settings')}</span></div>
+          </nav>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function phoneShell(inner) {
+      return `
+        <div class="phone-shell">
+          <div class="phone" data-ds-theme="${state.theme}" style="--sim-w:${state.width}px">
+            <div class="p-status"><span>9:41</span><div class="p-island"></div><span style="display:flex;gap:5px">${ic('wifi', 14)}${ic('battery-full', 16)}</span></div>
+            ${inner}
+          </div>
+        </div>
+      `;
+    }
+
+    function timelineBodyHtml() {
+      const days = [24, 25, 26, 27, 28, 29, 30];
+      return `
+        <div class="cal-strip">
+          <div class="cal-top">
+            <button type="button" class="cal-month-btn">2026 / 4 ${ic('chevron-right', 15)}</button>
+            <div class="cal-acts">
+              <button type="button" class="mini-pill-btn">${tr('brief')}<span class="dot-unread"></span></button>
+              <button type="button" class="mini-pill-btn" data-pick-day="30">${tr('backToday')}</button>
+            </div>
+          </div>
+          <div class="cal-days">
+            ${days.map((d, idx) => `
+              <button type="button" class="cal-day ${state.activeDay===d?'active':''}" data-pick-day="${d}">
+                <span class="wd">${tr('wd')[idx]}</span>
+                <span class="dn">${d}</span>
+                <span class="dots"><i></i><i></i><i></i></span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="p-body">
+          <div class="tl-row" style="--bar-col:var(--cat-learning)">
+            <div class="tl-times"><span>08:30</span><span>08:50</span></div>
+            <div class="tl-rail"><div class="tl-bar"></div></div>
+            <div class="tl-card" data-mark="LEARNING">
+              <div class="tl-card-title">${tr('ev1')}</div>
+              <div class="tl-card-meta">${tr('ev1m')}</div>
+            </div>
+          </div>
+
+          <div class="tl-micro-row">
+            <div class="tl-times"><span>08:58</span></div>
+            <div class="tl-rail"><div class="tl-micro-dot"></div></div>
+            <div class="tl-micro-box">
+              <div class="tl-micro-line"><span>${tr('m1')}</span><span>${tr('m1d')}</span></div>
+              <div class="tl-micro-line"><span>${tr('m2')}</span><span>${tr('m2d')}</span></div>
+            </div>
+          </div>
+
+          <div class="tl-row" style="--bar-col:var(--cat-work)">
+            <div class="tl-times"><span>09:30</span><span>10:00</span></div>
+            <div class="tl-rail"><div class="tl-bar"></div></div>
+            <div class="tl-card" data-mark="WORK">
+              <div class="tl-card-title">${tr('ev2')}</div>
+              <div class="tl-card-meta">${tr('ev2m')}</div>
+              <div class="chip-row"><span class="speaker-chip tint">David</span></div>
+            </div>
+          </div>
+
+          <div class="tl-micro-row">
+            <div class="tl-times"><span>10:08</span></div>
+            <div class="tl-rail"><div class="tl-micro-dot"></div></div>
+            <div class="tl-micro-box">
+              <div class="tl-micro-line"><span>${tr('m3')}</span><span>${tr('m3d')}</span></div>
+            </div>
+          </div>
+
+          <div class="tl-row" style="--bar-col:var(--cat-meeting)">
+            <div class="tl-times"><span>10:30</span><span>12:00</span></div>
+            <div class="tl-rail"><div class="tl-bar"></div></div>
+            <div class="tl-card" data-mark="MEETING">
+              <div class="tl-card-title">${tr('ev3')}</div>
+              <div class="tl-card-meta">${tr('ev3m')}</div>
+              <div class="chip-row"><span class="speaker-chip">王总</span><span class="speaker-chip">李工</span></div>
+            </div>
+          </div>
+        </div>
+        ${navSingleDockHtml('timeline', true)}
+      `;
+    }
+
+    function timelineVariantHtml(kind) {
+      if (kind === 'pill') {
+        return `
+          <div class="p-nav"><div class="p-title-lg">${tr('timeline')}</div>${listenPillHtml()}</div>
+          <div class="sw-pill-wrap">
+            <div class="sw-pill">
+              <button type="button" class="active">${ic('clock-3', 14)}<span>${tr('segEvents')}</span></button>
+              <button type="button">${ic('list', 14)}<span>${tr('segList')}</span></button>
+            </div>
+          </div>
+          ${timelineBodyHtml()}
+        `;
+      }
+      if (kind === 'underline') {
+        return `
+          <div class="p-nav"><div class="p-title-lg">${tr('timeline')}</div>${listenPillHtml()}</div>
+          <div class="sw-line-wrap">
+            <button type="button" class="sw-line-btn active">${tr('segEvents')}</button>
+            <button type="button" class="sw-line-btn">${tr('segList')}</button>
+          </div>
+          ${timelineBodyHtml()}
+        `;
+      }
+      // kind === 'editorial'
+      return `
+        <div class="p-nav">
+          <div class="sw-head-tabs">
+            <button type="button" class="sw-head-tab active">${tr('headEvents')}</button>
+            <button type="button" class="sw-head-tab">${tr('headList')}</button>
+          </div>
+          ${listenPillHtml()}
+        </div>
+        ${timelineBodyHtml()}
+      `;
+    }
+
+    function pureDetailHtml() {
+      const tab = state.detailTab;
+      let body = '';
+      if (tab === 'detail') {
+        body = `
+          <div class="rec-gist-plain">${tr('gist')}</div>
+          <div class="qa-card">
+            <div class="qa-q"><span>${tr('q1')}</span>${ic('chevron-right', 15)}</div>
+            <div class="qa-a">${tr('a1')}</div>
+            <div class="qa-time">${tr('t1')}</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span>${tr('q2')}</span>${ic('chevron-right', 15)}</div>
+            <div class="qa-a">${tr('a2')}</div>
+            <div class="qa-time">${tr('t2')}</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span>${tr('q3')}</span>${ic('chevron-right', 15)}</div>
+            <div class="qa-a">${tr('a3')}</div>
+            <div class="qa-time">${tr('t3')}</div>
+          </div>
+        `;
+      } else if (tab === 'transcript') {
+        body = `
+          <div class="search-pill">${ic('search', 16)}<span>${tr('trSearch')}</span></div>
+          <div class="tip-bar"><span>${tr('trTip')}</span>${ic('x', 14)}</div>
+          <div class="tr-item">
+            <div class="tr-head"><button type="button" class="tr-speaker">田中</button><span class="tr-time">19:00</span></div>
+            <div class="tr-body">${tr('gist')}</div>
+          </div>
+          <div class="tr-item">
+            <div class="tr-head"><button type="button" class="tr-speaker self">Sarah</button><span class="tr-time">19:04</span></div>
+            <div class="tr-body">${state.lang==='zh'?'渠道定价先锁死，不然代理商推进会拖慢两周。':'Lock channel pricing first, otherwise distributor sign-off slips two weeks.'}</div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="empty-state">
+            <div class="empty-icon">${ic('audio-lines', 22)}</div>
+            <div class="empty-title">${tr('vEmptyT')}</div>
+            <div class="empty-desc">${tr('vEmptyD')}</div>
+            <button type="button" class="empty-btn">${tr('vEmptyB')}</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-nav-sub">
+          <button type="button" class="icon-btn" aria-label="back">${ic('chevron-left', 22)}</button>
+          <div class="nav-actions">
+            ${tab==='detail' ? `<button type="button" class="icon-btn" aria-label="edit">${ic('square-pen', 19)}</button>` : ''}
+            <button type="button" class="icon-btn" aria-label="delete">${ic('trash-2', 19)}</button>
+          </div>
+        </div>
+        <div class="rec-head">
+          <h1 class="rec-h1">${tr('mem1t')}</h1>
+          <div class="rec-meta">${tr('recDate')}</div>
+          <div class="chip-row"><span class="speaker-chip">Sarah</span><span class="speaker-chip">田中</span></div>
+        </div>
+        <div class="rec-tabs" role="tablist">
+          <button type="button" class="rec-tab ${tab==='detail'?'active':''}" data-rec-tab="detail">${tr('tDetail')}</button>
+          <button type="button" class="rec-tab ${tab==='transcript'?'active':''}" data-rec-tab="transcript">${tr('tTrans')}</button>
+          <button type="button" class="rec-tab ${tab==='voices'?'active':''}" data-rec-tab="voices">${tr('tVoice')}</button>
+        </div>
+        <div class="p-body" style="padding-bottom:100px">${body}</div>
+        <div class="floating-scrim"></div>
+        <div class="ask-float-row">
+          <span class="ask-placeholder">${tr('askPh')}</span>
+          <button type="button" class="ask-send-btn" aria-label="send">${ic('arrow-up', 18)}</button>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function homeSol3Html() {
+      const dateStr = state.lang==='zh' ? '4月30日 · 星期四' : state.lang==='ja' ? '4月30日・木曜日' : 'Thursday, Apr 30';
+      const todayStr = state.lang==='zh' ? '今日记忆' : state.lang==='ja' ? '今日の記憶' : 'Today’s memories';
+      const recallPh = state.lang==='zh' ? '回忆某段对话、人或决定…' : state.lang==='ja' ? '会話や決まったことを思い出す…' : 'Recall a moment, person, or decision…';
+      const hiStr = state.lang==='zh' ? '刚刚聊到的重点' : state.lang==='ja' ? '直近のハイライト' : 'Latest highlight';
+      const hr = state.lang==='zh' ? '小时' : state.lang==='ja' ? '時間' : 'hr';
+      const mn = state.lang==='zh' ? '分' : state.lang==='ja' ? '分' : 'min';
+      const cnt = state.lang==='zh' ? '8 段对话 · 今日声痕' : state.lang==='ja' ? '記憶 8 件・声の軌跡' : '8 memories · trace';
+      const now = state.lang==='zh' ? '现在' : state.lang==='ja' ? '現在' : 'Now';
+      return `
+        <div class="p-nav"><div class="p-wordmark">Hem<span class="o">o</span>ry</div>${listenPillHtml()}</div>
+        <div class="p-body">
+          <div>
+            <div class="eyebrow">${dateStr}</div>
+            <h2 class="h1-day">${todayStr}</h2>
+            <div class="p-card">
+              <div class="rhythm-top">
+                <div class="rhythm-num">6<small>${hr}</small>05<small>${mn}</small></div>
+                <span class="eyebrow">${cnt}</span>
+              </div>
+              <canvas class="dither-canvas" data-dither="rhythm" width="310" height="40" style="width:100%;height:40px"></canvas>
+              <div class="rhythm-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>${now}</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-head">
+              <span class="sec-head-title">${hiStr} ${ic('chevron-right', 16)}</span>
+            </div>
+            <div class="p-card">
+              <div class="quote-who"><span class="speaker-chip">田中 · Sarah</span><span>19:00 – 19:30</span></div>
+              <div class="quote-text">“${tr('gist')}”</div>
+              <div class="quote-sub"><span>${tr('mem1t')}</span>${ic('chevron-right', 15)}</div>
+            </div>
+          </div>
+        </div>
+        ${navSingleDockHtml('home', true)}
+      `;
+    }
+
+    function renderBoards() {
+      document.getElementById('boardSwitchers').innerHTML = [
+        {
+          tag: '切换样式 A',
+          name: '全胶囊无缝滑块（999px 同心圆角）',
+          inner: timelineVariantHtml('pill'),
+          note: '<strong>修掉边缘生硬感</strong>：去掉矩形外描边，外轨道与内滑块全部采用 <code>999px</code> 完整胶囊，与右上角聆听胶囊、底部 C1 浮岛完全同一套几何语言。'
+        },
+        {
+          tag: '切换样式 B',
+          name: '极简底线 Tab（零外框轨道）',
+          inner: timelineVariantHtml('underline'),
+          note: '<strong>最轻盈克制</strong>：彻底去掉灰色外框盒子，与记忆详情里的「概览 / 逐字稿 / 声纹」共用同一套底线 Tab 组件，视觉重心直接落到 7 日条与彩色时间轴上。'
+        },
+        {
+          tag: '切换样式 C · 最省空间',
+          name: '大标题并排直切（省掉一整行）',
+          inner: timelineVariantHtml('editorial'),
+          note: '<strong>最具现代编辑感</strong>：把「时间轴 / 记忆列表」直接升格为顶栏并排主标题（选大未选淡），零外框零折角，为首屏直接多腾出 <strong>46px</strong> 垂直内容区。'
+        }
+      ].map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner)}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+
+      document.getElementById('boardDetail').innerHTML = [
+        {
+          tag: '纯净还原 · 记忆详情',
+          name: '零加戏原版概览 + 毛玻璃悬浮追问栏',
+          inner: pureDetailHtml(),
+          note: '<strong>100% 还原原版内容</strong>：撤掉我刚才擅自加的「核心结论」外框和底部多出的按钮，只保留原版简洁可编辑的一行梗概 + 原版 3 张问答卡 + 你已认可的悬浮毛玻璃追问栏。'
+        },
+        {
+          tag: '解法 3 · 首页联动实景',
+          name: '恒定单岛浮动 4-Tab + 首页专属「回忆」入口条',
+          inner: homeSol3Html(),
+          note: '<strong>彻底根治底栏跳动</strong>：全站 4 个一级页面底部都是完全恒定的单岛毛玻璃 4-Tab 胶囊（375px 下每格宽至 ~81px）；「回忆」作为专属页内入口仅在首页（声痕带下轻盈触发条）和 Timeline（日历工具行胶囊）出现。'
+        }
+      ].map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner)}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+    }
+
+    let animFrame = 0;
+    function startDither() {
+      cancelAnimationFrame(animFrame);
+      const canvases = [...document.querySelectorAll('canvas[data-dither]')];
+      function tick(ts) {
+        const t = ts * 0.0016;
+        for (const cv of canvases) {
+          const ctx = cv.getContext('2d');
+          const w = cv.width, h = cv.height;
+          ctx.clearRect(0, 0, w, h);
+          const kind = cv.dataset.dither;
+          if (kind === 'pill') {
+            for (let x = 2; x < w; x += 5) {
+              for (let y = 3; y < h; y += 5) {
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.4 - x * 0.16 + y * 0.22);
+                const alpha = (0.10 + 0.68 * wave) * (0.25 + 0.75 * (x / w));
+                ctx.fillStyle = `rgba(166,219,78,${alpha.toFixed(3)})`;
+                ctx.fillRect(x, y, 2, 2);
+              }
+            }
+          } else if (kind === 'rhythm') {
+            const HOUR_WEIGHTS = [0.7,0.3,0.1,0,0,0,0,0.35,0.55,0.6,0.95,0.55,0.6,0.55,0.08,0.08,0.55,0.1,0.6,0.1,0,0,0,0];
+            const dark = state.theme === 'dark';
+            const acc = dark ? [150,204,71] : [93,138,20];
+            const mute = dark ? [229,232,235] : [22,28,31];
+            const step = 5, cols = Math.floor(w / step), rows = Math.floor(h / step);
+            for (let c = 0; c < cols; c++) {
+              const hr = Math.min(23, Math.floor((c / cols) * 24));
+              const energy = HOUR_WEIGHTS[hr];
+              for (let r = 0; r < rows; r++) {
+                const fromBottom = (rows - 1 - r) / (rows - 1);
+                const active = energy > 0.05 && fromBottom <= energy;
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 1.2 + c * 0.35 + r * 0.6);
+                ctx.fillStyle = active
+                  ? `rgba(${acc[0]},${acc[1]},${acc[2]},${(0.30 + 0.65 * shimmer * (0.5 + 0.5 * energy)).toFixed(3)})`
+                  : `rgba(${mute[0]},${mute[1]},${mute[2]},${dark ? 0.08 : 0.055})`;
+                ctx.fillRect(c * step + 1, r * step + 1, 2.2, 2.2);
+              }
+            }
+          }
+        }
+        animFrame = requestAnimationFrame(tick);
+      }
+      if (canvases.length) animFrame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      document.body.classList.toggle('wb-dark', state.theme === 'dark');
+      document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.board === state.board)));
+      document.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === state.width)));
+      document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+
+      document.getElementById('boardSwitchers').hidden = state.board !== 'switchers';
+      document.getElementById('boardDetail').hidden = state.board !== 'detail';
+      renderBoards();
+      if (window.lucide) lucide.createIcons();
+      startDither();
+    }
+
+    document.addEventListener('click', e => {
+      const dayBtn = e.target.closest('[data-pick-day]');
+      if (dayBtn) { state.activeDay = Number(dayBtn.dataset.pickDay); sync(); return; }
+      const rt = e.target.closest('[data-rec-tab]');
+      if (rt) { state.detailTab = rt.dataset.recTab; sync(); return; }
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.board) state.board = btn.dataset.board;
+      if (btn.dataset.width) state.width = btn.dataset.width;
+      if (btn.dataset.lang) state.lang = btn.dataset.lang;
+      if (btn.dataset.theme) state.theme = btn.dataset.theme;
+      sync();
+    });
+
+    sync();
+  </script>
+</body>
+</html>

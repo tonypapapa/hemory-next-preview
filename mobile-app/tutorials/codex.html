@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 OpenAI Codex</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · OpenAI Codex(A 类:CLI/IDE 扩展能自己动手)
+     配图=终端与 IDE 扩展面板重绘,演示数据 + 英文界面,无任何用户数据。
+     路径来源(2026-09 官方文档,原 developers.openai.com/codex/* 已 308 迁至 learn.chatgpt.com):
+       https://learn.chatgpt.com/docs/extend/mcp   (stdio + Streamable HTTP;config.toml 的
+                                                    [mcp_servers.x] url / bearer_token_env_var;TUI 用 /mcp 验证)
+       https://learn.chatgpt.com/docs/sandboxing   (workspace-write 默认沙箱 + on-request 审批)
+     注 1:官方 codex mcp add 没有传静态 Bearer 的 flag,故走 config.toml;密钥按官方写法放环境变量,不落明文。
+     注 2:官方文档未列 SSE transport,我们走 Streamable HTTP 正好对得上。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>OpenAI Codex</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 OpenAI Codex</div>
+  <p class="tut-intro">Codex 能自己动手完成配置——把提示词交给它就行。命令行、编辑器扩展、ChatGPT 桌面端的 Codex 共用同一份配置,接一次三处都能用。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开 <b>Codex</b> 的对话界面。</div>
+    <div class="tut-step-sub">编辑器里点开 Codex 侧边栏,或用 ChatGPT 桌面端的 Codex。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:200px">
+        <div class="mw-main">
+          <div class="mw-crumb"><b>Codex</b> &nbsp;·&nbsp; New session</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Describe a task or ask a question</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div>
+    <div class="tut-step-sub">Codex 可能会先问你一次「是否允许改这个文件」——同意即可。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己接好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">看到它答出一条你的记忆,就成了。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:210px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server "hemory" ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Describe a task or ask a question</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

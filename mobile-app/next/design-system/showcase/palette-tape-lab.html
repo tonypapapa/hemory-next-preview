@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 分类色板 × 会话录音带 v2</title>
+  <link rel="stylesheet" href="../tokens.css?v=2.1.0">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #E9EBEE; color: #0E1114; font-family: var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
+    b, strong { font-weight: 600; }
+    .page { padding: 40px 48px 60px; display: flex; flex-direction: column; gap: 44px; }
+    h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .lead { margin: 6px 0 0; font-size: 15px; color: #464E56; line-height: 1.55; }
+    .muted { font-size: 13px; color: #5E6770; line-height: 1.5; }
+
+    /* 色板表 */
+    .pal-grid { display: grid; grid-template-columns: 210px repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+    .pal-head { font-size: 13px; font-weight: 600; color: #5E6770; padding: 0 4px; }
+    .pal-name { background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .pal-name b { font-size: 15px; }
+    .pal-name .tag { align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .tag.bad { background: rgba(208, 68, 55, 0.12); color: #B03A2E; }
+    .tag.mid { background: rgba(181, 125, 24, 0.14); color: #8A5E0F; }
+    .tag.good { background: rgba(14, 17, 20, 0.08); color: #0E1114; }
+    .pal-cell { border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .pal-cell.light { background: #F4F5F7; box-shadow: inset 0 0 0 1px rgba(14, 17, 20, 0.06); }
+    .pal-cell.dark { background: #000; color: #F7F8FA; }
+    .sw-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    .sw { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .sw i { display: block; width: 100%; height: 26px; border-radius: 6px; }
+    .sw span { font-size: 10.5px; color: #767E87; white-space: nowrap; }
+    .sw.now i { box-shadow: 0 0 0 2px currentColor; }
+    .row-cap { font-size: 11px; font-weight: 600; color: #767E87; }
+    .deut { filter: url(#deutan); }
+    .stat { font-size: 12px; color: #767E87; font-variant-numeric: tabular-nums; }
+    .stat b { color: inherit; }
+    .pal-cell.light .stat b { color: #0E1114; }
+    .pal-cell.dark .stat b { color: #F7F8FA; }
+    .warn { color: #D04437 !important; }
+
+    /* 手机上半屏 */
+    .phones { display: grid; grid-template-columns: repeat(3, 402px); gap: 32px 36px; }
+    .ph-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .ph-cap { font-size: 15px; font-weight: 600; }
+    .ph-cap span { display: block; font-size: 13px; font-weight: 400; color: #5E6770; margin-top: 2px; }
+    .phone { position: relative; width: 402px; height: 560px; border-radius: 54px 54px 0 0; overflow: hidden; background: var(--ds-bg); color: var(--ds-ink); box-shadow: 0 0 0 8px #0A0B0D, 0 0 0 10.5px #2A2D33; clip-path: inset(-12px -12px 0 -12px round 64px 64px 0 0); }
+    .phone::after { content: ''; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(to bottom, transparent, var(--ds-bg)); }
+    .status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 36px; font-size: 16px; font-weight: 600; }
+    .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 999px; background: #000; }
+    .body { padding: 0 20px; }
+    .head { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { height: 26px; color: var(--ds-ink); display: flex; }
+    .logo svg { height: 100%; width: auto; }
+    .listen { position: relative; width: 148px; height: 52px; border-radius: 999px; background: var(--ds-listen-bg); color: var(--ds-listen-fg); overflow: hidden; display: flex; align-items: center; padding-left: 18px; }
+    .listen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .listen div { position: relative; display: flex; flex-direction: column; gap: 1px; }
+    .listen b { font-size: 15px; line-height: 1.2; }
+    .listen span { font-size: 11px; color: var(--ds-listen-sub); }
+    .hero { margin-top: 8px; display: flex; align-items: baseline; font-size: 44px; font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; font-variant-numeric: lining-nums proportional-nums; }
+    .hero small { font-size: 17px; color: color-mix(in srgb, var(--ds-ink) 74%, transparent); margin: 0 6px 0 3px; letter-spacing: 0; }
+    .hero .saved { font-size: 13px; font-weight: 400; color: var(--ds-ink-muted); letter-spacing: 0; margin-left: 8px; }
+    .sub { margin-top: 8px; font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* 会话录音带 v2：24 等宽格 · 等高 · 小圆角；同一会话相邻格直接连成一块 */
+    .tape { position: relative; height: 30px; margin-top: 16px; isolation: isolate; }
+    .tape > span { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+    .tape .idle { background: var(--ds-surface-muted); }
+    .tape .frag::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--ds-ink-muted); }
+    .tape .future { box-shadow: inset 0 0 0 1.5px var(--ds-line-crisp); }
+    .tape .now { background: var(--ds-brand); }
+    .tape .now::before { content: ''; position: absolute; inset: -4px; border-radius: 9px; background: color-mix(in srgb, var(--ds-brand) 22%, transparent); z-index: -1; animation: halo 2.4s ease-in-out infinite; }
+    @keyframes halo { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .tape .sel { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+    .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .readout { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13px; color: var(--ds-ink-secondary); }
+    .readout .t { font-variant-numeric: tabular-nums; }
+    .readout .d { width: 7px; height: 7px; border-radius: 50%; }
+
+    /* v1 胶囊（对照用） */
+    .tape1 { position: relative; height: 34px; margin-top: 16px; }
+    .tape1 .base { position: absolute; left: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--ds-line-crisp); }
+    .tape1 .seg { position: absolute; top: 9px; bottom: 9px; border-radius: 999px; }
+    .tape1 .now { position: absolute; top: 6px; bottom: 6px; border-radius: 999px; background: var(--ds-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-brand) 18%, transparent); }
+    .tape1 .dotm { position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--ds-ink-muted); }
+
+    .sec { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; }
+    .sec b { font-size: 17px; letter-spacing: -0.01em; }
+    .qcard { margin-top: 12px; background: var(--ds-surface); border-radius: 20px; box-shadow: var(--ds-card-shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .qtop { display: flex; justify-content: space-between; font-size: 13px; color: var(--ds-ink-muted); }
+    .chip { padding: 3px 9px; border-radius: 999px; background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 13px; font-weight: 500; }
+    .qtxt { font-size: 15px; font-weight: 500; line-height: 1.55; }
+
+    .compare { display: grid; grid-template-columns: repeat(2, 402px); gap: 36px; }
+    .strip { background: var(--ds-bg); color: var(--ds-ink); border-radius: 24px; padding: 18px 20px 20px; }
+    .strip-cap { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position: absolute">
+    <filter id="deutan" color-interpolation-filters="linearRGB">
+      <feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/>
+    </filter>
+  </svg>
+
+  <div class="page">
+    <div>
+      <h1>分类色板 × 会话录音带 v2</h1>
+      <p class="lead">三套色板放进同一条录音带里比较。录音带回到 24 等宽格：每格等高、6px 小圆角，同一会话的相邻格直接连成一块，「现在」与其它格同尺寸，只多一圈呼吸柔光。</p>
+    </div>
+
+    <section>
+      <h2>1 · 改了什么（录音带）</h2>
+      <p class="muted" style="margin: 0 0 14px;">左：上一版胶囊（全圆角让短段看起来更高、「现在」变大、黑色合并刻点意义不明）。右：v2 网格（等高、规整，合并靠格子相连表达）。</p>
+      <div class="compare" id="compare"></div>
+    </section>
+
+    <section>
+      <h2>2 · 三套色板</h2>
+      <p class="muted" style="margin: 0 0 14px;">ΔE（CIEDE2000）< 10 容易看混；第二行是红绿色弱（Deuteranopia）模拟。数字取 8 个颜色（6 分类 + 现在 + 静默）里最难分的一对。</p>
+      <div class="pal-grid" id="palGrid"></div>
+    </section>
+
+    <section>
+      <h2>3 · 放进首页上半屏</h2>
+      <p class="muted" style="margin: 0 0 14px;">每套色板一列，上浅下深。选中的是 10–12 点那段合并会议。</p>
+      <div class="phones" id="phones"></div>
+    </section>
+  </div>
+
+  <script>
+    const PALETTES = {
+      A: { name: 'A · 现在', note: '会议与「现在」同为绿色；工作 / 学习两个蓝黏在一起', tag: ['bad', '不推荐'],
+        light: { learning: '#4086B8', work: '#526EA8', meeting: '#60921A', meal: '#C69024', chitchat: '#CC723C', social: '#2C9086' },
+        dark: { learning: '#6EAEDE', work: '#90AADE', meeting: '#9AD44A', meal: '#E6B652', chitchat: '#E89460', social: '#72D4C8' },
+        stats: { light: [11.4, 5.1, '工作–学习'], dark: [1.9, 0.2, '会议–现在'] } },
+      B: { name: 'B · 只把会议改紫', note: '撞绿解决了，但紫又和工作蓝黏上；两个蓝仍然黏', tag: ['mid', '不够'],
+        light: { learning: '#4086B8', work: '#526EA8', meeting: '#7A5FC0', meal: '#C69024', chitchat: '#CC723C', social: '#2C9086' },
+        dark: { learning: '#6EAEDE', work: '#90AADE', meeting: '#A897F0', meal: '#E6B652', chitchat: '#E89460', social: '#72D4C8' },
+        stats: { light: [11.4, 3.9, '会议–工作'], dark: [8.9, 1.5, '工作–学习'] } },
+      C: { name: 'C · 整体重排（推荐）', note: '6 色相绕开绿色均匀分布：青 · 蓝 · 深紫 · 玫红 · 橙红 · 金；同色系再用明度拉开', tag: ['good', '推荐'],
+        light: { learning: '#178898', work: '#4A7FDC', meeting: '#5A3E9E', meal: '#BE9418', chitchat: '#C84B2C', social: '#C24A86' },
+        dark: { learning: '#3FC4D3', work: '#8DB5FA', meeting: '#8A6CE8', meal: '#F5DC80', chitchat: '#EE6E5E', social: '#F7A0D0' },
+        stats: { light: [22.2, 9.6, '闲聊–现在（色弱）'], dark: [19.3, 7.6, '学习–工作（色弱）'] } }
+    };
+    const NOW = { light: '#4B7315', dark: '#96CC47' };
+    const IDLE = { light: '#E6E8EC', dark: '#1E2024' };
+    const CAT_ZH = { learning: '学习', work: '工作', meeting: '会议', meal: '用餐', chitchat: '闲聊', social: '社交' };
+    const ORDER = ['learning', 'work', 'meeting', 'social', 'chitchat', 'meal'];
+
+    /* 24 小时数据：一项 = [开始小时, 小时数, 分类] ；idle/frag/future/now 为状态 */
+    const DAY = [
+      [0, 1, 'learning'], [1, 1, 'frag'], [2, 6, 'idle'], [8, 1, 'learning'], [9, 1, 'work'], [10, 2, 'meeting'],
+      [12, 1, 'meal'], [13, 1, 'chitchat'], [14, 2, 'work'], [16, 1, 'frag'], [17, 1, 'social'], [18, 1, 'frag'], [19, 1, 'now'], [20, 4, 'future']
+    ];
+
+    function tapeV2(pal, theme, selStart) {
+      const pitch = 362 / 24, gap = 3; // 内容宽 362
+      const cells = [];
+      DAY.forEach(([s, n, k]) => {
+        const left = s * pitch, width = n * pitch - gap;
+        const isState = ['idle', 'frag', 'future', 'now'].includes(k);
+        if (isState && n > 1) { for (let i = 0; i < n; i++) cells.push(`<span class="${k === 'frag' ? 'idle frag' : k}" style="left:${(s + i) * pitch}px;width:${pitch - gap}px"></span>`); return; }
+        const cls = k === 'frag' ? 'idle frag' : isState ? k : '';
+        const bg = isState ? '' : `background:${pal[theme][k]};`;
+        cells.push(`<span class="${cls} ${s === selStart ? 'sel' : ''}" style="left:${left}px;width:${width}px;${bg}"></span>`);
+      });
+      return `<div class="tape" style="--ds-brand:${NOW[theme]}">${cells.join('')}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+    }
+    function tapeV1(pal, theme) {
+      const pct = h => h / 24 * 362; let html = `<span class="base" style="width:${pct(19)}px"></span>`;
+      [[0, 1.5, 'learning'], [8, 1, 'learning'], [9, 1, 'work'], [10, 2, 'meeting'], [12, 1, 'meal'], [14, 2, 'work'], [17, 1, 'social']].forEach(([a, n, k]) => {
+        html += `<span class="seg" style="left:${pct(a) + 1}px;width:${pct(n) - 2}px;background:${pal[theme][k]}"></span>`;
+        if (n > 1) html += `<span class="dotm" style="left:${pct(a) + 2}px"></span>`;
+      });
+      [2, 13, 16, 18].forEach(h => { html += `<span class="dotm" style="left:${pct(h + 0.5) - 2}px"></span>`; });
+      html += `<span class="now" style="left:${pct(19) + 1}px;width:${pct(1) - 2}px;--ds-brand:${NOW[theme]}"></span>`;
+      return `<div class="tape1">${html}</div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+    }
+
+    /* 1 · 对照 */
+    document.getElementById('compare').innerHTML = ['light', 'dark'].map(theme => `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="strip" data-ds-theme="${theme === 'dark' ? 'dark' : 'light'}"><div class="strip-cap">上一版 · 胶囊（${theme === 'dark' ? '深色' : '浅色'}）</div>${tapeV1(PALETTES.B, theme)}</div>
+        <div class="strip" data-ds-theme="${theme === 'dark' ? 'dark' : 'light'}"><div class="strip-cap">v2 · 网格（${theme === 'dark' ? '深色' : '浅色'}，色板 C）</div>${tapeV2(PALETTES.C, theme, 10)}</div>
+      </div>`).join('');
+
+    /* 2 · 色板表 */
+    const sw = (theme, pal, deut) => `<div class="sw-row ${deut ? 'deut' : ''}">${ORDER.map(k => `<div class="sw"><i style="background:${pal[theme][k]}"></i><span>${CAT_ZH[k]}</span></div>`).join('')}<div class="sw now" style="color:${NOW[theme]}"><i style="background:${NOW[theme]}"></i><span>现在</span></div><div class="sw"><i style="background:${IDLE[theme]}; ${theme === 'light' ? 'box-shadow: inset 0 0 0 1px rgba(14,17,20,.06)' : ''}"></i><span>静默</span></div></div>`;
+    let grid = '<div></div><div class="pal-head">浅色</div><div class="pal-head">深色</div>';
+    Object.values(PALETTES).forEach(p => {
+      grid += `<div class="pal-name"><b>${p.name}</b><span class="tag ${p.tag[0]}">${p.tag[1]}</span><span class="muted">${p.note}</span></div>`;
+      ['light', 'dark'].forEach(theme => {
+        const [de, dd, pair] = p.stats[theme];
+        grid += `<div class="pal-cell ${theme}"><span class="row-cap">正常视觉</span>${sw(theme, p, false)}<span class="row-cap">红绿色弱模拟</span>${sw(theme, p, true)}<span class="stat">最难分：<b class="${de < 10 ? 'warn' : ''}">ΔE ${de}</b> · 色弱 <b class="${dd < 5 ? 'warn' : ''}">${dd}</b> · ${pair}</span></div>`;
+      });
+    });
+    document.getElementById('palGrid').innerHTML = grid;
+
+    /* 3 · 上半屏 */
+    const listen = `<div class="listen"><canvas data-listen></canvas><div><b>正在聆听</b><span>今日 8 小时</span></div></div>`;
+    const phone = (key, theme) => {
+      const p = PALETTES[key];
+      return `<div class="ph-wrap"><div class="ph-cap">${p.name} · ${theme === 'dark' ? '深色' : '浅色'}</div>
+        <div class="phone" data-ds-theme="${theme}" style="--ds-brand:${NOW[theme]}"><div class="island"></div><div class="status"><span>9:41</span><span></span></div>
+          <div class="body">
+            <div class="head"><span class="logo" data-logo></span>${listen}</div>
+            <div class="hero">6<small>h</small>05<small>m</small><span class="saved">今日已留存</span></div>
+            <div class="sub">8 段对话 · 静默 13h 55m 不计额</div>
+            ${tapeV2(p, theme, 10)}
+            <div class="readout"><span class="t">10:00 – 12:00</span><span class="d" style="background:${p[theme].meeting}"></span><span>硬件 SDK 评估会 · 1 小时 30 分钟</span></div>
+            <div class="sec"><b>刚刚聊到的重点</b></div>
+            <div class="qcard"><div class="qtop"><span class="chip">田中 · Sarah</span><span>19:00 – 19:30</span></div><div class="qtxt">“樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。”</div></div>
+          </div></div></div>`;
+    };
+    document.getElementById('phones').innerHTML = ['A', 'B', 'C'].map(k => phone(k, 'light')).join('') + ['A', 'B', 'C'].map(k => phone(k, 'dark')).join('');
+
+    /* 真实字标 */
+    fetch('../../hemory-wordmark-dark.svg').then(r => r.text()).then(svg => {
+      const s = svg.replace(/<\?xml[^>]*>/, '').replace('path { fill: #FFFFFF; }', 'path { fill: currentColor; }');
+      document.querySelectorAll('[data-logo]').forEach(el => { el.innerHTML = s; });
+      document.body.dataset.ready = '1';
+    });
+
+    /* 聆听胶囊静帧 */
+    document.querySelectorAll('canvas[data-listen]').forEach(cv => {
+      const dpr = 2, w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr;
+      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+      const g = ctx.createRadialGradient(w, h / 2, 0, w, h / 2, w * 0.86); g.addColorStop(0, 'rgba(122,178,52,0.42)'); g.addColorStop(1, 'rgba(122,178,52,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const step = 5, cols = Math.floor(w * 0.78 / step), rows = Math.floor((h - 4) / step);
+      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+        const x = w - 6 - c * step, y = (h - (rows - 1) * step) / 2 + r * step;
+        const pf = 0.5 + 0.5 * Math.sin((r / (rows - 1)) * Math.PI), tail = Math.pow(1 - c / cols, 1.4), wave = Math.max(0, Math.sin(c * 0.5 + r * 0.7));
+        let a = tail * (0.2 + wave * 0.6) * (0.6 + 0.4 * pf); if (x < 70) a *= 0.22 + 0.78 * Math.max(0, (x - 40) / 30);
+        if (a < 0.03) continue; ctx.fillStyle = `rgba(198,238,128,${Math.min(1, a)})`; ctx.beginPath(); ctx.arc(x, y, 1.3 * (0.64 + 0.44 * Math.min(1, a * 1.6)), 0, Math.PI * 2); ctx.fill();
+      }
+    });
+  </script>
+</body>
+</html>

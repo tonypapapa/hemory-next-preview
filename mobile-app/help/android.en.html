@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listening interruptions · Android</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="../tutorials/_framework.css?v=t25">
+<script src="../tutorials/_framework.js?v=t25"></script>
+<!-- ⚠ 这个文件是 **tools/gen-help-pages.py 生成的，不要直接手改** ⚠
+     改一次会在下次重跑时被覆盖。要改内容去改脚本里的数据，重跑，四页一起出。
+
+     聆听中断帮助 · Android（批 797 建，批 798 重做）
+     框架与 ios 页同（见那页头注）。本页不是搬运，是按调研新写的。
+
+     ══ 为什么按**品牌**分块，而不是按「三个原因」分节 ══════════════════════
+     用户最初给的三个必列原因是「自启动未开启 / 省电模式没选无限制 / 后台常驻没打开」。
+     按海外销量重查后发现：**这三件事在各家手机上的有无与叫法都不一样**，
+     用一套话术会让大部分海外用户在设置里白找：
+       · 自启动：三星、谷歌原生 / Pixel、Nothing **根本没有这个开关**；Motorola 只有老一代有。
+         三星上「开机后没自己起来」的真正原因是电池那档被设成了 Restricted。
+       · 「不受限制」：只有三星 / vivo / 原生真的显示 Unrestricted；小米叫 No restrictions、
+         OPPO/realme 叫 Don't optimise、荣耀叫 Don't allow、Motorola 新机叫 Always allow。
+       · 后台常驻：三星叫 Never sleeping apps、OPPO 叫 Allow background activity、
+         vivo 叫 Battery power consumption management、荣耀叫 Run in background；
+         小米 / 原生 / Nothing / Motorola 压根没有独立开关。
+     所以每家只列它真实存在的开关，没有的直接写「这家没有，不用找」。
+     菜单一律给英文原名 —— 海外机型系统界面就是英文的，故中英两版这部分完全相同。
+
+     ══ 批 798 的四处用户反馈 ══════════════════════════════════════════
+     ① 交互统一成手风琴（品牌名常显、路径点开看、单开），与 App 内 iOS 手册一致；
+     ② 品牌排名改用**不含中国大陆市场**的口径 —— 含中国的排名会把 vivo / OPPO / 荣耀
+        这类国内大、海外小的牌子排得过高，而我们不服务中国用户。剔掉中国后三处大变动：
+        传音升到第三（非洲 48% / 印尼 / 菲律宾都是第一，中国经验里这家等于不存在）、
+        摩托罗拉从「并进原生块」提为独立一块（美国安卓第二、拉美第三，且有自家 Battery Care
+        与 Manage background apps 三态，跟 Pixel 不是一回事）、vivo 从第三降到第六
+        （剔掉中国后几乎只剩印度与东南亚）。华为独立块取消，并进荣耀（MagicOS 是 EMUI 血统，
+        保活菜单同一套；华为海外已是存量盘）。份额只写区域位次不写百分比——ex-China 的
+        份额数字是「全球减中国」推算的，没有机构公开发布过该口径，不能当机构数据引用；
+     ③ 底部「其他常见原因」整段撤掉 —— 那几条（来电/权限/存储/更新）与 iOS 页重复，
+        本页只讲安卓特有的保活；
+     ⑤ 内嵌态每一档字号都对齐 App 内的 iOS 手册（规格对照见 _framework.css 顶部）。
+
+     ══ 证据强度 ═══════════════════════════════════════════════════════
+     三星：Samsung Developer 官方 app-management + 三星美区官方支持页。
+     小米 / OPPO / realme / vivo / 荣耀：DriveQuant 逐屏截图 PDF（第三方 App 厂商实机验证）
+       + vivo 官方（菲律宾）支持站 + HONOR 全球官方支持页 + realme UI 6.0 官方手册。
+     原生 / Pixel / Nothing：developer.android.com 后台优化文档 + support.google.com
+       + Nothing 官方支持中心。Motorola：help.motorola.com 官方页（分两代）。
+     **传音（Tecno / Infinix / itel）全家没有任何官方说明页**，路径来自社区实测，
+       页内已明写这一点 —— 不能让用户以为这是官方口径。
+     待真机验证（未写进页面，见 docs/todo/legacy.md）：HyperOS 3 是否又改了菜单名；
+       传音是否保留 AOSP 的 App battery usage 三档；MagicOS 8/9 里 App launch 在哪一级；
+       vivo OriginOS 6（2025 年底起的国际版新机）三个开关的确切位置——三路调研都没查到
+       权威来源，而 vivo 是印度安卓第一，这块写错代价最大。
+-->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">Help Center</span></div>
+  <div class="site-only site-crumb">Listening interruptions / <b>Android</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>
+  <div class="tut-wrap">
+  <div class="tut-title ith-title">Why listening gets interrupted on Android</div>
+  <p class="tut-intro ith-intro">On Android, listening relies on an enhanced mode that keeps Hemory running in the background. Android itself is not keen on letting any app stay there for long, and every phone maker piles its own battery cleanup on top — so you have to tell your phone explicitly: leave this one alone.</p>
+
+  <div class="ith-h2">First, one thing to know: after a restart you have to start it again yourself</div>
+  <div class="ith-card ith-card-text"><p class="ith-p">Since Android 14, an app is <b>not allowed to open the microphone at boot</b>, nor to start recording when it is woken in the background. So after a restart or an unexpected shutdown, listening <b>will not</b> resume on its own — you need to open Hemory and start it. That is the platform rule; every recording app works this way, and it is not a setting you got wrong.</p></div>
+
+  <div class="ith-h2">The three things to allow in Settings</div>
+  <div class="ith-card ith-card-text"><p class="ith-p">Every brand does this differently, but there are only three things to get done: <b>auto-start</b> (so it can be brought up after a reboot), <b>battery unrestricted</b> (so it is not treated as a battery hog) and <b>stay in background</b> (so it is not put to sleep while you are not using it).</p><p class="ith-p">Worth knowing: <b>not every phone has all three</b>, and the names differ a lot — Samsung and Pixel have no “auto-start” switch at all, while “unrestricted” is <span class="ith-k">No restrictions</span> on Xiaomi and <span class="ith-k">Don't optimise</span> on OPPO. So the list below is split by brand, with the menu names exactly as they appear on the phone.</p></div>
+
+  <div class="ith-h2">Find your phone brand</div>
+  <div class="ith-card">
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Samsung</span><span class="ith-item-sub"><b>One UI</b> · the top-selling Android brand overseas</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>Samsung has no such setting — don't go looking for it. What actually blocks start-on-boot is the battery setting below being set to <span class="ith-k">Restricted</span>; switching it to <span class="ith-k">Unrestricted</span> is the fix.</span></div>
+        <p class="ith-note">Don't confuse it with <span class="ith-k">Auto restart</span> — that reboots the whole phone on a schedule and has nothing to do with apps starting up.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Hemory</span><span>Battery</span><b>Unrestricted</b></p>
+        <p class="ith-note">The three options are <span class="ith-k">Unrestricted</span> / <span class="ith-k">Optimized</span> / <span class="ith-k">Restricted</span>, and it sits on the middle one by default. On older phones (One UI 3 and 4) it's <span class="ith-k">Battery optimization › All apps › Hemory › Don't optimize</span>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>Background usage limits</span><b>Never sleeping apps</b></p>
+        <p class="ith-note">Tap “+” and add Hemory to that list. On the same screen, make sure Hemory is <b>not</b> in <span class="ith-k">Deep sleeping apps</span> — apps in that list never run in the background and only work while you have them open. In some regions and versions this whole section is called <span class="ith-k">App power management</span>.</p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Xiaomi · Redmi · POCO</span><span class="ith-item-sub"><b>HyperOS / MIUI</b> · No.2 in Western Europe and Latin America</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Permissions</span><b>Background autostart</b></p>
+        <p class="ith-note">Find Hemory in that list and switch it on. On older MIUI builds it's called <span class="ith-k">Autostart</span>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Manage apps</span><span>Hemory</span><span>Battery saver</span><b>No restrictions</b></p>
+        <p class="ith-note">On Xiaomi this option is <span class="ith-k">No restrictions</span>, not <span class="ith-k">Unrestricted</span> — searching for “Unrestricted” will get you nowhere.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>There is no single switch on Xiaomi — it takes three things together.</span></div>
+        <p class="ith-note">1. the <span class="ith-k">No restrictions</span> setting above; 2. in Hemory's app info, untick <span class="ith-k">Pause app activity if unused</span>; 3. open Recents, drag the Hemory card down (or long-press it) and tap the lock icon.</p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Tecno · Infinix · itel</span><span class="ith-item-sub"><b>HiOS / XOS</b> · No.1 in Africa, Indonesia and the Philippines</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Phone Master</span><span>Toolbox</span><b>Auto-start Management</b></p>
+        <p class="ith-note">This one is <b>not in Settings</b> — it's inside the pre-installed <span class="ith-k">Phone Master</span> app (sometimes called <span class="ith-k">XManager</span> on Infinix). It's the single most-missed setting on these phones.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery Lab</span><span>Battery Saving Settings</span><b>Power Saving Management for Apps</b></p>
+        <p class="ith-note">This switch needs to be turned <b>off</b>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Power Marathon</span><b>Advanced Settings</b></p>
+        <p class="ith-note">Turn <b>all four</b> off: <span class="ith-k">Screen off push block</span>, <span class="ith-k">Screen off sleep</span>, <span class="ith-k">Screen off scheduled push</span> and <span class="ith-k">Battery Saver</span>. This is the most aggressive background killer on these phones — listening past screen-off won't survive it.</p>
+        </div>
+        </div>
+        <p class="ith-note">These brands publish no official guide for these settings, so the paths above come from community testing — menu names vary a little between models. If you can't find one, search for it in the search box at the top of Settings.</p>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">OPPO · OnePlus · realme</span><span class="ith-item-sub"><b>ColorOS</b> · No.1 in Thailand, No.3 in India</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>App management</span><span>Hemory</span><span>Battery usage</span><b>Allow auto launch</b></p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>More settings</span><span>Optimise battery use</span><span>Hemory</span><b>Don't optimise</b></p>
+        <p class="ith-note">None of these has <b>the word <span class="ith-k">Unrestricted</span></b> anywhere — what you're looking for is <span class="ith-k">Don't optimise</span> (spelled <span class="ith-k">Don't optimize</span> on realme).</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>App management</span><span>Hemory</span><span>Battery usage</span><b>Allow background activity</b></p>
+        <p class="ith-note">On realme it lives at <span class="ith-k">Settings › Battery › Power saving settings › App battery management › Hemory › Allow background activity</span>. If you listen overnight, also turn off <span class="ith-k">Sleep standby optimization</span> in the battery-saving settings — it throttles background activity while you sleep.</p>
+        </div>
+        </div>
+        <p class="ith-note">Since July 2026 OnePlus and realme have merged into ColorOS, so the menus are now the same across all three. Models that have not updated yet may still show OxygenOS or realme UI, but the settings sit in roughly the same places.</p>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Motorola</span><span class="ith-item-sub"><b>MyUX</b> · No.2 Android in the US, No.3 in Latin America</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>Auto launch management</span><b>App auto launch</b></p>
+        <p class="ith-note">Only the older generation (such as the moto g35) has this. If you can't find it in Battery on a newer model that is normal — just do the two below. If the same page offers <span class="ith-k">App secondary launch</span> (letting other apps wake it), switch that on too.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>Manage background apps</span><span>Hemory</span><b>Always allow</b></p>
+        <p class="ith-note">Motorola renamed the stock three options — the one you want is <span class="ith-k">Always allow</span> (the others are <span class="ith-k">Smart use</span> and <span class="ith-k">Don't allow</span>). On older models this page is called <span class="ith-k">App standby optimizer</span>: turn off <span class="ith-k">App optimized</span> first, then set all three entries to <span class="ith-k">No Optimize</span>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>Motorola has no separate background switch — the setting above covers it.</span></div>
+        <p class="ith-note">Also turn off <span class="ith-k">Adaptive Battery</span> under <span class="ith-k">Settings › Battery</span>. The <span class="ith-k">Power intensive apps</span> entry on the same page is only a list of what is draining the battery, not a switch — there is nothing to set there.</p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">vivo · iQOO</span><span class="ith-item-sub"><b>OriginOS 6 / Funtouch OS</b> · No.1 Android in India</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Special app access</span><b>Autostart</b></p>
+        <p class="ith-note">On older builds (the Funtouch OS 3 generation) it's under <span class="ith-k">Settings › More settings › Permission management › Autostart</span>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Hemory</span><span>App battery usage</span><b>Unrestricted</b></p>
+        <p class="ith-note">On Funtouch OS 13 this entry is simply called <span class="ith-k">Battery</span>.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>Battery power consumption management</span><span>Hemory</span><b>Unrestricted</b></p>
+        <p class="ith-note">On vivo these are <b>two separate</b> switches — setting just one is not enough, do both. On Funtouch OS 13 this one reads <span class="ith-k">Don't restrict background power usage</span>.</p>
+        </div>
+        </div>
+        <p class="ith-note">From late 2025 vivo's international models ship with OriginOS 6 instead of Funtouch OS, so a menu may have moved. If you can't find one, search for its English name in the search box at the top of Settings.</p>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Honor · Huawei</span><span class="ith-item-sub"><b>MagicOS / EMUI</b> · No.2 in the Middle East, No.4 in Latin America</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Battery</span><span>App launch</span><span>Hemory</span><b>Manage automatically</b></p>
+        <p class="ith-note">Turn <span class="ith-k">Manage automatically</span> <b>off</b> — a manual-management dialog appears, and you switch on <span class="ith-k">Auto-launch</span> there. On newer versions <span class="ith-k">App launch</span> may not be under Battery, so searching for <span class="ith-k">App launch</span> at the top of Settings is the safest route.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>⋮</span><span>Special access</span><span>Battery optimization</span><span>Hemory</span><b>Don't allow</b></p>
+        <p class="ith-note">Neither of these has <span class="ith-k">Unrestricted</span> either — the equivalent is <span class="ith-k">Don't allow</span> (once set, the entry shows <span class="ith-k">Not allowed</span> underneath).</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>In that same manual-management dialog, also switch on <span class="ith-k">Run in background</span>.</span></div>
+        <p class="ith-note">Ideally turn on all three: <span class="ith-k">Auto-launch</span>, <span class="ith-k">Secondary launch</span> (lets other apps wake it) and <span class="ith-k">Run in background</span>.</p>
+        </div>
+        </div>
+        <p class="ith-note">Huawei models use the same mechanism (EMUI's app-launch manager); the menu names and locations are essentially identical.</p>
+      </div>
+    </div>
+
+    <div class="ith-item">
+      <div class="ith-item-row"><span><span class="ith-item-head">Pixel · Nothing · Nokia · Sony</span><span class="ith-item-sub"><b>Stock Android</b> · common in North America and Western Europe</span></span><svg class="ith-chev"><use href="#i-chev"/></svg></div>
+      <div class="ith-item-body">
+        <div class="ith-row">
+        <div class="ith-row-k">Auto-start</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>There isn't one. Stock Android has no concept of “auto-start” at all, so there is nothing to look for in Settings.</span></div>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Battery unrestricted</div>
+        <div class="ith-row-v">
+        <p class="ith-path"><span>Settings</span><span>Apps</span><span>Hemory</span><span>App battery usage</span><b>Unrestricted</b></p>
+        <p class="ith-note">These brands barely add any background cleanup of their own, so this one setting is usually all it takes.</p>
+        </div>
+        </div>
+        <div class="ith-row">
+        <div class="ith-row-k">Stay in background</div>
+        <div class="ith-row-v">
+        <div class="ith-none"><svg><use href="#i-none"/></svg><span>Stock Android has no second switch — the setting above covers this too.</span></div>
+        <p class="ith-note">You do have to turn off <span class="ith-k">Pause app activity if unused</span> <b>separately</b> (in Hemory's app info) — it is independent of the battery setting, and <span class="ith-k">Unrestricted</span> does not hold it back. It is what kicks in when you haven't opened Hemory for a few days.</p>
+        </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ith-h2">Still getting interrupted?</div>
+  <div class="ith-card ith-card-text"><p class="ith-p">If all three are allowed and it still keeps happening, send us a note from Feedback &amp; Suggestions in the app, and include your phone model and Android version — Android varies so much between brands that those two save us a lot of time.</p></div>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a class="ith-swap" href="ios.en.html">On iPhone? → iPhone version</a></div>
+</body>
+</html>

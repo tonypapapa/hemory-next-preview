@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 {{工具名}}</title>
+<!-- 接入教程 · {{工具名}}({{A 类:能自己动手 / B 类:手动填设置}})
+     配图=客户端界面重绘,临摹官方产品图,内容为演示数据 + 英文界面,无任何用户数据。
+     操作路径来源:{{官方文档 URL}} —— 改动前先按 agent-tutorial-page skill 的调研纪律核实。 -->
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 需要专属皮肤时才加这段(三款通用皮肤 sk-dark/sk-ink/sk-blue 不够用的情况):
+<style>.mockwin.sk-xxx { --w-bg:#…; --w-ink:#…; --w-sub:#…; --w-mute:#…; --w-line:#…; --w-panel:#…; --w-card:#…; --w-chip:#…; --w-ok:#…; --w-bubble:#…; --w-dot:#…; }</style>
+-->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>{{工具名}}</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 {{工具名}}</div>
+  <p class="tut-intro">{{一句话说清适用形态与限制,例:本教程按桌面端编写——网页版暂不支持添加自定义 MCP。}}</p>
+
+  <!-- ══ 第 1 步:打开入口 ══ -->
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">{{打开工具 → 到达那个界面。菜单名用英文原名加粗}}</div>
+    <div class="tut-step-sub">{{可选:入口位置补充说明}}</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin {{皮肤类,浅米白留空}}">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body">
+        <div class="mw-side">{{侧栏条目 .mw-item / .mw-cap}}</div>
+        <div class="mw-main">{{主区}}</div>
+      </div>
+    </div></div>
+  </figure>
+
+  <!-- ══ 第 2 步:A 类=贴提示词 / B 类=填设置 ══ -->
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">{{A 类:回到 Hemory,点底部「复制提示词」,粘贴进…并回车
+        / B 类:回到 Hemory,点底部「查看配置和接入信息」,把 URL 与 Key 填进去}}</div></div>
+  </div>
+  <!-- B 类可在图前后放一段真实格式的配置:
+  <div class="tut-code">{
+  "mcpServers": { "hemory": { "url": "https://mcp.hemory.app/mcp",
+    "headers": { "Authorization": "Bearer hmk_xxx" } } }
+}</div> -->
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin {{皮肤类}}">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:230px">
+        <div class="mw-main">
+          {{A 类:<div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>}}
+          {{B 类:<div class="mw-panel-title">Add MCP Server</div>
+             <div class="mw-field"><div class="mw-field-lbl">Name</div><div class="mw-input">hemory</div></div>
+             <div class="mw-field"><div class="mw-field-lbl">Server URL</div><div class="mw-input">https://mcp.hemory.app/mcp</div></div>
+             <div class="mw-field"><div class="mw-field-lbl">Authorization</div><div class="mw-input">Bearer hmk_••••••••Dyvn</div></div>
+             <div><span class="mw-btn">Save</span></div>}}
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <!-- ══ 第 3 步:确认接好了 ══ -->
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">{{A 类:等它自己配好——会新增名为 hemory 的连接并验证
+        / B 类:保存后确认状态变成已连接}}</div>
+    <div class="tut-step-sub">{{成功长什么样}}</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin {{皮肤类}}">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:250px">
+        <div class="mw-main">
+          {{A 类:对话回执 .mw-bubble / .mw-toolline / .mw-para + .mw-ok
+             B 类:<div class="mw-row"><span>hemory</span><span class="mw-badge ok">Connected · 1 tool</span></div>}}
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

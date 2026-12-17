@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory · 聆听胶囊「深润底光 + 浅/深双背景去灰方案」实验台</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #E6E8EC; color: #161C1F; font-family: var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
+    body.wb-dark { background: #0B0D0F; color: #E5E8EB; }
+
+    .bar {
+      position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px 16px;
+      align-items: center; justify-content: space-between; padding: 10px 22px;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(22,28,31,.08);
+    }
+    body.wb-dark .bar { background: rgba(18,20,22,.92); border-bottom-color: rgba(255,255,255,.08); }
+    .badge { padding: 4px 10px; border-radius: 999px; background: #161C1F; color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    body.wb-dark .badge { background: #96CC47; color: #121B08; }
+    .brand { display: flex; gap: 10px; align-items: center; }
+    .title { font-size: 14.5px; font-weight: 600; }
+    .sub { font-size: 11.5px; color: #6C757B; }
+    body.wb-dark .sub { color: #8C959E; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: rgba(22,28,31,.07); }
+    body.wb-dark .seg { background: rgba(255,255,255,.08); }
+    .seg button { border: 0; background: transparent; color: inherit; font: 500 12px/1 var(--ds-font-sans); padding: 6px 11px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+    .seg button[aria-pressed="true"] { background: #fff; color: #161C1F; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    body.wb-dark .seg button[aria-pressed="true"] { background: #2A2F34; color: #fff; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 14px 20px 36px; }
+    .monitor {
+      display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center;
+      padding: 9px 15px; border-radius: 14px; background: rgba(255,255,255,.84); border: 1px solid rgba(22,28,31,.07); margin-bottom: 14px;
+    }
+    body.wb-dark .monitor { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+    .monitor b { font-size: 12.5px; font-weight: 600; display: block; }
+    .monitor span { font-size: 11.5px; color: #6C757B; }
+    #monitorCv { width: 100%; height: 36px; display: block; }
+    .mic-note { font-size: 11.5px; color: #B57D18; margin-top: 3px; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1080px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      border-radius: 20px; padding: 14px 16px 12px; background: #fff; border: 1px solid rgba(22,28,31,.06);
+      box-shadow: 0 2px 10px rgba(15,20,24,.04); display: flex; flex-direction: column; gap: 10px;
+    }
+    body.wb-dark .card { background: #181B1E; border-color: rgba(229,232,235,.08); box-shadow: 0 4px 18px rgba(0,0,0,.32); }
+    .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-head h3 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: rgba(22,28,31,.06); color: #465056; }
+    body.wb-dark .tag { background: rgba(229,232,235,.08); color: #A6AEB5; }
+    .tag.rec { background: #161C1F; color: #fff; }
+    body.wb-dark .tag.rec { background: #96CC47; color: #121B08; }
+    .desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: #465056; }
+    body.wb-dark .desc { color: #A6AEB5; }
+
+    /* 每张卡片内同时并排展示：左「浅色顶栏 1:1」+ 中「深色顶栏 1:1」+ 右「深色 1.85× 放大」 */
+    .stage-dual {
+      display: grid; grid-template-columns: 196px 196px 1fr; gap: 10px; align-items: stretch;
+    }
+    @media (max-width: 680px) { .stage-dual { grid-template-columns: 1fr; } }
+
+    .env-box {
+      border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .env-box.env-light {
+      background: #F2F3F5; color: #161C1F; border: 1px solid rgba(22,28,31,.07);
+    }
+    .env-box.env-dark {
+      background: #121416; color: #E5E8EB; border: 1px solid rgba(255,255,255,.07);
+    }
+    .env-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; font-weight: 600; opacity: .62; font-variant-numeric: tabular-nums;
+    }
+
+    /* 1:1 真实胶囊（154×52） */
+    .pill {
+      position: relative; width: 154px; height: 52px; border-radius: 999px; overflow: hidden;
+      background: transparent; border: 0; margin: 0 auto;
+      display: flex; align-items: center; padding-left: 18px; color: #F3F5F6;
+    }
+    .pill.elev-shadow {
+      box-shadow: 0 3px 12px rgba(0,0,0,.48), 0 1px 2px rgba(0,0,0,.32);
+    }
+    .pill-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; border-radius: 999px; }
+    .pill-copy { position: relative; z-index: 2; display: flex; flex-direction: column; flex: none; text-shadow: 0 1px 5px rgba(10,12,14,.68); }
+    .pill-copy b { font-size: 13.5px; line-height: 17px; font-weight: 600; white-space: nowrap; }
+    .pill-copy span { font-size: 11px; line-height: 13px; color: #A0A8AE; white-space: nowrap; }
+
+    /* 右侧：深色背景下的放大胶囊（专门检验深色去灰效果与左端轮廓） */
+    .zoom-dark-box {
+      border-radius: 14px; padding: 10px 12px; background: #121416; border: 1px solid rgba(255,255,255,.07);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .zoom-dark-box .env-label { width: 100%; color: #E5E8EB; }
+    .zoom-pill {
+      position: relative; width: 222px; height: 75px; border-radius: 999px; overflow: hidden;
+      background: transparent; border: 0;
+    }
+    .zoom-pill.elev-shadow {
+      box-shadow: 0 5px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.35);
+    }
+    .zoom-cv { width: 100%; height: 100%; display: block; border-radius: 999px; }
+
+    .note { font-size: 11.5px; line-height: 1.5; color: #6C757B; border-top: 1px solid rgba(22,28,31,.06); padding-top: 8px; }
+    body.wb-dark .note { border-top-color: rgba(229,232,235,.08); color: #8C959E; }
+    .note code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 1px 5px; border-radius: 5px; background: rgba(22,28,31,.06); }
+    body.wb-dark .note code { background: rgba(255,255,255,.08); }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <span class="badge">规范君 · 深润档 + 去灰光学方案</span>
+      <div>
+        <div class="title">锁定「深润档」底光 · 解决「深色背景显灰 vs 浅色背景过深」的 3 套方案</div>
+        <div class="sub">每张卡同时并排展示【浅色画布 #F2F3F5】与【深色画布 #121416】上的 1:1 真实效果，一眼检验两边是否同时舒适</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="声音来源">
+        <button data-src="talk" aria-pressed="true">模拟对话</button>
+        <button data-src="meeting" aria-pressed="false">多人会议</button>
+        <button data-src="quiet" aria-pressed="false">安静环境</button>
+        <button data-src="mic" aria-pressed="false">我的麦克风</button>
+      </div>
+      <div class="seg" role="group" aria-label="聆听状态">
+        <button data-state="listening" aria-pressed="true">正在聆听</button>
+        <button data-state="idle" aria-pressed="false">未聆听</button>
+      </div>
+      <div class="seg" role="group" aria-label="工作台外框">
+        <button data-wb="light" aria-pressed="true">工作台浅底</button>
+        <button data-wb="dark" aria-pressed="false">工作台深底</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="monitor">
+      <div><b>输入声音信号（已锁定：深润档底光）</b><span id="srcLabel">模拟对话：音节 / 词 / 句 / 停顿 随机生成</span><div class="mic-note" id="micNote" hidden></div></div>
+      <canvas id="monitorCv"></canvas>
+    </section>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+  const GEO = (() => {
+    const W = 154, H = 52, gap = 1.45, rows = 11, padY = 2.2, padRight = 2.2;
+    const innerH = H - padY * 2;
+    const cell = (innerH - gap * (rows - 1)) / rows;
+    const step = cell + gap;
+    const cols = Math.floor((W - padRight * 2 + gap) / step);
+    return { W, H, padY, padRight, gap, rows, cols, cell, step };
+  })();
+  const N = GEO.rows * GEO.cols;
+  const idx = (c, r) => r * GEO.cols + c;
+  const hash = (c, r) => { const s = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453; return s - Math.floor(s); };
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const smoothstep = (e0, e1, x) => { const t = clamp01((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  class Voice {
+    constructor(rnd, gain, quiet) { this.rnd = rnd; this.gain = gain; this.quiet = quiet; this.amp = 0; this._enterPause(true); }
+    _r(a, b) { return a + (b - a) * this.rnd(); }
+    _enterPause(first) {
+      this.state = 'gap'; this.t = 0;
+      if (this.quiet) this.dur = this._r(1.8, 5.0);
+      else this.dur = first ? this._r(0.04, 0.35) : (this.rnd() < 0.16 ? this._r(1.2, 2.5) : this._r(0.28, 1.05));
+      this.wordsLeft = Math.round(this._r(3, 9)); this._newWord();
+    }
+    _newWord() { this.sylLeft = Math.round(this._r(1, 4)); this.wordGain = this._r(0.55, 1.0); }
+    _newSyl() {
+      this.state = 'syl'; this.t = 0; this.started = true;
+      this.fric = this.rnd() < 0.18;
+      this.dur = this.fric ? this._r(0.06, 0.14) : this._r(0.08, 0.23);
+      this.peak = this.wordGain * this._r(0.65, 1.0) * (this.fric ? 0.58 : 1) * (this.quiet ? 0.40 : 1);
+      this.f1 = this.fric ? this._r(0.75, 0.94) : this._r(0.15, 0.42);
+      this.f2 = this.fric ? this.f1 : this._r(0.46, 0.72);
+      this.w1 = this.fric ? 0.11 : 0.18; this.w2 = 0.14;
+    }
+    update(dt) {
+      this.started = false; this.t += dt;
+      if (this.state === 'gap') {
+        this.amp = 0;
+        if (this.t >= this.dur) this._newSyl();
+      } else {
+        const p = this.t / this.dur;
+        const env = p < 0.15 ? p / 0.15 : p < 0.6 ? 1 - 0.12 * (p - 0.15) / 0.45 : 0.88 * Math.pow(1 - (p - 0.6) / 0.4, 1.6);
+        this.amp = this.peak * Math.max(0, env) * (0.92 + 0.16 * this.rnd());
+        if (this.t >= this.dur) {
+          this.amp = 0; this.sylLeft--;
+          this.state = 'gap'; this.t = 0;
+          if (this.sylLeft > 0) this.dur = this._r(0.025, 0.065);
+          else { this.wordsLeft--; if (this.wordsLeft > 0) { this._newWord(); this.dur = this._r(0.08, 0.20); } else this._enterPause(false); }
+        }
+      }
+    }
+    shape(y) {
+      const g1 = Math.exp(-((y - this.f1) ** 2) / (2 * this.w1 * this.w1));
+      const g2 = this.fric ? 0 : 0.62 * Math.exp(-((y - this.f2) ** 2) / (2 * this.w2 * this.w2));
+      return g1 + g2;
+    }
+  }
+
+  class SpeechSim {
+    constructor(seed) { this.rnd = mulberry32(seed); this.profile = new Float32Array(GEO.rows); this.level = 0; this.onset = false; this.setScene('talk'); }
+    setScene(s) {
+      const q = s === 'quiet';
+      this.voices = s === 'meeting'
+        ? [new Voice(this.rnd, 1.0, false), new Voice(this.rnd, 0.78, false), new Voice(this.rnd, 0.58, false)]
+        : [new Voice(this.rnd, 1.0, q)];
+      this.floor = s === 'meeting' ? 0.11 : q ? 0.035 : 0.055;
+    }
+    update(dt) {
+      let raw = 0; this.onset = false;
+      const prof = this.profile; prof.fill(0);
+      for (const v of this.voices) {
+        v.update(dt);
+        if (v.started) this.onset = true;
+        const a = v.amp * v.gain; raw += a;
+        if (a > 0) for (let r = 0; r < GEO.rows; r++) prof[r] += a * v.shape(1 - r / (GEO.rows - 1));
+      }
+      const noise = this.floor * (0.55 + 0.9 * this.rnd());
+      raw = 1 - Math.exp(-1.75 * (raw + noise));
+      const k = raw > this.level ? 1 - Math.exp(-dt / 0.026) : 1 - Math.exp(-dt / 0.17);
+      this.level += (raw - this.level) * k;
+      let mx = 0; for (let r = 0; r < GEO.rows; r++) mx = Math.max(mx, prof[r]);
+      for (let r = 0; r < GEO.rows; r++) prof[r] = mx > 0 ? 0.25 + 0.75 * prof[r] / mx : 0.28 + 0.14 * this.rnd();
+    }
+  }
+
+  class MicSource {
+    constructor() { this.profile = new Float32Array(GEO.rows).fill(0.3); this.level = 0; this.onset = false; this.ready = false; this._slow = 0; this._cool = 0; }
+    async start() {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      this.ctx = new AudioContext();
+      const srcNode = this.ctx.createMediaStreamSource(stream);
+      this.an = this.ctx.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0.2;
+      srcNode.connect(this.an);
+      this.td = new Float32Array(this.an.fftSize); this.fd = new Uint8Array(this.an.frequencyBinCount);
+      this.stream = stream; this.ready = true;
+    }
+    stop() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); if (this.ctx) this.ctx.close(); this.ready = false; }
+    update(dt) {
+      this.onset = false;
+      if (!this.ready) { this.level *= 0.9; return; }
+      this.an.getFloatTimeDomainData(this.td);
+      let s = 0; for (let i = 0; i < this.td.length; i++) s += this.td[i] * this.td[i];
+      const db = 20 * Math.log10(Math.sqrt(s / this.td.length) + 1e-6);
+      const raw = clamp01((db + 58) / 45);
+      const k = raw > this.level ? 1 - Math.exp(-dt / 0.026) : 1 - Math.exp(-dt / 0.17);
+      this.level += (raw - this.level) * k;
+      this._slow += (this.level - this._slow) * (1 - Math.exp(-dt / 0.25));
+      this._cool -= dt;
+      if (this.level - this._slow > 0.09 && this._cool <= 0) { this.onset = true; this._cool = 0.09; }
+      this.an.getByteFrequencyData(this.fd);
+      const nyq = this.ctx.sampleRate / 2, bins = this.fd.length;
+      let mx = 0; const tmp = this.profile;
+      for (let r = 0; r < GEO.rows; r++) {
+        const y0 = 1 - (r + 1) / GEO.rows, y1 = 1 - r / GEO.rows;
+        const f0 = 80 * Math.pow(7000 / 80, y0), f1 = 80 * Math.pow(7000 / 80, y1);
+        const b0 = Math.max(0, Math.floor(f0 / nyq * bins)), b1 = Math.min(bins - 1, Math.ceil(f1 / nyq * bins));
+        let acc = 0; for (let b = b0; b <= b1; b++) acc += this.fd[b];
+        const v = acc / Math.max(1, b1 - b0 + 1);
+        tmp[r] += (v - tmp[r]) * 0.35; mx = Math.max(mx, tmp[r]);
+      }
+      this._prof = this._prof || new Float32Array(GEO.rows);
+      for (let r = 0; r < GEO.rows; r++) this._prof[r] = mx > 1 ? 0.25 + 0.75 * tmp[r] / mx : 0.3;
+    }
+    get prof() { return this._prof || this.profile; }
+  }
+
+  const S = { src: 'talk', state: 'listening', wb: 'light', gate: 1, mix: 0, energyHold: 0 };
+  const sim = new SpeechSim(20261211);
+  const mic = new MicSource();
+  const input = { level: 0, profile: new Float32Array(GEO.rows).fill(0.3), onset: false };
+
+  const COL_DT = 0.046;
+  const HIST = {
+    level: new Float32Array(GEO.cols + 3),
+    prof: Array.from({ length: GEO.cols + 3 }, () => new Float32Array(GEO.rows).fill(0.3)),
+    acc: 0, curMax: 0, curProf: new Float32Array(GEO.rows).fill(0.3), frac: 0
+  };
+  function pushHistory(dt) {
+    HIST.curMax = Math.max(HIST.curMax, input.level);
+    for (let r = 0; r < GEO.rows; r++) HIST.curProf[r] = lerp(HIST.curProf[r], input.profile[r], 0.32);
+    HIST.acc += dt;
+    while (HIST.acc >= COL_DT) {
+      HIST.acc -= COL_DT;
+      for (let i = HIST.level.length - 1; i > 0; i--) { HIST.level[i] = HIST.level[i - 1]; HIST.prof[i].set(HIST.prof[i - 1]); }
+      HIST.level[0] = HIST.curMax; HIST.prof[0].set(HIST.curProf);
+      HIST.curMax = input.level;
+    }
+    HIST.frac = HIST.acc / COL_DT;
+  }
+  function colLevel(c) { const a = HIST.level[c], b = c === 0 ? HIST.curMax : HIST.level[c - 1]; return lerp(a, b, HIST.frac); }
+  function colProf(c, r) { const a = HIST.prof[c][r], b = c === 0 ? HIST.curProf[r] : HIST.prof[c - 1][r]; return lerp(a, b, HIST.frac); }
+
+  /* 预计算胶囊 SDF */
+  const SDF = (() => {
+    const W = GEO.W, H = GEO.H, R = H * 0.5;
+    const inward = new Float32Array(W * H), xNorm = new Float32Array(W * H), rightCap = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const py = y + 0.5;
+      for (let x = 0; x < W; x++) {
+        const px = x + 0.5, sx = Math.min(W - R, Math.max(R, px));
+        const dist = Math.hypot(px - sx, py - R), k = y * W + x;
+        inward[k] = Math.max(0, R - dist);
+        xNorm[k] = px / W;
+        const dRight = Math.hypot(px - (W - R * 0.55), py - R);
+        rightCap[k] = Math.max(0, 1 - dRight / (R * 1.45));
+      }
+    }
+    return { W, H, inward, xNorm, rightCap };
+  })();
+
+  /* 共享一套 V3-A 粒子物理（已锁定深润档 underGlow: depth 25, reach 0.86, strength 0.64, cavity 0.40） */
+  const DEEP_UG = { depth: 25, reach: 0.86, strength: 0.64, cavity: 0.40 };
+  const FIELD = (() => {
+    const a = new Float32Array(N), v = new Float32Array(N), T = new Float32Array(N);
+    const spark = new Float32Array(N), stiff = new Float32Array(N);
+    const rnd = mulberry32(101);
+    for (let c = 0; c < GEO.cols; c++) for (let r = 0; r < GEO.rows; r++) stiff[idx(c, r)] = 140 + 175 * hash(c + 7, r + 3);
+    let flow = 0;
+    return {
+      a,
+      update(dt) {
+        const lvNow = input.level * S.gate;
+        flow += dt * lerp(1.0 + 5.8 * lvNow, 0.72, S.mix);
+        const sd = Math.exp(-dt / 0.11);
+        for (let i = 0; i < N; i++) spark[i] *= sd;
+        if (input.onset && lvNow > 0.36 && S.gate > 0.5) {
+          const n = 2 + Math.round(rnd() * 3 + lvNow * 3);
+          for (let k = 0; k < n; k++) {
+            let sum = 0; for (let r = 0; r < GEO.rows; r++) sum += input.profile[r];
+            let pick = rnd() * sum, row = 0; for (; row < GEO.rows - 1; row++) { pick -= input.profile[row]; if (pick <= 0) break; }
+            spark[idx(Math.floor(Math.pow(rnd(), 1.6) * 7), row)] = 1;
+          }
+        }
+        const dynPow = lerp(1.85, 0.95, clamp01(S.energyHold * 1.25));
+        for (let r = 0; r < GEO.rows; r++) {
+          const rowSpeed = 0.42 + 0.78 * hash(r + 5, 3), rowPhase = hash(r, 11) * 6.2832;
+          const rowReach = 26 * (0.80 + 0.20 * hash(r + 3, 19));
+          for (let c = 0; c < GEO.cols; c++) {
+            const id = idx(c, r);
+            if (c >= rowReach) { T[id] = 0; continue; }
+            const h1 = hash(c, r), h2 = hash(c + 31, r + 17), normX = 1 - c / rowReach;
+            const tail = Math.pow(Math.max(0, normX), dynPow);
+            const w1 = Math.sin(c * 0.48 - flow * rowSpeed + rowPhase + h2 * 2.4);
+            const w2 = Math.sin(c * 1.18 - flow * rowSpeed * 0.45 + rowPhase * 1.7);
+            const wave = Math.max(0, 0.6 * w1 + 0.4 * w2);
+            const lv = colLevel(c) * S.gate, pf = colProf(c, r);
+            const srcEdge = 0.54 * Math.exp(-c / 2.6) * (0.42 + 0.82 * lvNow) * (0.55 + 0.45 * pf);
+            const listenT = 0.14 + wave * (0.16 + 1.02 * lv * (0.45 + 0.55 * pf)) + 0.58 * lv * pf * (0.7 + 0.3 * h1);
+            const idleT = 0.34 + 0.20 * wave;
+            const cellX = GEO.W - GEO.padRight - c * GEO.step - GEO.cell * 0.5;
+            const textShield = lerp(0.22, 1.0, smoothstep(58, 96, cellX));
+            T[id] = (tail * lerp(listenT, idleT, S.mix) * (0.78 + 0.44 * h1) + srcEdge * (1 - S.mix) + spark[id] * 0.9 * Math.pow(normX, 0.45)) * textShield;
+          }
+        }
+        const sub = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / sub;
+        for (let s = 0; s < sub; s++) for (let i = 0; i < N; i++) {
+          const k = stiff[i], cd = 2 * 0.62 * Math.sqrt(k);
+          v[i] += (k * (T[i] - a[i]) - cd * v[i]) * h;
+          a[i] += v[i] * h;
+        }
+      }
+    };
+  })();
+
+  /* 按方案与环境（lightEnv / darkEnv）绘制胶囊 */
+  function paintPill(ctx, bufHolder, envTheme, scheme, scale) {
+    const { W, H, padY, padRight, rows, cols, cell, step } = GEO;
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+    const isDark = envTheme === 'dark';
+    const bgRGB = isDark ? scheme.darkBg : scheme.lightBg;
+    const ugRGB = isDark ? [124, 182, 52] : [122, 178, 52];
+    const listenRGB = isDark ? [198, 234, 122] : [207, 243, 137];
+    const coreRGB = [246, 255, 224];
+    const muteRGB = [124, 132, 142];
+    const dotBase = [0, 1, 2].map(i => Math.round(lerp(listenRGB[i], muteRGB[i], S.mix)));
+
+    const lvBoost = clamp01(input.level * 1.15);
+    const holdBoost = clamp01(S.energyHold * 1.25);
+
+    if (!bufHolder.cv) {
+      bufHolder.cv = document.createElement('canvas');
+      bufHolder.cv.width = W; bufHolder.cv.height = H;
+      bufHolder.bctx = bufHolder.cv.getContext('2d');
+      bufHolder.img = bufHolder.bctx.createImageData(W, H);
+    }
+    const data = bufHolder.img.data;
+    const live = (1 - S.mix) * (0.56 + 0.44 * lvBoost);
+    const reach = clamp01(DEEP_UG.reach + 0.08 * holdBoost);
+    const startX = 1 - reach;
+    const invDepth = 1 / DEEP_UG.depth;
+
+    for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+      let g = 0;
+      if (live > 0.004) {
+        const xn = SDF.xNorm[i];
+        if (xn > startX) {
+          const ux = (xn - startX) / reach;
+          const wx = Math.pow(ux, 1.45);
+          const wWall = Math.pow(Math.max(0, 1 - SDF.inward[i] * invDepth), 1.85);
+          const wCap = Math.pow(SDF.rightCap[i], 1.6) * DEEP_UG.cavity;
+          g = Math.min(1, (wWall * wx + wCap) * DEEP_UG.strength * live);
+        }
+      }
+      data[p]     = bgRGB[0] + (ugRGB[0] - bgRGB[0]) * g;
+      data[p + 1] = bgRGB[1] + (ugRGB[1] - bgRGB[1]) * g;
+      data[p + 2] = bgRGB[2] + (ugRGB[2] - bgRGB[2]) * g;
+      data[p + 3] = 255;
+    }
+    bufHolder.bctx.putImageData(bufHolder.img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bufHolder.cv, 0, 0, W * scale, H * scale);
+
+    // 深色背景下的左侧边界定位细节（右侧发光区始终 100% 零描边遮挡！）
+    if (isDark && scheme.darkLeftRim > 0) {
+      const leftRim = ctx.createLinearGradient(0, 0, W * scale, 0);
+      const lA = lerp(scheme.darkLeftRim, scheme.darkLeftRim + 0.03, S.mix);
+      const rA = lerp(0.0, scheme.darkLeftRim + 0.02, S.mix);
+      leftRim.addColorStop(0.00, `rgba(235,240,245,${lA.toFixed(3)})`);
+      leftRim.addColorStop(0.35, `rgba(235,240,245,${(lA * 0.45).toFixed(3)})`);
+      leftRim.addColorStop(0.60, `rgba(235,240,245,${rA.toFixed(3)})`);
+      leftRim.addColorStop(1.00, `rgba(235,240,245,${rA.toFixed(3)})`);
+      ctx.strokeStyle = leftRim;
+      ctx.lineWidth = 1 * scale;
+      ctx.beginPath();
+      ctx.roundRect(0.5 * scale, 0.5 * scale, (W - 1) * scale, (H - 1) * scale, (H * 0.5 - 0.5) * scale);
+      ctx.stroke();
+    }
+
+    // 顶层前景圆点
+    const halfY = H * 0.5, capR = halfY - 1.2, rightCenterX = W - halfY;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const rawA = FIELD.a[idx(c, r)];
+        if (rawA <= 0.016) continue;
+        const alpha = rawA > 1 ? 1 : rawA;
+        const cx = W - padRight - c * step - cell * 0.5;
+        const cy = padY + r * step + cell * 0.5;
+        if (cx > rightCenterX && Math.hypot(cx - rightCenterX, cy - halfY) + cell * 0.38 > capR) continue;
+        const hot = smoothstep(0.68, 1.18, rawA) * (1 - S.mix) * 0.58;
+        const cr = Math.round(lerp(dotBase[0], coreRGB[0], hot));
+        const cg = Math.round(lerp(dotBase[1], coreRGB[1], hot));
+        const cb = Math.round(lerp(dotBase[2], coreRGB[2], hot));
+        ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+        ctx.globalAlpha = alpha;
+        const rad = (cell * 0.5 * (0.64 + 0.44 * alpha)) * scale;
+        ctx.beginPath();
+        ctx.arc(cx * scale, cy * scale, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 4 组方案：1 组现状痛点对照 + 3 套解决方案 */
+  const SCHEMES = [
+    {
+      id: 'old_grey',
+      name: '现状对照 · 深色提亮到 #24282C（深色下发粉发灰）',
+      tag: '问题复现',
+      desc: '之前为了在 #121416 深色底上做出区分，把深色胶囊提亮到了 #24282C（比卡片 #1C1F22 还亮），结果在绿光映衬下显得发灰发粉，绿光对比度也被冲淡。',
+      note: '浅色底：<code>#1B1F22</code>（舒适） · 深色底：<code>#24282C</code>（过亮显灰，冲淡深润绿底光）',
+      lightBg: [27, 31, 34],   // #1B1F22
+      darkBg:  [36, 40, 44],   // #24282C (greyish!)
+      lightCode: '#1B1F22', darkCode: '#24282C',
+      darkLeftRim: 0.11, darkShadow: false
+    },
+    {
+      id: 'sol_well',
+      name: '方案 1（推荐）· 双主题反向内凹「浅色柔炭 + 深色黑曜石暗腔」',
+      tag: '强烈推荐 · 灵动岛逻辑',
+      rec: true,
+      desc: '浅色和深色本就不必共用一个 RGB：浅色保持温润柔炭 #1C2023（绝不过深死黑）；深色反向压沉至 #0B0D0F（比画布 #121416 深半度，做成内凹声学暗腔），左端辅以极细微光定位轮廓。',
+      note: '浅色底：<code>#1C2023</code>（柔和不死黑） · 深色底：<code>#0B0D0F</code>（深邃零灰感，深润绿光通透度提升 ~40%）',
+      lightBg: [28, 32, 35],   // #1C2023
+      darkBg:  [11, 13, 15],   // #0B0D0F (obsidian acoustic well)
+      lightCode: '#1C2023', darkCode: '#0B0D0F',
+      darkLeftRim: 0.12, darkShadow: false
+    },
+    {
+      id: 'sol_elev',
+      name: '方案 2 · 双主题沉炭浮层「浅色柔炭 + 深色 #16191B 微投影」',
+      tag: '稳重浮卡风',
+      desc: '如果不希望深色胶囊比页面背景更黑，就把深色底从 #24282C 压回到紧贴画布的沉炭 #16191B（去掉蓝灰偏色），靠胶囊底部一层自然暗投影和左侧微边与 #121416 画布分离。',
+      note: '浅色底：<code>#1C2023</code> · 深色底：<code>#16191B</code> + 底部暗影（与卡片同阶，彻底去灰且不黑成纯黑洞）',
+      lightBg: [28, 32, 35],   // #1C2023
+      darkBg:  [22, 25, 27],   // #16191B
+      lightCode: '#1C2023', darkCode: '#16191B',
+      darkLeftRim: 0.10, darkShadow: true
+    },
+    {
+      id: 'sol_smoke',
+      name: '方案 3 · 单材质自适应「87% 烟熏半透黑 rgba(11,14,16, 0.87)」',
+      tag: '一套参数通吃',
+      desc: '如果你希望研发只写一套材质参数：用 87% 浓度的烟熏深墨半透明层——落在浅色 #F2F3F5 上自动透出 13% 白底柔化成 #292C2F（不过深）；落在深色 #121416 上自动沉为 #0C0F11（不发灰）！',
+      note: '单一色值 <code>rgba(11,14,16,0.87)</code> → 浅底实测等效 <code>#292C2F</code>（柔和） · 深底实测等效 <code>#0C0F11</code>（深邃不灰）',
+      // 真实光学预乘合成值：0.87 * [11,14,16] + 0.13 * envBg
+      lightBg: [41, 44, 47],   // composited over #F2F3F5 (242,243,245)
+      darkBg:  [12, 15, 17],   // composited over #121416 (18,20,22)
+      lightCode: '等效 #292C2F', darkCode: '等效 #0C0F11',
+      darkLeftRim: 0.11, darkShadow: false
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = SCHEMES.map(s => `
+    <article class="card" data-scheme="${s.id}">
+      <div class="card-head"><h3>${s.name}</h3><span class="tag ${s.rec ? 'rec' : ''}">${s.tag}</span></div>
+      <p class="desc">${s.desc}</p>
+      <div class="stage-dual">
+        <div class="env-box env-light">
+          <div class="env-label"><span>浅色画布 #F2F3F5</span><span>${s.lightCode}</span></div>
+          <div class="pill"><canvas class="pill-cv" data-role="light"></canvas><div class="pill-copy"><b data-pill-title>正在聆听</b><span data-pill-sub>今日 8 小时</span></div></div>
+        </div>
+        <div class="env-box env-dark">
+          <div class="env-label"><span>深色画布 #121416</span><span>${s.darkCode}</span></div>
+          <div class="pill ${s.darkShadow ? 'elev-shadow' : ''}"><canvas class="pill-cv" data-role="dark"></canvas><div class="pill-copy"><b data-pill-title>正在聆听</b><span data-pill-sub>今日 8 小时</span></div></div>
+        </div>
+        <div class="zoom-dark-box">
+          <div class="env-label"><span>深色放大检视（看去灰与底光通透度）</span></div>
+          <div class="zoom-pill ${s.darkShadow ? 'elev-shadow' : ''}"><canvas class="zoom-cv" data-role="darkZoom"></canvas></div>
+        </div>
+      </div>
+      <div class="note">${s.note}</div>
+    </article>`).join('');
+
+  const dpr = window.devicePixelRatio || 1;
+  const ZOOM_SCALE = 222 / GEO.W;
+  SCHEMES.forEach(s => {
+    const card = grid.querySelector(`[data-scheme="${s.id}"]`);
+    const lc = card.querySelector('[data-role="light"]');
+    const dc = card.querySelector('[data-role="dark"]');
+    const zc = card.querySelector('[data-role="darkZoom"]');
+    lc.width = Math.round(GEO.W * dpr); lc.height = Math.round(GEO.H * dpr);
+    dc.width = Math.round(GEO.W * dpr); dc.height = Math.round(GEO.H * dpr);
+    zc.width = Math.round(222 * dpr);   zc.height = Math.round(75 * dpr);
+    s.lctx = lc.getContext('2d'); s.lbuf = {};
+    s.dctx = dc.getContext('2d'); s.dbuf = {};
+    s.zctx = zc.getContext('2d');
+  });
+
+  const mon = document.getElementById('monitorCv');
+  const monCtx = mon.getContext('2d');
+  const MON_N = 360, monBuf = new Float32Array(MON_N), monOn = new Uint8Array(MON_N);
+  let monHead = 0, monAcc = 0;
+  function drawMonitor() {
+    const w = mon.clientWidth, h = mon.clientHeight;
+    if (mon.width !== Math.round(w * dpr)) { mon.width = Math.round(w * dpr); mon.height = Math.round(h * dpr); }
+    monCtx.setTransform(dpr, 0, 0, dpr, 0, 0); monCtx.clearRect(0, 0, w, h);
+    const bw = w / MON_N, col = S.wb === 'dark' ? '150,204,71' : '93,138,20';
+    for (let i = 0; i < MON_N; i++) {
+      const k = (monHead + i) % MON_N, v = monBuf[k], bh = Math.max(1, v * (h - 6));
+      monCtx.fillStyle = `rgba(${col},${0.25 + 0.65 * v})`; monCtx.fillRect(i * bw, (h - bh) / 2, Math.max(1, bw - 0.6), bh);
+      if (monOn[k]) { monCtx.fillStyle = S.wb === 'dark' ? 'rgba(229,232,235,.5)' : 'rgba(22,28,31,.35)'; monCtx.fillRect(i * bw, 0, 1, 3); }
+    }
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const src = S.src === 'mic' ? mic : sim;
+    src.update(dt);
+    input.level = src.level; input.onset = src.onset;
+    input.profile.set(S.src === 'mic' ? mic.prof : sim.profile);
+
+    const gT = S.state === 'listening' ? 1 : 0;
+    S.gate += (gT - S.gate) * (1 - Math.exp(-dt / 0.35));
+    S.mix += ((1 - gT) - S.mix) * (1 - Math.exp(-dt / 0.5));
+    const targetHold = input.level * S.gate;
+    S.energyHold += (targetHold - S.energyHold) * (1 - Math.exp(-dt / (targetHold > S.energyHold ? 0.08 : 0.65)));
+
+    pushHistory(dt);
+    FIELD.update(dt);
+
+    monAcc += dt; let onFlag = input.onset;
+    while (monAcc >= 1 / 60) { monAcc -= 1 / 60; monBuf[monHead] = input.level * S.gate; monOn[monHead] = onFlag ? 1 : 0; onFlag = false; monHead = (monHead + 1) % MON_N; }
+    drawMonitor();
+
+    for (const s of SCHEMES) {
+      paintPill(s.lctx, s.lbuf, 'light', s, dpr);
+      paintPill(s.dctx, s.dbuf, 'dark', s, dpr);
+      paintPill(s.zctx, s.dbuf, 'dark', s, dpr * ZOOM_SCALE);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  const SRC_LABEL = {
+    talk: '模拟对话：音节 / 词 / 句 / 停顿 随机生成',
+    meeting: '多人会议：三个说话人交叠，深润绿底光高能饱和',
+    quiet: '安静环境：微弱底光呼吸，更容易检验胶囊黑底本身是否发灰',
+    mic: '我的麦克风：对着电脑说话实时测试'
+  };
+  function sync() {
+    document.body.classList.toggle('wb-dark', S.wb === 'dark');
+    document.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === S.src)));
+    document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === S.state)));
+    document.querySelectorAll('[data-wb]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wb === S.wb)));
+    document.querySelectorAll('[data-pill-title]').forEach(el => el.textContent = S.state === 'listening' ? '正在聆听' : '开始聆听');
+    document.querySelectorAll('[data-pill-sub]').forEach(el => el.textContent = S.state === 'listening' ? '今日 8 小时' : '上次 19:30');
+    document.getElementById('srcLabel').textContent = SRC_LABEL[S.src];
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const note = document.getElementById('micNote');
+    if (b.dataset.src) {
+      if (b.dataset.src === 'mic') {
+        try { if (!mic.ready) await mic.start(); S.src = 'mic'; note.hidden = true; }
+        catch (err) { note.hidden = false; note.textContent = '麦克风未授权或不可用，已保持模拟声音。'; }
+      } else { if (mic.ready) mic.stop(); S.src = b.dataset.src; sim.setScene(S.src); note.hidden = true; }
+    }
+    if (b.dataset.state) S.state = b.dataset.state;
+    if (b.dataset.wb) S.wb = b.dataset.wb;
+    sync();
+  });
+  sync();
+  </script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+/* ══════════════════════════════════════════════════════════════════
+   接入教程页 · 共用框架样式(批 745 从 claude.html 抽出)
+   —— 一份内容两种形态:顶层直开=独立网页(官网 QnA 稿源);App iframe 内嵌=紧凑态。
+   页面正文一律走共享 vars(base/主题);.mockwin 内是「第三方客户端界面重绘」,
+   其色值属品牌插画常量(同品牌 logo 先例),通过 --w-* 皮肤变量按工具换肤。
+   新增一页教程 = 复制 _template.html + 换内容,不要在页面里抄这份样式。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 页面骨架(内嵌态)── */
+html, body { margin: 0; padding: 0; background: transparent; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  padding: 2px 2px 8px;
+  -webkit-font-smoothing: antialiased;
+}
+.tut-title { font-size: var(--fs-title-lg); font-weight: var(--fw-semibold); margin: 6px 0 4px; }
+.tut-intro { font-size: var(--fs-snippet); line-height: var(--lh-snippet); color: var(--ink-soft); margin: 0 0 16px; }
+.tut-step { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 8px; }
+.tut-num {
+  flex: none; width: 20px; height: 20px; border-radius: var(--r-circle);
+  background: rgba(var(--ink-rgb), 0.08); color: var(--ink);
+  font-size: var(--fs-chip-xs); font-weight: var(--fw-medium);
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.tut-step-txt { font-size: var(--fs-body); line-height: var(--lh-body); }
+.tut-step-sub { font-size: var(--fs-snippet); line-height: var(--lh-snippet); color: var(--ink-soft); margin-top: 2px; }
+/* 手动配置类工具的 JSON 代码块(B 类教程常用) */
+.tut-code {
+  margin: 8px 0 4px 30px; padding: 10px 12px;
+  background: rgba(var(--ink-rgb), 0.045); border-radius: var(--r-input);
+  font-family: var(--font-mono); font-size: var(--fs-meta); line-height: 1.6;
+  color: var(--ink-soft); white-space: pre; overflow-x: auto;
+}
+
+/* ── 配图:640 设计宽等比缩放 + 点击看大图(批 743)── */
+.tut-shot { margin: 8px 0 4px 30px; cursor: zoom-in; }
+.shot { width: 100%; overflow: hidden; border-radius: var(--r-input); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+.shot-lb { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 99; cursor: zoom-out; }
+.shot-lb .lb-box { position: absolute; left: 50%; transform: translateX(-50%); border-radius: var(--r-input); overflow: hidden; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4); }
+
+/* ── 独立网页形态 = 官网页面(批 741 建,批 756 对齐 hemory.com 线上实测)──
+   官网调色板与排版在此集中定义(--site-*),取值实测自 hemory.com:
+   底 #0A0B0D / 正文 #9AA3AD / 标题 #F2F4F6 / 主色 #7FBA13 / Geist + Noto Sans SC /
+   正文 16px·行高 1.75 / 手机 h1 32px、桌面 56px / 左右留白 20px / 正文栏 912。
+   App 内嵌形态不受这段影响(它跟宿主主题走)。 */
+html.standalone {
+  --site-bg: #0A0B0D;
+  --site-ink: #F2F4F6;
+  --site-sub: #9AA3AD;
+  --site-line: rgba(242, 244, 246, 0.10);
+  --site-accent: #7FBA13;
+  --site-panel: #14161A;
+  --site-font: Geist, "Noto Sans SC", system-ui, -apple-system, "PingFang SC", sans-serif;
+  /* 实测 hemory.com @1440(批 775):官网**页头/页脚比正文宽一截**,是有意的层次 ——
+     .h-nav-inner / 页脚 = max-width 1120 + padding 20 → 内容 1080
+     .h-page-inner(正文) = max-width 960 + padding 24 → 内容 912
+     原先两者都用 912 且靠 body 侧边距撑,页头因此比官网窄一大截。 */
+  --site-col: 960px;          /* 正文外框(含 24 侧边距 → 内容 912) */
+  --site-pad: 24px;
+  --site-shell: 1120px;       /* 页头/页脚外框(含 20 侧边距 → 内容 1080) */
+  --site-shell-pad: 20px;
+}
+.site-only { display: none; }
+/* ══ 批 779:切页不再闪 ══════════════════════════════════════════════
+   用户反馈「切换左侧内容时整体抖一下、像闪一下」。实测排除了页面自身的原因:
+   1440 与 940 两个宽度各采样 101 帧,脚本 36ms 就算完全部几何,而首屏绘制在 68ms ——
+   **浏览器第一次画出来就是最终版**,不存在「先按原尺寸画再缩回去」;
+   布局位移统计为 0;滚动条不占宽(覆盖式),左右不跳;本地无 @font-face,无字体换装。
+   所以闪的是**整页重新加载本身** —— 点侧栏就是换一个 HTML 文件,浏览器拆旧建新。
+   解法:开浏览器原生的跨文档过渡,让新旧页面淡入淡出而不是硬切;
+   并把页头与侧栏标为跨页同一元素(view-transition-name),它们于是完全不动,只有正文区过渡。
+   不支持的浏览器自动忽略这段,退回今天的硬切,不会坏。 */
+@view-transition { navigation: auto; }
+
+/* 批 778:底色同时给 html —— 只给 body 时画布在样式生效前是白的,深色站切页会闪一下。 */
+html.standalone { background: var(--site-bg); }
+html.standalone body {
+  background: var(--site-bg); color: var(--site-ink);
+  font-family: var(--site-font);
+  padding: 0 0 64px;
+}
+html.standalone .site-only { display: block; }
+/* 官网的 max-width 是连内边距一起算的(border-box)。不加这句,960 会变成 960+48=1008,
+   量出来就比官网宽一圈 —— 批 775 实测踩过。 */
+html.standalone .site-top,
+html.standalone .site-crumb,
+html.standalone .tut-page,
+html.standalone .tut-wrap,
+html.standalone .site-foot { box-sizing: border-box; }
+html.standalone .site-top { view-transition-name: tut-hdr; max-width: var(--site-shell); margin: 0 auto; padding: 20px var(--site-shell-pad) 0; display: flex; align-items: baseline; gap: 10px; }
+html.standalone .site-brand { font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: var(--site-ink); }
+html.standalone .site-kicker { color: var(--site-sub); font-size: 14px; }
+html.standalone .site-crumb { max-width: var(--site-col); margin: 0 auto; padding: 36px var(--site-pad) 0; color: var(--site-sub); font-size: 14px; }
+html.standalone .site-crumb a { color: var(--site-sub); text-decoration: none; }
+html.standalone .site-crumb a:hover { color: var(--site-accent); }
+html.standalone .site-crumb b { color: var(--site-ink); font-weight: 500; }
+/* 官网 .h-page-hero 上方留 72px。教程页由面包屑吃掉 36,这里再补 36 = 72;
+   目录页没有面包屑,直接由本体给满 72 —— 否则大标题会顶到页头上(批 775 手机端实见)。 */
+/* 批 777:居中与留白从 .tut-wrap 上移到 .tut-page —— 宽屏它要变成「侧栏 + 正文」两栏网格。
+   .tut-page 在**内嵌态必须保持普通块级**:App 的 iframe 高度只在 onload 读一次
+   body.scrollHeight,残留显式网格轨道会把正文塞进侧栏那条轨道、高度暴涨。 */
+html.standalone .tut-page { max-width: var(--site-col); margin: 0 auto; padding: 72px var(--site-pad) 0; }
+html.standalone .site-crumb + .tut-page { padding-top: 36px; }
+html.standalone .tut-page > .tut-wrap { max-width: none; margin: 0; padding: 0; }
+
+/* 左侧导航 —— 照官网 .h-docs-sidebar:mono 小字、无背景无边框无 sticky。
+   两处有意不照抄:①官网当前项与 hover 共用一条规则(color:--ink),用户分不清自己在哪页;
+   这里 hover 给主色、当前项给 ink+500,三态可辨。②默认隐藏,只在 ≥900 出现(见下方断点)。 */
+/* 批 778(用户反馈:字太小 / 选中态不明显):字号 13→15、分组标题 10→11;
+   三态改为可辨 —— 静默=次要灰、悬停=提亮到主文字色、当前页=主文字色 + 500 + **左侧主色竖线**。
+   竖线用 border-left 且**所有条目都预留这 2px**(transparent),否则选中态会把该行推右 2px 抖一下。
+   吸附:长页面往下滚导航仍在,连点几个工具不用来回滚。z-index 必须 <99 —— 灯箱遮罩就是 99。 */
+html.standalone .tut-nav { view-transition-name: tut-side; display: none; font-family: var(--font-mono); font-size: 15px;
+  position: sticky; top: 28px; z-index: 5; }
+html.standalone .tut-nav-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--site-sub); opacity: 0.7; margin: 0 0 12px; padding-left: 12px; }
+html.standalone .tut-nav a { display: block; color: var(--site-sub); text-decoration: none;
+  padding: 6px 0 6px 12px; border-left: 2px solid transparent; transition: color 0.1s, border-color 0.1s; }
+html.standalone .tut-nav a:hover { color: var(--site-ink); }
+html.standalone .tut-nav a[aria-current] { color: var(--site-ink); font-weight: 500; border-left-color: var(--site-accent); }
+/* 官网 h1 实测:clamp 32→56px、font-weight 500、letter-spacing -0.02em、
+   字体 D-DIN → Geist Mono(= 共享 --font-mono 同一套栈)。原先固定 32px 且用正文字体,
+   宽屏下只有官网一半大,整页因此显得窄。 */
+html.standalone .tut-title { font-family: var(--font-mono); font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; font-weight: 500; color: var(--site-ink); margin: 0 0 20px; letter-spacing: -0.02em; }
+html.standalone .tut-intro { font-size: 16px; line-height: 1.75; color: var(--site-sub); margin: 0 0 28px; }
+html.standalone .tut-step { gap: 14px; margin: 26px 0 10px; align-items: flex-start; }
+html.standalone .tut-num { width: 26px; height: 26px; background: var(--site-panel); border: 1px solid var(--site-line); color: var(--site-ink); font-size: 13px; font-weight: 500; margin-top: 2px; }
+html.standalone .tut-step-txt { font-size: 17px; line-height: 1.6; color: var(--site-ink); }
+html.standalone .tut-step-txt b { font-weight: 600; }
+html.standalone .tut-step-sub { font-size: 15px; line-height: 1.7; color: var(--site-sub); margin-top: 6px; }
+html.standalone .tut-shot { margin: 14px 0 6px 40px; max-width: 640px; }
+html.standalone .tut-shot .shot { box-shadow: 0 2px 18px rgba(0, 0, 0, 0.5); border: 1px solid var(--site-line); }
+html.standalone .site-foot { max-width: var(--site-shell); margin: 44px auto 0; padding: 18px var(--site-shell-pad) 0; border-top: 1px solid var(--site-line); display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+html.standalone .site-foot a { color: var(--site-accent); text-decoration: none; font-weight: 500; }
+html.standalone .site-foot span { color: var(--site-sub); opacity: 0.7; }
+/* 目录页(index.html):一行一个工具,做好的可点 —— 与教程页共用官网调色板 */
+/* 批 776(用户圈「展开」):导语原限宽 640,比下面的列表窄一截,读起来像两栏。
+   官网同类页面的正文块是撑满整栏的,故去掉限宽,与列表同宽(912)。 */
+html.standalone .site-lead { font-size: 16px; line-height: 1.75; color: var(--site-sub); margin: 0 0 8px;
+  padding-bottom: 32px; border-bottom: 1px solid var(--site-line); }
+
+/* ══ 批 780:目录页九行表格 → 卡片网格 ═══════════════════════════════
+   用户:「太工程化了」。九条一模一样的细线 + 九遍「查看教程 →」,既没有品牌识别,
+   也看不出哪个适合自己。改为:官方品牌 logo + 工具名 + 一行「在哪儿操作」。
+   logo 用 App 里现成的官方矢量(AGENT_LOGOS),不手画 —— 其中 Claude / Antigravity /
+   WorkBuddy / DeepSeek 自带品牌本色,属「第三方品牌重绘的插画常量」,与 .mockwin 同例外。
+   卡片底色走 --site-panel(比页底微亮一档),hover 只提描边到主色 —— 不做位移/放大,
+   免得又出现「动一下」的观感。 */
+html.standalone .tut-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); margin-top: 28px; }
+html.standalone .tut-card {
+  display: block; padding: 18px 16px 16px;
+  background: var(--site-panel); border: 1px solid var(--site-line); border-radius: 10px;
+  text-decoration: none; transition: border-color 0.12s;
+}
+html.standalone .tut-card:hover { border-color: var(--site-accent); }
+/* 三者间距不等:logo 与名字之间给足(分组),名字与小字贴紧(同一组信息)。
+   原先统一 gap:10px,三行等距,读起来散。 */
+html.standalone .tut-card-logo { display: block; width: 28px; height: 28px; margin-bottom: 15px; color: var(--site-ink); }
+html.standalone .tut-card-logo svg { display: block; width: 100%; height: 100%; }
+html.standalone .tut-card-name { display: block; font-size: 16px; font-weight: 500; color: var(--site-ink); letter-spacing: -0.01em; }
+/* 批 785:兜底卡 —— 横跨整行、图文一行,与九张工具卡区分开。
+   它不是某个具体工具,而是「都不是的话走这里」,形状要不一样。 */
+html.standalone .tut-card-wide { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+html.standalone .tut-card-wide .tut-card-logo { margin-bottom: 0; flex: none; }
+html.standalone .tut-card-kind { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--site-sub); opacity: 0.8; }
+/* 批 776:.site-note(原型稿水印)已随元素一起退役 —— 官网没有这类脚注。 */
+
+/* ══ 聆听中断帮助页(批 797 建,批 798 重做交互与字号)═════════════════════
+   help/ios.html + help/android.html(及各自 .en)。框架(顶栏/侧栏/面包屑/版心/
+   900 两栏断点)整套复用接入教程的,正文形态另起一套 .ith-*。
+
+   批 798(用户五条反馈中的 ①⑤):
+   ① 「iOS 的页面和手机设备上不同的展示版式和交互,手机上可以收起展开,**以手机侧为主**」
+      —— 原先网页版把七条原因全铺开,App 里却是点开才看做法,同一份内容两种用法。
+      现在两边统一成手风琴:原因名/品牌名常显,做法点开看,**单开**(开一条自动收起上一条),
+      与 App 内 m-ith-cat-item 的语义完全一致。
+   ⑤ 「安卓设备在手机上的字体字号表现和 iOS 尽量保持一致」
+      —— 内嵌态(App 里)的每一档字号都照 App 内那份 iOS 手册逐项对齐,见下方对照注释。
+      独立网页态不受此限,仍走官网版式(大标题/16px 正文),那是另一个形态。
+   另修:.ith-h2 原先引用了 --fs-title-sm —— **这个 token 在 base.css 里根本不存在**,
+      静默回退成继承值,肉眼看不出;当时 css-tokens 闸门只扫 phone-tabs.css 所以放行了。
+      已改为分节标题的正解,并把本文件一并纳入了那道闸门的幽灵 token 检查。
+      (注释里提 token 名不要用 var(...) 包起来 —— 闸门是按文本扫的,会把说明当成真引用。)
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 内嵌态(App iframe 内):逐项对齐 App 里的 iOS 手册 ──
+   .ith-h2      ←  .m-sub-block-label  (fs-snippet / fw-medium / ink-mute)
+   .ith-intro   ←  .m-ith-intro        (fs-body / lh-body / ink-soft)
+   .ith-item-row←  .m-ith-cat-row      (flex / min-height 44 / space-between)
+   .ith-item-head← .m-ith-cat-head     (fs-body / fw-medium / ink)
+   .ith-chev    ←  .m-ith-cat-chev     (16px / ink-mute / 展开转 90°)
+   .ith-dev     ←  .m-ith-cat-dev      (fs-snippet / lh-snippet / ink-soft / 图标 14 + mt2)
+   .ith-item-body← .m-ith-cat-bodywrap (下留 12) */
+/* 分节标题照 .m-sub-block-label:连同它的左内缩 12 一起抄,否则内嵌进 App 后
+   标题左缘比 iOS 那页的标题少 12,两页并排看就是「安卓那页更靠左」。 */
+.ith-h2 { font-size: var(--fs-snippet); font-weight: var(--fw-medium); color: var(--ink-mute);
+  margin: 18px 0 0; padding: 4px 12px 6px; }
+/* 条目组在内嵌态包成卡片 —— App 内那份 iOS 手册的目录就是 .m-sub-block + .m-ith-catalog
+   (bg-elevated + 0.5px hairline + 左右 14)。不包的话安卓页在 App 里是一片裸文字,
+   和 iOS 那页并排看完全是两种版式(用户批 798 反馈的正是这个)。
+   独立网页态不要卡片:官网正文里套一个浅色块会变成两套底,与其余页面不一致。 */
+html:not(.standalone) .ith-card { background: var(--bg-elevated); border: 0.5px solid var(--line);
+  border-radius: var(--r-input); padding: 2px 14px; }
+/* 纯文字的那几块(重启提醒 / 三件事说明 / 页尾)也走卡片 —— 否则「标签缩进 12、正文贴边」
+   会让标签看起来比它领起的正文还靠右,层级读反(实屏所见)。App 的设置页就是
+   一组标签 + 一块卡片,这里照同一个范式,三节形状才一致。 */
+html:not(.standalone) .ith-card-text { padding: 12px 14px; }
+/* 内嵌进 App 时 navbar 上已经写着「聆听中断帮助」,页内再来一个大标题是两层页名。 */
+html:not(.standalone) .ith-title { display: none; }
+/* 只认 .ith-intro(中断帮助页自己加的)—— 写成 .tut-intro 会把 11 个教程页的内嵌态一起改掉。 */
+html:not(.standalone) .ith-intro { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-soft); }
+
+/* 手风琴条目 —— 原因(iOS)与品牌(安卓)共用同一套壳 */
+.ith-item + .ith-item { border-top: 0.5px solid var(--line-soft); }
+.ith-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; cursor: pointer; }
+.ith-item-head { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--ink); }
+/* 副标题(安卓的 ROM 名 / 市场定位)——只有品牌块有,iOS 的原因条目不带 */
+/* 副标题 = 「ROM 名 · 市场定位」。ROM 名(<b> 包住的那截)走等宽,和页面里其他「手机上的
+   英文原名」同一种形状;后半截是中文说明,必须走正文字体 —— 整条都用等宽的话,
+   中文会掉进 fallback 字体、还被 letter-spacing 撑散。 */
+.ith-item-sub { display: block; font-size: var(--fs-meta); color: var(--ink-mute); margin-top: 1px; }
+.ith-item-sub b { font-family: var(--font-mono); font-weight: inherit; }
+.ith-chev { width: 16px; height: 16px; flex: none; color: var(--ink-mute);
+  transition: transform var(--duration-quick); }
+.ith-item.is-open .ith-chev { transform: rotate(90deg); }
+.ith-item-body { display: none; padding: 0 0 12px; }
+.ith-item.is-open .ith-item-body { display: block; }
+
+/* 分设备做法(iPhone / Apple Watch 两行) */
+.ith-dev { display: flex; gap: 8px; align-items: flex-start;
+  font-size: var(--fs-snippet); line-height: var(--lh-snippet); color: var(--ink-soft); }
+.ith-dev + .ith-dev { margin-top: 6px; }
+.ith-dev svg { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--ink-mute); }
+
+/* 正文段(开篇说明 / 折叠体里的整段文字) */
+.ith-p { font-size: var(--fs-snippet); line-height: var(--lh-snippet); color: var(--ink-soft); margin: 0 0 8px; }
+.ith-p:last-child { margin-bottom: 0; }
+
+/* 安卓:一件事一行(要做的事 + 怎么做) */
+.ith-row { padding: 6px 0 0; }
+.ith-row + .ith-row { padding-top: 10px; }
+.ith-row-k { font-size: var(--fs-meta); color: var(--ink-mute); }
+.ith-row-v { font-size: var(--fs-snippet); line-height: var(--lh-snippet); color: var(--ink-soft); }
+
+/* 设置路径:mono 面包屑,分隔符由 CSS 生成 —— 手动打「›」会在换行处断得很难看。
+   最后一项(要点的那个选项)提亮,其余是沿途菜单。 */
+.ith-path { display: flex; flex-wrap: wrap; align-items: baseline; margin: 2px 0 0;
+  font-family: var(--font-mono); font-size: var(--fs-meta); line-height: 1.9; color: var(--ink-soft); }
+/* 分隔符挂在**前一项的尾巴**上,不是后一项的头上 —— 挂头上的话,窄屏折行后
+   「› Unrestricted」会带着一个孤零零的箭头另起一行(App 内实屏所见)。 */
+.ith-path > *:not(:last-child)::after { content: '\203A'; padding: 0 7px; opacity: 0.4; }
+.ith-path b { font-weight: var(--fw-medium); color: var(--ink); }
+.ith-note { font-size: var(--fs-meta); line-height: var(--lh-snippet); color: var(--ink-mute); margin: 4px 0 0; }
+/* 「这家没有这一项」—— 项目主题没有 warning/danger 色,一律走中性灰 + 横杠图标。 */
+.ith-none { display: flex; gap: 7px; align-items: flex-start; color: var(--ink-mute); }
+.ith-none svg { flex: none; width: 14px; height: 14px; margin-top: 4px; }
+/* 正文句子里的**手机菜单原名** —— 页面到处在说「去找 Unrestricted」「这项叫 No restrictions」,
+   夹在中文句子里是灰字就扫不出来。统一等宽 + 一层极轻底片:靠形状传「这几个字要在手机上找」,
+   亮度留给 .ith-path 的落点,免得备选路径比真路径还抢眼。 */
+.ith-k { font-family: var(--font-mono); font-size: 0.92em; padding: 1px 5px; border-radius: 3px;
+  background: rgba(var(--ink-rgb), 0.06);
+  /* 长路径会折行,不 clone 的话底片只有首行带圆角、次行是个断掉的方块。 */
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ── 独立网页形态:官网版式,交互(折叠)与内嵌态一致 ── */
+html.standalone .ith-h2 { font-size: 22px; font-weight: 600; color: var(--site-ink);
+  letter-spacing: -0.01em; margin: 44px 0 4px; padding: 0; }
+html.standalone .ith-item + .ith-item { border-top-color: var(--site-line); }
+html.standalone .ith-item-row { min-height: 56px; padding: 6px 0; }
+html.standalone .ith-item-head { font-size: 17px; font-weight: 500; color: var(--site-ink); }
+html.standalone .ith-item-sub { font-size: 12.5px; color: var(--site-sub); opacity: 0.85; margin-top: 4px; }
+html.standalone .ith-item-sub b { letter-spacing: 0.03em; }
+html.standalone .ith-chev { width: 18px; height: 18px; color: var(--site-sub); }
+/* 展开后第一行要和品牌名/原因名拉开,贴着读起来像还没展开完(实屏所见)。 */
+html.standalone .ith-item-body { padding: 8px 0 22px; }
+html.standalone .ith-dev { font-size: 15px; line-height: 1.7; color: var(--site-sub); gap: 10px; }
+html.standalone .ith-dev + .ith-dev { margin-top: 10px; }
+html.standalone .ith-dev svg { width: 16px; height: 16px; margin-top: 4px; color: var(--site-sub); opacity: 0.7; }
+html.standalone .ith-p { font-size: 16px; line-height: 1.75; color: var(--site-sub); margin: 0 0 12px; }
+html.standalone .ith-p b { color: var(--site-ink); font-weight: 500; }
+html.standalone .ith-row { padding-top: 0; }
+html.standalone .ith-row + .ith-row { padding-top: 14px; }
+html.standalone .ith-row-k { font-size: 13px; color: var(--site-sub); }
+html.standalone .ith-row-v { font-size: 15px; line-height: 1.7; color: var(--site-sub); }
+html.standalone .ith-path { font-size: 13px; color: var(--site-sub); }
+html.standalone .ith-path b { color: var(--site-ink); font-weight: 500; }
+html.standalone .ith-note { font-size: 13.5px; color: var(--site-sub); }
+html.standalone .ith-note b, html.standalone .ith-none b { color: var(--site-ink); font-weight: 500; }
+html.standalone .ith-none { color: var(--site-sub); }
+/* 只给底色、**不提亮字色** —— 提亮过就会和 .ith-path 末尾那个「要点的选项」同样白。 */
+html.standalone .ith-k { background: rgba(242, 244, 246, 0.055); }
+/* 页脚的「换一个平台看」—— 窄屏侧栏不出现,没有这条就没有出口(每加一个入口必配出口)。 */
+html.standalone .site-foot .ith-swap { color: var(--site-sub); font-weight: 400; }
+html.standalone .site-foot .ith-swap:hover { color: var(--site-accent); }
+
+@media (min-width: 640px) {
+  /* 够宽了才把「要做的事 / 怎么做」摆成两栏;窄屏保持上下堆叠,路径才不会挤成两个字一行。 */
+  html.standalone .ith-row { display: flex; gap: 20px; }
+  html.standalone .ith-row-k { flex: none; width: 96px; padding-top: 3px; }
+  html.standalone .ith-row-v { flex: 1; min-width: 0; }
+}
+
+/* 桌面:标题放大到官网同档,配图左缩进跟着步骤号 */
+@media (min-width: 900px) {
+  /* 批 778:封顶 52 而非官网的 56 —— 实测 832 正文栏下,56px 会让「把 Hemory 接入 OpenAI Codex」
+     折成两行(123px vs 62px),切到这页/离开这页右栏整体跳 61px。52 是九个标题都能一行放下的上限。
+     官网能用 56 是因为它文章标题短(如「文档」),我们每页标题都是一整句。 */
+  html.standalone .tut-title { font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.1; margin: 14px 0 12px; }
+  html.standalone .tut-intro { font-size: 18px; margin-bottom: 36px; }
+  /* 批 777:两栏挂**外层 1120 壳**,不挂 960 正文壳 —— 后者会把正文压到 664,
+     而配图设计宽 640,会进入分数缩放让 12px 界面字发虚(批 756 特意避开的)。
+     挂 1120:侧栏 200 + 间距 48 + 正文 832,配图零缩放,且侧栏左缘与页头同轴。 */
+  html.standalone .tut-page { max-width: var(--site-shell); padding-left: var(--site-shell-pad); padding-right: var(--site-shell-pad);
+    display: grid; grid-template-columns: 200px 1fr; gap: 48px; align-items: start; }
+  html.standalone .tut-nav { display: block; }
+  /* 侧栏已经写明「你在哪页」,面包屑在宽屏成了重复入口,让位;
+     窄屏(无侧栏)照旧显示 —— 每加一个入口必配出口。 */
+  html.standalone .site-crumb { display: none; }
+  html.standalone .site-crumb + .tut-page { padding-top: 72px; }
+  html.standalone .tut-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  /* 总览页(index)不进两栏:它的正文就是那张工具列表,再挂一条侧栏等于同一份导航并排两遍。
+     官网亦然 —— 实测 /zh/docs 总览页没有 .h-docs-sidebar,侧栏只在具体文章页出现。 */
+  html.standalone .tut-page.tut-hub { display: block; max-width: var(--site-col);
+    padding-left: var(--site-pad); padding-right: var(--site-pad); }
+}
+
+/* ══ 第三方客户端界面重绘 ══════════════════════════════════════════
+   皮肤变量 --w-*:每个工具按官方产品图定一套,加 class 换肤(见文件末皮肤区)。
+   ══════════════════════════════════════════════════════════════════ */
+.mockwin {
+  --w-bg: #FAF9F5;      /* 窗底 */
+  --w-ink: #1F1E1D;     /* 主文字 */
+  --w-sub: #6E6A61;     /* 次文字 */
+  --w-mute: #9B968B;    /* 弱文字/占位 */
+  --w-line: #ECE9E2;    /* 分隔线/描边 */
+  --w-panel: #F0EEE6;   /* 面板/分段底 */
+  --w-card: #FFFFFF;    /* 输入框/卡片底 */
+  --w-chip: #ECE9E0;    /* 选中行底 */
+  --w-ok: #4F7F1E;      /* 成功绿 */
+  --w-bubble: #DDE3F8;  /* 用户气泡 */
+  --w-dot: #D6D2C8;     /* 窗控点 */
+  width: 640px; background: var(--w-bg); color: var(--w-ink);
+  font-family: -apple-system, "SF Pro Text", "PingFang SC", sans-serif;
+  font-size: 12px; line-height: 1.45;
+}
+.mw-chrome { display: flex; align-items: center; gap: 7px; padding: 10px 12px 8px; }
+.mw-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--w-dot); }
+.mw-body { display: flex; min-height: 300px; }
+.mw-side { width: 218px; flex: none; padding: 2px 10px 10px; border-right: 1px solid var(--w-line); display: flex; flex-direction: column; }
+.mw-side.narrow { width: 168px; }
+.mw-main { flex: 1; min-width: 0; padding: 4px 16px 14px; display: flex; flex-direction: column; }
+.mw-seg { display: flex; background: var(--w-panel); border-radius: 9px; padding: 3px; margin-bottom: 12px; }
+.mw-seg span { flex: 1; text-align: center; padding: 5px 0; border-radius: 7px; color: var(--w-sub); }
+.mw-seg .on { background: var(--w-card); color: var(--w-ink); font-weight: 600; border: 1px solid var(--w-line); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); position: relative; }
+.mw-cursor { position: absolute; right: 16px; bottom: -12px; width: 15px; height: 15px; }
+.mw-item { padding: 5px 8px; color: var(--w-ink); border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-item.dim { color: var(--w-mute); }
+.mw-item.cur { background: var(--w-chip); }
+.mw-cap { font-size: 10px; color: var(--w-mute); margin: 12px 8px 3px; }
+.mw-user { margin-top: auto; padding: 8px; color: var(--w-sub); border-top: 1px solid var(--w-line); display: flex; justify-content: space-between; }
+.mw-crumb { color: var(--w-sub); padding: 4px 0 10px; }
+.mw-crumb b { color: var(--w-ink); font-weight: 600; }
+.mw-bubble { align-self: flex-end; max-width: 88%; background: var(--w-bubble); border-radius: 12px; padding: 9px 12px; margin-bottom: 10px; }
+.mw-toolline { color: var(--w-sub); padding: 3px 0; }
+.mw-para { padding: 3px 0 6px; }
+.mw-para code, .mw-mono { background: var(--w-panel); border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.mw-ok { color: var(--w-ok); }
+.mw-spacer { flex: 1; min-height: 12px; }
+.mw-composer { border: 1px solid var(--w-line); background: var(--w-card); border-radius: 12px; padding: 10px 12px; color: var(--w-mute); display: flex; justify-content: space-between; gap: 8px; }
+.mw-composer.filled { color: var(--w-ink); }
+.mw-composer .ret { color: var(--w-mute); flex: none; align-self: flex-end; }
+.mw-bar { display: flex; justify-content: space-between; color: var(--w-sub); padding: 8px 4px 0; font-size: 11px; }
+
+/* 设置面板(B 类工具:手动填 MCP server 的对话框/页) */
+.mw-panel-title { font-size: 14px; font-weight: 600; padding: 2px 0 10px; }
+.mw-field { margin-bottom: 10px; }
+.mw-field-lbl { color: var(--w-sub); font-size: 11px; margin-bottom: 4px; }
+.mw-input { border: 1px solid var(--w-line); background: var(--w-card); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--w-ink); }
+.mw-input.ph { color: var(--w-mute); }
+.mw-btn { display: inline-block; border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 12px; background: var(--w-ink); color: var(--w-bg); }
+.mw-btn.ghost { background: transparent; color: var(--w-sub); border: 1px solid var(--w-line); }
+.mw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--w-line); }
+.mw-badge { font-size: 10px; border-radius: 5px; padding: 2px 7px; background: var(--w-panel); color: var(--w-sub); }
+.mw-badge.ok { background: rgba(79, 127, 30, 0.14); color: var(--w-ok); }
+
+/* 终端形态(CLI 工具) */
+.mw-term { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.7; padding: 4px 14px 14px; }
+.mw-term .cmd { color: var(--w-ink); }
+.mw-term .pfx { color: var(--w-ok); }
+.mw-term .out { color: var(--w-sub); }
+.mw-caret { display: inline-block; width: 8px; height: 14px; background: var(--w-ink); vertical-align: -2px; }
+
+/* ── 皮肤:按工具官方产品图定色(仅界面重绘用)── */
+.mockwin.sk-dark {            /* 通用深色 IDE/终端(VS Code 系) */
+  --w-bg: #1E1F22; --w-ink: #E6E6E6; --w-sub: #A6A6A6; --w-mute: #7A7A7A;
+  --w-line: #2F3136; --w-panel: #26282C; --w-card: #1A1B1E; --w-chip: #2B2D31;
+  --w-ok: #7DBA18; --w-bubble: #2C3440; --w-dot: #44474D;
+}
+.mockwin.sk-ink {             /* 近黑(Grok 系) */
+  --w-bg: #0D0D0F; --w-ink: #F2F2F3; --w-sub: #A0A0A6; --w-mute: #6E6E76;
+  --w-line: #26262B; --w-panel: #1A1A1F; --w-card: #141418; --w-chip: #1F1F25;
+  --w-ok: #7DBA18; --w-bubble: #23232B; --w-dot: #3A3A42;
+}
+.mockwin.sk-blue {            /* 蓝调浅色(DeepSeek 系) */
+  --w-bg: #FFFFFF; --w-ink: #1A1A1A; --w-sub: #6B7280; --w-mute: #9CA3AF;
+  --w-line: #E9EDF3; --w-panel: #F3F6FB; --w-card: #FFFFFF; --w-chip: #EAF1FE;
+  --w-ok: #2F7D32; --w-bubble: #DBEAFE; --w-dot: #D5DCE6;
+}
+
+/* ── 批 756(用户定「优先保证手机展示」):重绘窗手机端换窄设计宽 ──
+   640 宽在 375 屏上缩放比只有 0.5,12px 的界面字被压成 6px 根本看不清。
+   窄屏改用 380 设计宽(缩放比 ≈0.9,字接近原大),侧栏同步收窄;
+   _framework.js 按实际渲染宽算缩放比,这里改宽度即可自动生效。 */
+@media (max-width: 600px) {
+  .mockwin { width: 380px; }
+  .mw-side { width: 136px; padding: 2px 8px 8px; }
+  .mw-side.narrow { width: 112px; }
+  .mw-main { padding: 4px 10px 10px; }
+  .mw-composer { padding: 8px 10px; border-radius: 10px; }
+  .mw-bubble { max-width: 94%; padding: 8px 10px; }
+  html.standalone .tut-shot { margin-left: 0; }
+  html.standalone .tut-step { gap: 10px; }
+}

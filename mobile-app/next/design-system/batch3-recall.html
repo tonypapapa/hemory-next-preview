@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hemory Next · 批次 3（Recall 回忆对话 / 日报 / 无 X 聆听展开条）改版小样</title>
+  <link rel="stylesheet" href="./tokens.css?v=1.0.2">
+  <script src="../../../shared/vendor/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #E8EAEE; color: #161C1F;
+      font-family: var(--ds-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.wb-dark { background: #0C0E10; color: #E5E8EB; }
+
+    /* 顶部工作台控制栏 */
+    .wb-bar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 18px; padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(22, 28, 31, 0.08);
+    }
+    body.wb-dark .wb-bar { background: rgba(18, 20, 22, 0.92); border-bottom-color: rgba(255,255,255,0.08); }
+    .wb-brand { display: flex; align-items: center; gap: 10px; }
+    .wb-badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: #161C1F; color: #FFFFFF; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    body.wb-dark .wb-badge { background: #96CC47; color: #121B08; }
+    .wb-title { font-size: 15px; font-weight: 600; }
+    .wb-sub { font-size: 12px; color: #6C757B; }
+    body.wb-dark .wb-sub { color: #8C959E; }
+    .wb-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .wb-seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: rgba(22, 28, 31, 0.07); gap: 2px;
+    }
+    body.wb-dark .wb-seg { background: rgba(255,255,255,0.08); }
+    .wb-seg button {
+      border: 0; background: transparent; color: inherit;
+      font: 500 12.5px/1 inherit; padding: 7px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .wb-seg button[aria-pressed="true"] {
+      background: #FFFFFF; color: #161C1F; font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    body.wb-dark .wb-seg button[aria-pressed="true"] { background: #2A2F34; color: #FFFFFF; }
+
+    .wb-main { max-width: 1320px; margin: 0 auto; padding: 20px 20px 64px; }
+    [hidden] { display: none !important; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 460px));
+      justify-content: center; gap: 36px; align-items: start;
+    }
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 320px));
+      justify-content: center; gap: 18px; align-items: start;
+    }
+    @media (max-width: 1280px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 340px)); } }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* 4 款「回忆」按钮精雕对比专用紧凑手机视窗 */
+    .phone.compact { width: 304px; height: 520px; border-radius: 34px; }
+    .phone-shell.compact { padding: 7px; border-radius: 41px; }
+    .fab-v {
+      position: absolute; right: 18px; bottom: 88px; z-index: 16;
+      width: 54px; height: 54px; display: grid; place-items: center; cursor: pointer;
+      overflow: hidden; border: 0; padding: 0;
+    }
+    /* 款式 1：品牌绿饱满浮球 */
+    .fab-v1 {
+      border-radius: 999px;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-accent) 40%, transparent), 0 2px 6px rgba(15, 20, 24, 0.12), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    /* 款式 2：Hemory 深炭微点阵浮球（与顶部聆听胶囊对角呼应） */
+    .fab-v2 {
+      border-radius: 999px;
+      background: var(--ds-listen-bg); color: var(--ds-listen-dot);
+      border: 1px solid var(--ds-listen-border);
+      box-shadow: 0 12px 26px rgba(15, 20, 24, 0.26), 0 2px 6px rgba(15, 20, 24, 0.14), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .fab-v2 canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.72; pointer-events: none; }
+    .fab-v2 svg { position: relative; z-index: 2; }
+    /* 款式 3：玉石毛玻璃 + 微绿内晕球 */
+    .fab-v3 {
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.98) 0%, color-mix(in srgb, var(--ds-accent) 13%, var(--ds-surface)) 100%);
+      color: var(--ds-brand);
+      border: 1.5px solid color-mix(in srgb, var(--ds-accent) 26%, var(--ds-line-crisp));
+      box-shadow: 0 10px 26px rgba(15, 20, 24, 0.14), 0 2px 6px rgba(93, 138, 20, 0.12), inset 0 1.5px 0 rgba(255,255,255,0.9);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    [data-ds-theme="dark"] .fab-v3 {
+      background: radial-gradient(circle at 32% 28%, #2C3236 0%, color-mix(in srgb, var(--ds-accent) 18%, #1C1F22) 100%);
+      border-color: rgba(150, 204, 71, 0.34);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    /* 款式 4：精致超椭圆方块（Squircle 18px） */
+    .fab-v4 {
+      border-radius: 18px;
+      background: var(--ds-accent); color: var(--ds-on-accent);
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--ds-accent) 36%, transparent), 0 2px 6px rgba(15, 20, 24, 0.12), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .col-head {
+      width: 100%; max-width: 418px;
+      display: flex; align-items: center; gap: 8px; padding: 0 4px;
+    }
+    .col-tag {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #161C1F; color: #FFFFFF; white-space: nowrap; flex: none;
+    }
+    body.wb-dark .col-tag { background: #E5E8EB; color: #121416; }
+    .col-name { font-size: 15px; font-weight: 600; }
+    .col-note {
+      width: 100%; max-width: 418px; padding: 13px 15px; border-radius: 14px;
+      background: rgba(255,255,255,0.86); border: 1px solid rgba(22,28,31,0.08);
+      font-size: 13px; line-height: 1.55; color: #465056;
+    }
+    body.wb-dark .col-note { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: #A6AEB5; }
+    .col-note strong { color: inherit; font-weight: 600; }
+
+    /* 手机壳 */
+    .phone-shell {
+      padding: 8px; border-radius: 46px; background: #141719;
+      box-shadow: 0 22px 48px -18px rgba(15, 20, 24, 0.36), 0 4px 14px rgba(15, 20, 24, 0.14);
+    }
+    .phone {
+      position: relative; width: var(--sim-w, 402px); height: 780px; border-radius: 38px; overflow: hidden;
+      background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-sans);
+      display: flex; flex-direction: column;
+    }
+
+    /* 状态栏 & 顶栏 */
+    .p-status {
+      position: relative; z-index: 3; height: 44px; padding: 12px 24px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none;
+    }
+    .p-island { width: 96px; height: 26px; border-radius: 999px; background: #0C0E0E; }
+    .p-nav-sub {
+      position: relative; z-index: 3; height: 52px; padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none;
+    }
+    .p-nav-title-center {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      max-width: 62%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--ds-ink);
+    }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--ds-ink); display: grid; place-items: center; cursor: pointer; flex: none;
+    }
+    .icon-btn:hover { background: var(--ds-press-weak); }
+
+    .p-body {
+      position: relative; z-index: 2; flex: 1; overflow-y: auto; scrollbar-width: none;
+      padding: 12px 20px 104px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .p-body::-webkit-scrollbar { display: none; }
+
+    /* ── 1. 回忆大堂态：通栏精致分组列表卡（告别左偏散乱小块） ── */
+    .sec-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 2px;
+    }
+    .sec-label { font-size: 13px; font-weight: 600; color: var(--ds-ink-muted); }
+    .sec-link {
+      border: 0; background: none; padding: 2px 0; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 2px;
+      font: 500 13px/1 var(--ds-font-sans); color: var(--ds-brand);
+    }
+    .group-list {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); overflow: hidden;
+    }
+    .group-item {
+      width: 100%; min-height: 52px; padding: 12px 16px; border: 0; background: transparent;
+      border-bottom: 1px solid var(--ds-line-subtle); color: var(--ds-ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; cursor: pointer; font: 500 15px/1.35 var(--ds-font-sans);
+    }
+    .group-item:last-child { border-bottom: 0; }
+    .group-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .group-item-ico { color: var(--ds-ink-muted); flex: none; }
+    .group-item-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .group-item-chev { color: var(--ds-ink-muted); opacity: 0.7; flex: none; }
+
+    /* ── 2. 回忆活跃对话态：色相校准后的用户气泡 + 精致 AI 回复卡 ── */
+    .chat-user-wrap { display: flex; justify-content: flex-end; }
+    .chat-user-bubble {
+      max-width: 82%; padding: 11px 15px;
+      border-radius: 18px 18px 6px 18px;
+      background: var(--ds-accent-soft);
+      border: 1px solid color-mix(in srgb, var(--ds-accent) 18%, transparent);
+      color: var(--ds-ink); font-size: 15px; line-height: 1.5;
+    }
+    .chat-ai-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chat-ai-p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ds-ink); }
+    .chat-ai-foot {
+      display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+      padding-top: 4px; border-top: 1px solid var(--ds-line-subtle);
+    }
+    .copy-mini-btn {
+      height: 32px; padding: 0 10px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--ds-ink-muted); font: 500 12px/1 var(--ds-font-sans);
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .copy-mini-btn:hover { background: var(--ds-press-weak); color: var(--ds-ink); }
+
+    /* ── 3. 日报列表 & 日报正文 ── */
+    .brief-tools { display: flex; align-items: center; gap: 8px; padding: 2px 20px 8px; flex: none; }
+    .search-pill {
+      flex: 1; height: 42px; padding: 0 14px; border-radius: 14px;
+      background: var(--ds-surface); border: 1px solid var(--ds-line-subtle);
+      box-shadow: var(--ds-card-shadow);
+      display: flex; align-items: center; gap: 8px; color: var(--ds-ink-muted); font-size: 14px;
+    }
+    .cal-locate-btn {
+      width: 42px; height: 42px; border-radius: 14px; flex: none;
+      background: var(--ds-surface); border: 1px solid var(--ds-line-subtle);
+      box-shadow: var(--ds-card-shadow); color: var(--ds-ink-secondary);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .brief-card {
+      width: 100%; text-align: left; cursor: pointer;
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .brief-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brief-date-wrap { display: flex; align-items: center; gap: 7px; font-size: 16.5px; font-weight: 600; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+    .dot-unread { width: 6px; height: 6px; border-radius: 50%; background: var(--ds-danger); flex: none; }
+    .brief-preview { font-size: 14.5px; line-height: 1.55; color: var(--ds-ink-secondary); }
+
+    /* 日报正文阅读卡 */
+    .report-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow);
+      padding: 20px 20px 14px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .report-h1 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .report-sec-h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ds-ink); }
+    .report-p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ds-ink-secondary); }
+    .report-ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 15px; line-height: 1.55; color: var(--ds-ink-secondary); }
+
+    /* ── 4. 首页 + 无 X 内联展开聆听条（同源亮绿呼吸点 + 恒定单岛底栏 + 黄圈位纯图标回忆圆钮） ── */
+    .p-nav-home {
+      position: relative; z-index: 3; height: 62px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
+    }
+    .p-wordmark { font-size: 24px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .p-wordmark .o { color: var(--ds-accent); }
+    .p-listen {
+      position: relative; height: 46px; padding: 0 12px 0 15px; border-radius: 999px;
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      display: flex; align-items: center; gap: 10px; overflow: hidden; cursor: pointer; flex: none;
+    }
+    .p-listen-copy { display: flex; flex-direction: column; gap: 1px; text-align: left; }
+    .p-listen-copy b { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .p-listen-copy span { font-size: 11px; color: var(--ds-listen-sub); font-variant-numeric: tabular-nums; }
+    .dither-canvas { display: block; flex: none; }
+
+    /* 无 X 内联展开聆听条（校准为与收起态完全同源的 --ds-listen-dot 亮绿呼吸点） */
+    .inline-listen-open {
+      width: 100%; height: 50px; padding: 5px 6px 5px 16px; border-radius: 999px;
+      background: var(--ds-listen-bg); color: var(--ds-listen-fg);
+      border: 1px solid var(--ds-listen-border);
+      box-shadow: 0 8px 22px rgba(15, 20, 24, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .inline-listen-info {
+      border: 0; background: none; padding: 0; color: inherit; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;
+    }
+    .listen-dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%; flex: none;
+      background: var(--ds-listen-dot);
+      box-shadow: 0 0 0 4px rgba(166, 219, 78, 0.18);
+    }
+    .inline-listen-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .inline-listen-txt b { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+    .inline-listen-txt span { font-size: 11.5px; color: var(--ds-listen-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inline-listen-stop {
+      height: 38px; padding: 0 14px; border-radius: 999px; border: 0; flex: none;
+      background: var(--ds-listen-stop-bg); color: var(--ds-listen-stop-fg);
+      font: 600 13px/1 var(--ds-font-sans); display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .stop-sq { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+
+    /* 首页定型内容样式（零黄光） */
+    .eyebrow { font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .h1-day { margin: 2px 0 10px; font-size: 27px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+    .p-card {
+      background: var(--ds-surface); border: var(--ds-card-border);
+      border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); padding: 15px 17px;
+    }
+    .rhythm-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+    .rhythm-num { font-size: 25px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .rhythm-num small { font-size: 12.5px; font-weight: 400; color: var(--ds-ink-secondary); margin: 0 4px 0 2px; }
+    .rhythm-axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .speaker-chip {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 12px; font-weight: 500;
+    }
+
+    /* 悬浮玻璃追问栏 & 恒定单岛底栏 + 黄圈位回忆圆钮 */
+    .floating-scrim {
+      position: absolute; inset: auto 0 0; height: 96px; z-index: 14; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--ds-bg) 86%, transparent) 48%, var(--ds-bg) 100%);
+    }
+    .ask-float-row {
+      position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 16;
+      height: 52px; padding: 6px 6px 6px 18px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    [data-ds-theme="dark"] .ask-float-row {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .ask-placeholder { font-size: 14px; color: var(--ds-ink-muted); }
+    .ask-send-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: 0;
+      background: var(--ds-tag-bg); color: var(--ds-ink-muted);
+      display: grid; place-items: center; flex: none;
+    }
+    .ask-send-btn.ready { background: var(--ds-accent); color: var(--ds-on-accent); }
+
+    .recall-corner-orb {
+      position: absolute; right: 20px; bottom: 90px; z-index: 16;
+      width: 48px; height: 48px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 6px 20px rgba(15, 20, 24, 0.11), 0 1px 3px rgba(15, 20, 24, 0.05);
+      color: var(--ds-brand); display: grid; place-items: center; cursor: pointer;
+    }
+    [data-ds-theme="dark"] .recall-corner-orb {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    }
+    .floating-dock-row {
+      position: absolute; left: 20px; right: 20px; bottom: 22px; z-index: 16;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .floating-nav-pill {
+      width: 100%; height: 56px; padding: 4px 5px; border-radius: 999px;
+      background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ds-line-crisp);
+      box-shadow: 0 8px 26px rgba(15, 20, 24, 0.10), 0 1px 3px rgba(15, 20, 24, 0.05);
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    [data-ds-theme="dark"] .floating-nav-pill {
+      background: color-mix(in srgb, var(--ds-surface) 90%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .floating-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      border-radius: 999px; color: var(--ds-ink-muted); font-size: 10.5px; font-weight: 500;
+      letter-spacing: -0.01em; min-width: 0; padding: 0 2px;
+    }
+    .floating-tab.active { background: var(--ds-tag-bg); color: var(--ds-brand); font-weight: 600; }
+    .floating-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .home-indicator {
+      position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 18;
+      width: 120px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ds-ink) 26%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <header class="wb-bar">
+    <div class="wb-brand">
+      <span class="wb-badge">规范君 · 批次 3</span>
+      <div>
+        <div class="wb-title">Recall 回忆对话 · 日报列表与正文 · 无 X 聆听展开条（零加戏提质版）</div>
+        <div class="wb-sub">右侧首页同时落地主厨画圈定型的「恒定单岛底栏 + 黄圈位纯图标回忆圆钮」· 支持点击日报进正文、点击聆听条收放</div>
+      </div>
+    </div>
+
+    <div class="wb-controls">
+      <div class="wb-seg" role="group" aria-label="画板">
+        <button data-board="fab4" aria-pressed="true">画板 3 · 「回忆」按钮 4 款精雕直选</button>
+        <button data-board="recall" aria-pressed="false">画板 1 · 回忆大堂 &amp; 活跃对话</button>
+        <button data-board="briefs" aria-pressed="false">画板 2 · 日报 &amp; 无 X 聆听展开条</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="屏宽">
+        <button data-width="402" aria-pressed="true">402px 常规</button>
+        <button data-width="375" aria-pressed="false">375px 下限</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="语言">
+        <button data-lang="zh" aria-pressed="true">中文</button>
+        <button data-lang="en" aria-pressed="false">English</button>
+        <button data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+      <div class="wb-seg" role="group" aria-label="主题">
+        <button data-theme="light" aria-pressed="true">浅色</button>
+        <button data-theme="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wb-main">
+    <section id="boardFab4" class="grid-4"></section>
+    <section id="boardRecall" class="grid-2" hidden></section>
+    <section id="boardBriefs" class="grid-2" hidden></section>
+  </main>
+
+  <script>
+    const state = {
+      board: 'fab4', width: '402', lang: 'zh', theme: 'light',
+      briefDetailOpen: false,
+      listenExpanded: true
+    };
+
+    const COPY = {
+      zh: {
+        home: '首页', timeline: 'Timeline', agent: 'Agent', settings: '设置', recall: '回忆',
+        recent: '最近聊过', all28: '全部 28 条', askInit: '问问你的记忆…', askMore: '继续追问…', askBrief: '就这份回顾继续追问…',
+        chatTitle: '樱花季前上线来得及吗',
+        u1: '赶樱花季前上线，田中觉得来得及吗？',
+        a1p1: '田中的判断是「赶得上就冲一版」—— 樱花季前是最好的窗口，前提是日文本地化和代理商合同这两件在一月底前落定。',
+        a1p2: '你当时没把话说死，只说回去对一下排期。',
+        u2: '最近关于日本上线还有什么决定？',
+        a2p1: '你可以继续追问这个话题的细节，比如当时的结论、参与的人，或后续安排。',
+        copy: '复制',
+        briefs: '日报', briefSearch: '搜索日报内容',
+        b1d: '4月29日', b1f: '2026年4月29日', b1p: '产品继续聚焦聆听、检索与召回；记忆宫殿倾向分形界面。',
+        b2d: '4月28日', b2p: 'ASR 拟增加 pre-buffer；本轮 OKR 计划减少两项。',
+        b3d: '4月27日', b3p: '硬件计划 5 月中旬交付、6 月众筹；定价方案待确认。',
+        sumH: '总结', todoH: '待办',
+        todo1: '验证声音识别延迟能否低于 80ms。', todo2: '确认记忆宫殿下一轮分形界面方案。',
+        listening: '正在聆听', listenSub: '今日 8 小时', stopListen: '停止聆听',
+        date: '4月30日 · 星期四', today: '今日记忆', hr: '小时', min: '分', segCount: '8 段对话 · 今日声痕', now: '现在',
+        hiTitle: '刚刚聊到的重点', quote: '“樱花季前上线最好，赶得上就冲一版。”', quoteSub: '和田中聊日本上线时机'
+      },
+      en: {
+        home: 'Home', timeline: 'Timeline', agent: 'Agent', settings: 'Settings', recall: 'Recall',
+        recent: 'Recent chats', all28: 'All 28', askInit: 'Ask your memories…', askMore: 'Ask a follow-up…', askBrief: 'Follow up on this brief…',
+        chatTitle: 'Can we make cherry blossom season?',
+        u1: 'Does Tanaka think we can ship before cherry blossom season?',
+        a1p1: 'Tanaka said to ship if we can make it — before cherry blossom season is the best window, provided JP localization and distributor terms close by end of January.',
+        a1p2: 'You kept it open and said you would check the schedule first.',
+        u2: 'Any other recent decisions on Japan launch?',
+        a2p1: 'You can keep digging into the conclusions, people involved, or follow-up owners from that thread.',
+        copy: 'Copy',
+        briefs: 'Daily brief', briefSearch: 'Search daily briefs',
+        b1d: 'Apr 29', b1f: 'Apr 29, 2026', b1p: 'Focused on listening, retrieval, and recall; memory palace leaning toward fractal layout.',
+        b2d: 'Apr 28', b2p: 'Considering ASR pre-buffer; planning to trim two items from this OKR cycle.',
+        b3d: 'Apr 27', b3p: 'Hardware targeting mid-May delivery and June crowdfunding; pricing still open.',
+        sumH: 'Summary', todoH: 'Action items',
+        todo1: 'Verify voice recognition latency stays under 80ms.', todo2: 'Confirm next fractal layout proposal for memory palace.',
+        listening: 'Listening', listenSub: '8h today', stopListen: 'Stop',
+        date: 'Thursday, Apr 30', today: 'Today’s memories', hr: 'hr', min: 'min', segCount: '8 memories · trace', now: 'Now',
+        hiTitle: 'Latest highlight', quote: '“Launching before cherry blossom season is ideal — ship if we can.”', quoteSub: 'Japan launch timing with Tanaka'
+      },
+      ja: {
+        home: 'ホーム', timeline: 'Timeline', agent: 'Agent', settings: '設定', recall: '思い出す',
+        recent: '最近の対話', all28: '全 28 件', askInit: '記憶に聞いてみる…', askMore: '続けて質問…', askBrief: 'この日報について質問…',
+        chatTitle: '桜の季節前に間に合う？',
+        u1: '桜の季節前にリリースできると田中さんは思っている？',
+        a1p1: '田中さんは「間に合うなら一版出したい」と判断。1 月末までに日本語化と代理店契約が固まれば最良のタイミング。',
+        a1p2: 'あなたはその場では確定せず、まずスケジュールを確認すると伝えた。',
+        u2: '日本リリースについて他の決定事項は？',
+        a2p1: '当時の結論、関係者、次のアクションについてさらに掘り下げて確認できます。',
+        copy: 'コピー',
+        briefs: '日報', briefSearch: '日報を検索',
+        b1d: '4月29日', b1f: '2026年4月29日', b1p: 'リスニング・検索・リコール体験に注力。記憶の宮殿はフラクタル構成を検討中。',
+        b2d: '4月28日', b2p: 'ASR に pre-buffer 追加を検討。今期 OKR は 2 項目削減予定。',
+        b3d: '4月27日', b3p: 'ハードウェアは 5 月中旬納品・6 月クラファン予定。価格は確認待ち。',
+        sumH: 'まとめ', todoH: 'ToDo',
+        todo1: '音声認識の遅延が 80ms 未満に収まるか検証する。', todo2: '記憶の宮殿の次回フラクタル案を確定する。',
+        listening: 'リスニング中', listenSub: '今日 8時間', stopListen: '停止',
+        date: '4月30日・木曜日', today: '今日の記憶', hr: '時間', min: '分', segCount: '記憶 8 件・声の軌跡', now: '現在',
+        hiTitle: '直近のハイライト', quote: '「桜の季節前にリリースできればベスト。」', quoteSub: '田中さんと日本リリースの時期を相談'
+      }
+    };
+
+    const ic = (name, size = 18) => `<i data-lucide="${name}" width="${size}" height="${size}" aria-hidden="true"></i>`;
+    const tr = k => COPY[state.lang][k];
+
+    function phoneShell(inner) {
+      return `
+        <div class="phone-shell">
+          <div class="phone" data-ds-theme="${state.theme}" style="--sim-w:${state.width}px">
+            <div class="p-status"><span>9:41</span><div class="p-island"></div><span style="display:flex;gap:5px">${ic('wifi', 14)}${ic('battery-full', 16)}</span></div>
+            ${inner}
+          </div>
+        </div>
+      `;
+    }
+
+    function recallLobbyHtml() {
+      const items = [
+        ['file-text', state.lang==='zh'?'2026年4月29日 · 日报':state.lang==='ja'?'2026年4月29日・日報':'Apr 29, 2026 · Daily brief'],
+        ['file-text', state.lang==='zh'?'2026年4月28日 · 日报':state.lang==='ja'?'2026年4月28日・日報':'Apr 28, 2026 · Daily brief'],
+        ['file-text', state.lang==='zh'?'2026年4月27日 · 日报':state.lang==='ja'?'2026年4月27日・日報':'Apr 27, 2026 · Daily brief'],
+        ['message-square', tr('chatTitle')],
+        ['message-square', state.lang==='zh'?'日本上线还卡在哪':state.lang==='ja'?'日本リリースの課題は？':'What’s blocking Japan launch?'],
+      ];
+      return `
+        <div class="p-nav-sub">
+          <button type="button" class="icon-btn" aria-label="back">${ic('chevron-left', 22)}</button>
+          <div class="p-nav-title-center">${tr('recall')}</div>
+          <button type="button" class="icon-btn" aria-label="history">${ic('history', 20)}</button>
+        </div>
+        <div class="p-body" style="padding-top:18px">
+          <div class="sec-row">
+            <span class="sec-label">${tr('recent')}</span>
+            <button type="button" class="sec-link"><span>${tr('all28')}</span>${ic('chevron-right', 14)}</button>
+          </div>
+          <div class="group-list">
+            ${items.map(([ico, label]) => `
+              <button type="button" class="group-item">
+                <span class="group-item-left">${ic(ico, 16)}<span class="group-item-txt">${label}</span></span>
+                <span class="group-item-chev">${ic('chevron-right', 15)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="floating-scrim"></div>
+        <div class="ask-float-row">
+          <span class="ask-placeholder">${tr('askInit')}</span>
+          <button type="button" class="ask-send-btn" aria-label="send">${ic('arrow-up', 18)}</button>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function recallActiveChatHtml() {
+      return `
+        <div class="p-nav-sub">
+          <button type="button" class="icon-btn" aria-label="back">${ic('chevron-left', 22)}</button>
+          <div class="p-nav-title-center">${tr('chatTitle')}</div>
+          <button type="button" class="icon-btn" aria-label="history">${ic('history', 20)}</button>
+        </div>
+        <div class="p-body">
+          <div class="chat-user-wrap"><div class="chat-user-bubble">${tr('u1')}</div></div>
+          <div class="chat-ai-card">
+            <p class="chat-ai-p">${tr('a1p1')}</p>
+            <p class="chat-ai-p">${tr('a1p2')}</p>
+            <div class="chat-ai-foot">
+              <button type="button" class="copy-mini-btn">${ic('copy', 14)}<span>${tr('copy')}</span></button>
+            </div>
+          </div>
+          <div class="chat-user-wrap"><div class="chat-user-bubble">${tr('u2')}</div></div>
+          <div class="chat-ai-card">
+            <p class="chat-ai-p">${tr('a2p1')}</p>
+            <div class="chat-ai-foot">
+              <button type="button" class="copy-mini-btn">${ic('copy', 14)}<span>${tr('copy')}</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="floating-scrim"></div>
+        <div class="ask-float-row">
+          <span class="ask-placeholder">${tr('askMore')}</span>
+          <button type="button" class="ask-send-btn ready" aria-label="send">${ic('arrow-up', 18)}</button>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function briefsPhoneHtml() {
+      if (state.briefDetailOpen) {
+        return `
+          <div class="p-nav-sub">
+            <button type="button" class="icon-btn" data-brief-detail="0" aria-label="back">${ic('chevron-left', 22)}</button>
+            <div class="p-nav-title-center">${tr('briefs')}</div>
+            <div style="width:44px"></div>
+          </div>
+          <div class="p-body">
+            <article class="report-card">
+              <h1 class="report-h1">${tr('b1f')}</h1>
+              <div>
+                <h2 class="report-sec-h2">${tr('sumH')}</h2>
+                <p class="report-p">${tr('b1p')}</p>
+              </div>
+              <div>
+                <h2 class="report-sec-h2">${tr('todoH')}</h2>
+                <ul class="report-ul">
+                  <li>${tr('todo1')}</li>
+                  <li>${tr('todo2')}</li>
+                </ul>
+              </div>
+              <div class="chat-ai-foot">
+                <button type="button" class="copy-mini-btn">${ic('copy', 14)}<span>${tr('copy')}</span></button>
+              </div>
+            </article>
+          </div>
+          <div class="floating-scrim"></div>
+          <div class="ask-float-row">
+            <span class="ask-placeholder">${tr('askBrief')}</span>
+            <button type="button" class="ask-send-btn" aria-label="send">${ic('arrow-up', 18)}</button>
+          </div>
+          <div class="home-indicator"></div>
+        `;
+      }
+      const list = [
+        [tr('b1d'), tr('b1p')],
+        [tr('b2d'), tr('b2p')],
+        [tr('b3d'), tr('b3p')]
+      ];
+      return `
+        <div class="p-nav-sub">
+          <button type="button" class="icon-btn" aria-label="back">${ic('chevron-left', 22)}</button>
+          <div class="p-nav-title-center">${tr('briefs')}</div>
+          <button type="button" class="icon-btn" aria-label="settings">${ic('settings', 20)}</button>
+        </div>
+        <div class="brief-tools">
+          <div class="search-pill">${ic('search', 16)}<span>${tr('briefSearch')}</span></div>
+          <button type="button" class="cal-locate-btn" aria-label="date">${ic('calendar-days', 18)}</button>
+        </div>
+        <div class="p-body" style="padding-bottom:32px">
+          ${list.map(([d, p]) => `
+            <button type="button" class="brief-card" data-brief-detail="1">
+              <div class="brief-card-head">
+                <span class="brief-date-wrap"><span>${d}</span><span class="dot-unread"></span></span>
+                <span style="color:var(--ds-ink-muted)">${ic('chevron-right', 16)}</span>
+              </div>
+              <div class="brief-preview">${p}</div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function homeWithListenExpandedHtml() {
+      const headerInner = state.listenExpanded
+        ? `
+          <div class="inline-listen-open">
+            <button type="button" class="inline-listen-info" data-toggle-listen="0" title="点击收起">
+              <span class="listen-dot-pulse"></span>
+              <span class="inline-listen-txt"><b>${tr('listening')}</b><span>Apple Watch Series 10</span></span>
+            </button>
+            <button type="button" class="inline-listen-stop" data-toggle-listen="0">
+              <span class="stop-sq"></span><span>${tr('stopListen')}</span>
+            </button>
+          </div>
+        `
+        : `
+          <div class="p-wordmark">Hem<span class="o">o</span>ry</div>
+          <button type="button" class="p-listen" data-toggle-listen="1" title="点击展开无 X 聆听条">
+            <div class="p-listen-copy"><b>${tr('listening')}</b><span>${tr('listenSub')}</span></div>
+            <canvas class="dither-canvas" data-dither="pill" width="42" height="28"></canvas>
+          </button>
+        `;
+      return `
+        <div class="p-nav-home">${headerInner}</div>
+        <div class="p-body" style="padding-bottom:138px">
+          <div>
+            <div class="eyebrow">${tr('date')}</div>
+            <h2 class="h1-day">${tr('today')}</h2>
+            <div class="p-card">
+              <div class="rhythm-top">
+                <div class="rhythm-num">6<small>${tr('hr')}</small>05<small>${tr('min')}</small></div>
+                <span class="eyebrow">${tr('segCount')}</span>
+              </div>
+              <canvas class="dither-canvas" data-dither="rhythm" width="320" height="42" style="width:100%;height:42px"></canvas>
+              <div class="rhythm-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>${tr('now')}</span></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:17px;font-weight:600;display:inline-flex;align-items:center;gap:4px">${tr('hiTitle')} ${ic('chevron-right', 16)}</span>
+            </div>
+            <div class="p-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ds-ink-muted);margin-bottom:7px">
+                <span class="speaker-chip">田中 · Sarah</span><span>19:00 – 19:30</span>
+              </div>
+              <div style="font-size:16px;font-weight:500;line-height:1.5;margin-bottom:8px">${tr('quote')}</div>
+              <div style="font-size:12.5px;color:var(--ds-ink-muted);display:flex;justify-content:space-between;align-items:center">
+                <span>${tr('quoteSub')}</span>${ic('chevron-right', 15)}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-scrim"></div>
+        <button type="button" class="recall-corner-orb" aria-label="${tr('recall')}" title="${tr('recall')}">${ic('message-square-plus', 21)}</button>
+        <div class="floating-dock-row">
+          <nav class="floating-nav-pill">
+            <div class="floating-tab active">${ic('house', 19)}<span>${tr('home')}</span></div>
+            <div class="floating-tab">${ic('history', 19)}<span>${tr('timeline')}</span></div>
+            <div class="floating-tab">${ic('bot', 19)}<span>${tr('agent')}</span></div>
+            <div class="floating-tab">${ic('settings-2', 19)}<span>${tr('settings')}</span></div>
+          </nav>
+        </div>
+        <div class="home-indicator"></div>
+      `;
+    }
+
+    function compactHomeFabHtml(fabClass, withMiniDither = false) {
+      return `
+        <div class="phone-shell compact">
+          <div class="phone compact" data-ds-theme="${state.theme}">
+            <div class="p-nav-home" style="padding:12px 16px 0;height:56px">
+              <div class="p-wordmark" style="font-size:21px">Hem<span class="o">o</span>ry</div>
+              <div class="p-listen" style="height:38px;padding:0 10px 0 12px;gap:7px">
+                <div class="p-listen-copy"><b style="font-size:11.5px">${tr('listening')}</b><span style="font-size:10px">${tr('listenSub')}</span></div>
+                <canvas class="dither-canvas" data-dither="pill" width="32" height="22"></canvas>
+              </div>
+            </div>
+            <div class="p-body" style="padding:10px 16px 136px;gap:12px">
+              <div>
+                <div class="eyebrow">${tr('date')}</div>
+                <h2 class="h1-day" style="font-size:23px;margin:1px 0 8px">${tr('today')}</h2>
+                <div class="p-card" style="padding:12px 14px">
+                  <div class="rhythm-top" style="margin-bottom:6px">
+                    <div class="rhythm-num" style="font-size:21px">6<small>${tr('hr')}</small>05<small>${tr('min')}</small></div>
+                    <span class="eyebrow" style="font-size:11px">${tr('segCount')}</span>
+                  </div>
+                  <canvas class="dither-canvas" data-dither="rhythm" width="240" height="34" style="width:100%;height:34px"></canvas>
+                </div>
+              </div>
+              <div class="p-card" style="padding:13px 14px">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ds-ink-muted);margin-bottom:6px">
+                  <span class="speaker-chip" style="font-size:11px;padding:2px 8px">田中 · Sarah</span><span>19:00</span>
+                </div>
+                <div style="font-size:14px;font-weight:500;line-height:1.48">${tr('quote')}</div>
+              </div>
+              <div class="p-card" style="padding:12px 14px">
+                <div style="font-size:14px;font-weight:600;margin-bottom:4px">${tr('b1f')}</div>
+                <div style="font-size:12.5px;line-height:1.45;color:var(--ds-ink-secondary)">${tr('b1p')}</div>
+              </div>
+            </div>
+            <div class="floating-scrim"></div>
+            <button type="button" class="fab-v ${fabClass}" aria-label="${tr('recall')}">
+              ${withMiniDither ? '<canvas data-dither="orb" width="54" height="54"></canvas>' : ''}
+              <i data-lucide="message-square-plus" width="23" height="23" stroke-width="2" aria-hidden="true"></i>
+            </button>
+            <div class="floating-dock-row" style="left:14px;right:14px;bottom:18px">
+              <nav class="floating-nav-pill" style="height:52px">
+                <div class="floating-tab active">${ic('house', 17)}<span>${tr('home')}</span></div>
+                <div class="floating-tab">${ic('history', 17)}<span>${tr('timeline')}</span></div>
+                <div class="floating-tab">${ic('bot', 17)}<span>${tr('agent')}</span></div>
+                <div class="floating-tab">${ic('settings-2', 17)}<span>${tr('settings')}</span></div>
+              </nav>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBoards() {
+      document.getElementById('boardFab4').innerHTML = [
+        {
+          tag: '款式 1 · 主动作绿球',
+          name: '品牌绿饱满浮球（54px）',
+          inner: compactHomeFabHtml('fab-v1', false),
+          note: '明确的主操作焦点，饱满清晰、一眼可点；浅/深两色都有柔和同色浮光投影。'
+        },
+        {
+          tag: '款式 2 · 品牌最独特',
+          name: '深炭微点阵浮球（54px）',
+          inner: compactHomeFabHtml('fab-v2', true),
+          note: '深炭底 + 极淡动态点阵 + 亮绿图标，与右上角「正在聆听」黑胶囊形成「右上录进 → 右下召回」对角呼应！'
+        },
+        {
+          tag: '款式 3 · 轻奢白玻璃',
+          name: '玉石玻璃 + 微绿内晕球',
+          inner: compactHomeFabHtml('fab-v3', false),
+          note: '保留浅色轻盈路线，但升级为立体高光边 + 极淡绿内晕 + 加粗图标，彻底告别干瘪。'
+        },
+        {
+          tag: '款式 4 · 超椭圆高级感',
+          name: '54px 超椭圆（18px 圆角）',
+          inner: compactHomeFabHtml('fab-v4', false),
+          note: '圆角呼应页面 20px 卡片、又与下方 999px 导航胶囊拉开层次，线性克制且辨识度高。'
+        }
+      ].map(c => `
+        <article class="col">
+          <div class="col-head" style="max-width:318px"><span class="col-tag">${c.tag}</span><span class="col-name" style="font-size:13.5px">${c.name}</span></div>
+          ${c.inner}
+          <div class="col-note" style="max-width:318px;font-size:12px">${c.note}</div>
+        </article>
+      `).join('');
+
+      document.getElementById('boardRecall').innerHTML = [
+        {
+          tag: '回忆 · 大堂态',
+          name: '通栏精致分组卡 + 悬浮毛玻璃输入框',
+          inner: recallLobbyHtml(),
+          note: '<strong>解决左偏散乱</strong>：将参差堆在左半屏的「最近聊过」收进完整通栏白浮卡，「全部 28 条 &gt;」自然锚定分节行右侧，顶部保留返回与历史图标，零增删功能。'
+        },
+        {
+          tag: '回忆 · 活跃对话态',
+          name: '色相校准的用户气泡 + 轻盈复制尾行 + 渐隐追问栏',
+          inner: recallActiveChatHtml(),
+          note: '<strong>色盘统一</strong>：彻底替换跑偏的薄荷青气泡，改用同源克制橄榄浅底；复制键收进带弱分隔线的规范尾行；底部追问胶囊与记忆详情页 100% 共享组件与渐隐遮罩。'
+        }
+      ].map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner)}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+
+      document.getElementById('boardBriefs').innerHTML = [
+        {
+          tag: '日报 · 列表与正文',
+          name: '等高搜索与日历浮钮（点任意日报卡可切进正文！）',
+          inner: briefsPhoneHtml(),
+          note: '<strong>交互可直接体验</strong>：修复日历定位键裸飘失衡，补齐与搜索框等高 <code>42px</code> 的白底独立按钮；<strong>点击任意日报卡可切进「日报正文」阅读态</strong>（底部带悬浮毛玻璃追问栏）。'
+        },
+        {
+          tag: '无 X 聆听展开条 + 黄圈位定型',
+          name: '同源亮绿呼吸点（点顶部条可实时收放）+ 首页单岛底栏',
+          inner: homeWithListenExpandedHtml(),
+          note: '<strong>一石二鸟验证</strong>：① 保留「无 X 展开条」交互，把跳色的青绿点校准为与点阵同源的亮绿呼吸点（点击可收放）；② 同步展示你画圈拍板的<strong>单岛 4-Tab 底栏 + 右上黄圈位 `48px` 纯图标回忆圆钮</strong>实景！'
+        }
+      ].map(c => `
+        <article class="col">
+          <div class="col-head"><span class="col-tag">${c.tag}</span><span class="col-name">${c.name}</span></div>
+          ${phoneShell(c.inner)}
+          <div class="col-note">${c.note}</div>
+        </article>
+      `).join('');
+    }
+
+    let animFrame = 0;
+    function startDither() {
+      cancelAnimationFrame(animFrame);
+      const canvases = [...document.querySelectorAll('canvas[data-dither]')];
+      const dark = state.theme === 'dark';
+      const acc = dark ? [150,204,71] : [93,138,20];
+      const mute = dark ? [229,232,235] : [22,28,31];
+      const HOUR_WEIGHTS = [0.7,0.3,0.1,0,0,0,0,0.35,0.55,0.6,0.95,0.55,0.6,0.55,0.08,0.08,0.55,0.1,0.6,0.1,0,0,0,0];
+      function tick(ts) {
+        const t = ts * 0.0016;
+        for (const cv of canvases) {
+          const ctx = cv.getContext('2d');
+          const w = cv.width, h = cv.height;
+          ctx.clearRect(0, 0, w, h);
+          if (cv.dataset.dither === 'pill') {
+            for (let x = 2; x < w; x += 5) {
+              for (let y = 3; y < h; y += 5) {
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.4 - x * 0.16 + y * 0.22);
+                const alpha = (0.10 + 0.68 * wave) * (0.25 + 0.75 * (x / w));
+                ctx.fillStyle = `rgba(166,219,78,${alpha.toFixed(3)})`;
+                ctx.fillRect(x, y, 2, 2);
+              }
+            }
+          } else if (cv.dataset.dither === 'orb') {
+            for (let x = 5; x < w - 3; x += 6) {
+              for (let y = 5; y < h - 3; y += 6) {
+                const dist = Math.hypot(x - w/2, y - h/2) / (w/2);
+                const wave = 0.5 + 0.5 * Math.sin(t * 1.6 - x * 0.14 + y * 0.14);
+                const alpha = Math.max(0, (1 - dist * 0.72) * (0.08 + 0.34 * wave));
+                ctx.fillStyle = `rgba(166,219,78,${alpha.toFixed(3)})`;
+                ctx.fillRect(x, y, 1.8, 1.8);
+              }
+            }
+          } else if (cv.dataset.dither === 'rhythm') {
+            const step = 5, cols = Math.floor(w / step), rows = Math.floor(h / step);
+            for (let c = 0; c < cols; c++) {
+              const hr = Math.min(23, Math.floor((c / cols) * 24));
+              const energy = HOUR_WEIGHTS[hr];
+              for (let r = 0; r < rows; r++) {
+                const fromBottom = (rows - 1 - r) / (rows - 1);
+                const active = energy > 0.05 && fromBottom <= energy;
+                const shimmer = 0.5 + 0.5 * Math.sin(t * 1.2 + c * 0.35 + r * 0.6);
+                ctx.fillStyle = active
+                  ? `rgba(${acc[0]},${acc[1]},${acc[2]},${(0.30 + 0.65 * shimmer * (0.5 + 0.5 * energy)).toFixed(3)})`
+                  : `rgba(${mute[0]},${mute[1]},${mute[2]},${dark ? 0.08 : 0.055})`;
+                ctx.fillRect(c * step + 1, r * step + 1, 2.2, 2.2);
+              }
+            }
+          }
+        }
+        animFrame = requestAnimationFrame(tick);
+      }
+      if (canvases.length) animFrame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      document.body.classList.toggle('wb-dark', state.theme === 'dark');
+      document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.board === state.board)));
+      document.querySelectorAll('[data-width]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.width === state.width)));
+      document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+      document.querySelectorAll('[data-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
+
+      document.getElementById('boardFab4').hidden = state.board !== 'fab4';
+      document.getElementById('boardRecall').hidden = state.board !== 'recall';
+      document.getElementById('boardBriefs').hidden = state.board !== 'briefs';
+      renderBoards();
+      if (window.lucide) lucide.createIcons();
+      startDither();
+    }
+
+    document.addEventListener('click', e => {
+      const bd = e.target.closest('[data-brief-detail]');
+      if (bd) { state.briefDetailOpen = bd.dataset.briefDetail === '1'; sync(); return; }
+      const tl = e.target.closest('[data-toggle-listen]');
+      if (tl) { state.listenExpanded = tl.dataset.toggleListen === '1'; sync(); return; }
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.board) state.board = btn.dataset.board;
+      if (btn.dataset.width) state.width = btn.dataset.width;
+      if (btn.dataset.lang) state.lang = btn.dataset.lang;
+      if (btn.dataset.theme) state.theme = btn.dataset.theme;
+      sync();
+    });
+
+    sync();
+  </script>
+</body>
+</html>

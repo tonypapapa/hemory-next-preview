@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 DeepSeek</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · DeepSeek(形态=模型,经「壳」接入)
+     配图=OpenClaw Control UI 重绘(深色),演示数据 + 英文界面,无任何用户数据。
+
+     批 770(用户定方向)——本页由「用 DeepSeek Harness」整体改写为「把 DeepSeek 接进 OpenClaw 用」。
+     原因(逐条查证,非推断):
+       · 消费级 DeepSeek(chat.deepseek.com 网页 / iOS / Android)不是 MCP 客户端,官方零记载;
+         官方下载页只有 iOS/Android,**没有任何桌面版**
+       · DeepSeek Harness(dsh)确实是官方的壳、也确有本地端(浏览器界面 127.0.0.1:3080),但三道坎:
+         ① GitHub Releases 十余个版本全是 prerelease 且 assets 为空 —— **官方从未发过安装包**
+            (网上那些"已签名 DMG"全是第三方打包,不可给用户)
+         ② 官方仅两种起法:`npx @deepseek-ai/dsh web` 或 git clone 自建 —— 都要敲命令,撞「教程不进命令行」
+         ③ **对话里加不了 MCP**:Settings 只有 General / Models 两页、无 MCP;官方全量工具清单里
+            MCP 相关只有 list/read 三个只读工具,没有任何增删改;默认 workspace-write 沙箱
+            还会把 agent 挡在 ~/.dsh 之外。官方唯一路径是人工改 cordis.patch.yml
+         · 且 dsh 自标 developer preview:"THERE WILL BE COMPATIBILITY-BREAKING CHANGES."
+       故改走 OpenClaw —— 与 Grok 页同一条动线,也与其余教程统一。
+
+     OpenClaw 内置 DeepSeek provider(https://docs.openclaw.ai/providers/deepseek):
+       内置模型 id:deepseek/deepseek-flash、deepseek-v4-flash、deepseek-v4-pro、deepseek-v4-flash-vision-exp
+       登录方式:**仅 API key**(env `DEEPSEEK_API_KEY`,在 platform.deepseek.com/api_keys 申请)——
+       注意与 Grok 不同:Grok 可用 SuperGrok / X Premium 订阅走 OAuth,DeepSeek 目前只能用密钥,
+       故本页第 1 步多一句密钥提示,Grok 页没有。
+     顶栏可点选模型:"The chat header model and thinking pickers patch the active session immediately"
+       (https://docs.openclaw.ai/web/control-ui/chat)
+
+     批 773(用户定):措辞不锁死 OpenClaw —— 用户不一定用它调模型。
+       正文改为「你的 agent 客户端」+ 拿 OpenClaw 作举例(配图仍是 OpenClaw,小字点明「图里是 OpenClaw」);
+       并在第 3 步补一行兜底:客户端不会自己动手(如 Cherry Studio 那类只能设置页填表的)
+       就走 App 的「查看配置和接入信息」手填。**别在正文点名推荐未验证过的第三方客户端** ——
+       已查的里面 Cherry Studio 只能填表、ChatWise 的 agent 模式干脆禁用 MCP、
+       Open WebUI 仅管理员可加,点名会误导。
+     需验证:对话里让 agent 自行加 MCP,官方未写成推荐路径(官方给的是 + → Connectors 表单
+       与 openclaw mcp add 命令);agent 具备 exec 能力故可达。上线前请实测一次。
+     配图里模型选择器只写模型名(窄屏不换行);OpenClaw 内置完整 id 为 `deepseek/deepseek-v4-pro`。
+     另注:模型 id 会随版本更替,改版时对照 docs.openclaw.ai/providers/deepseek 的内置清单。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>DeepSeek</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 DeepSeek</div>
+  <p class="tut-intro">DeepSeek 是个模型,它自己的网页版和手机 App 还不能接外部记忆库——得把它装进一个 agent 客户端里用。下面拿最主流的 <b>OpenClaw</b> 举例;你要是已经在用别的客户端,道理完全一样:选好 DeepSeek 当模型,再粘提示词。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">在你的 agent 客户端里,把模型换成 <b>DeepSeek</b>。</div>
+    <div class="tut-step-sub">图里是 OpenClaw——顶栏的模型选择器点一下就能换。头一回用要先给它填一把 DeepSeek 的 API 密钥,在 DeepSeek 开放平台申请。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-side narrow">
+          <div class="mw-cap">OpenClaw</div>
+          <div class="mw-item cur">New session</div>
+          <div class="mw-item">Settings</div>
+          <div class="mw-item">MCP</div>
+          <div class="mw-item">Plugins</div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-crumb">Model　<b>deepseek-v4-pro</b>　▾</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-crumb">Model　<b>deepseek-v4-pro</b>　▾</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己把 Hemory 加好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">如果它提示需要你批准执行,同意即可。万一你用的客户端不会自己动手(只能在设置里手动填),就点 Hemory 底部的<b>「查看配置和接入信息」</b>,把地址与 Key 填进它的 MCP 设置里。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-dark">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server "hemory" ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Message OpenClaw</span><span class="ret">⏎</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>

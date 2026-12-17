@@ -1,0 +1,88 @@
+/* 设计变量 — Braun dark theme
+   来源：hemory-webapp-braun.html 当前深色界面 token（v0.6.21 visual port 还原）。
+   graphite / steel 材质栈，替代旧 iOS 温和深灰 #2C2C30 体系。
+   只放主题相关变量；theme-invariant 在 base.css，phone layout 在各 surface css。 */
+
+:root {
+  /* Surfaces: graphite / steel material stack */
+  --bg-panel:     #101112;
+  --bg:           #17191B;
+  --bg-elevated:  #23262A;
+  --bg-raised:    #32363B;
+  --bg-control:   #4C5259;
+  --bg-sidebar:   #101112;
+
+  /* Text — 批：--ink 近纯白 #F1F2F3 → 柔白 #D8DBDF。石墨深底上纯白标题/正文
+     过亮刺眼，柔白护眼、更贴 Braun 哑光。--ink-rgb 不动（线 / tint / 描边走
+     rgba(var(--ink-rgb))，只降文字直接色，不动结构体系）。 */
+  --ink:          #D8DBDF;
+  --ink-soft:     #ADB1B7;
+  --ink-mute:     #858A91;
+
+  /* Borders */
+  --line:         #2C3034;
+  --line-soft:    rgba(241, 242, 243, 0.09);
+  --line-strong:  rgba(241, 242, 243, 0.18);
+
+  /* Functional accent */
+  --accent:       #D96A3A;
+  --accent-hover: #E67848;
+  --accent-pale:  rgba(217, 106, 58, 0.16);
+
+  --green:        #7FA98F;
+  --user-bubble:  #292D31;
+
+  /* 批 102：display surface 退役（见 light.css 注释）。dark 主题下
+     重绑到本主题 ink 体系 = masthead 与正文同纸，去掉"恒深色块"。 */
+  --display-bg:       var(--bg);
+  --display-ink:      var(--ink);
+  --display-ink-soft: var(--ink-soft);
+  --display-ink-mute: var(--ink-mute);
+
+  /* RGB triplets for rgba(var(--x-rgb), a) */
+  --ink-rgb:      242, 243, 244;
+  --bg-rgb:       23, 25, 27;
+  --accent-rgb:   217, 106, 58;
+  /* 批 262：tag 角色色 RGB triplet —— dark 版本
+     深背景下提亮 hue，让 12-15% 透明叠加仍能透出色相；
+     与字色协同：bg 浅色叠加 + fg 高亮度 = 跨主题可读 */
+  --green-rgb:    127, 169, 143;
+  /* dither 点阵：listening 主色(亮青绿) / paused·idle 中性灰 */
+  --m-dither-listen: 195, 228, 120;
+  --m-dither-mute:   130, 138, 148;
+  --team-rgb:     143, 167, 212;
+  --family-rgb:   156, 211, 188;
+  --client-rgb:   224, 186, 132;
+  --friend-rgb:   189, 165, 203;
+
+  /* tag 字色 · Layer 2a 关系语义（浅色字配深底，dark 提亮版）
+     批 284：原 --tag-{role}-fg 改名 --tag-rel-{role}-fg */
+  --tag-rel-team-fg:    #8FA7D4;
+  --tag-rel-family-fg:  #9CD3BC;
+  --tag-rel-client-fg:  #E0BA84;
+  --tag-rel-friend-fg:  #BDA5CB;
+  /* tag 字色 · Layer 2b 主题语义 —— 别名到 rel */
+  --tag-cat-work-fg:     var(--tag-rel-team-fg);
+  --tag-cat-family-fg:   var(--tag-rel-family-fg);
+  --tag-cat-personal-fg: var(--tag-rel-client-fg);
+  --tag-cat-thought-fg:  var(--tag-rel-friend-fg);
+
+  /* 批 301：dark 主题 frosted 卡下层底色 —— 半透明 bg-elevated 调；
+     用 #28-2C 区域跟 page bg #17191B 拉开一档但不刺眼，role tint
+     上层叠加后保持隐约可见的身份色。**修复 light 用 rgba(255,255,255,0.48)
+     在 dark 直接套用时卡片严重泛白**的硬伤。 */
+  --card-frosted-base:   rgba(40, 44, 50, 0.55);
+
+  /* Material shadows, no glow */
+  --shadow-color: 0, 0, 0;
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 2px 6px rgba(var(--shadow-color), 0.30);
+  --shadow-composer:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 16px 38px rgba(var(--shadow-color), 0.32);
+  --shadow-fab:
+    0 2px 4px rgba(var(--shadow-color), 0.40),
+    0 16px 40px rgba(var(--shadow-color), 0.45);
+  --shadow-sheet: 0 -6px 24px rgba(var(--shadow-color), 0.45);
+}

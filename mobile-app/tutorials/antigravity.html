@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把 Hemory 接入 Antigravity</title>
+<link rel="stylesheet" href="../../shared/style/vars/base.css?v=hdr101">
+<link rel="stylesheet" href="../../shared/style/vars/pixelos.css?v=hdr101" data-theme-name="pixelos">
+<link rel="stylesheet" href="../../shared/style/vars/night.css?v=hdr101" data-theme-name="night">
+<link rel="stylesheet" href="_framework.css?v=t25">
+<script src="_framework.js?v=t25"></script>
+<!-- 接入教程 · Google Antigravity(A 类:agent 自己写 mcp_config.json)
+     配图=**Antigravity 2.0 桌面应用**界面重绘(近黑深色),演示数据 + 英文界面,无任何用户数据。
+
+     批 772(用户拿真实客户端截图纠正,已整页重画):
+       原页画的是「Explorer 文件树 + 右侧 Agent 面板」,第 1 步写「打开右侧的 Agent 面板」——
+       那是 **Antigravity for IDEs(编辑器插件)** 的样子,**不是用户装的那个**。
+       官方把产品分成四个 surface:Antigravity 2.0(桌面应用)/ CLI / SDK / for IDEs。
+       用户实际用的是桌面应用:左栏 New Conversation(⌘N)、Conversation History、Scheduled Tasks、
+       Projects(带「+」的文件夹图标新建)、底部 Settings;窗口正中就是 chat input,
+       占位文案 "Ask anything, @ to mention, / for actions";输入框下方一排是
+       「+ / 模型选择器(如 Gemini 3.1 Pro) / MCP 状态 / 麦克风」,再下一行是运行位置(Local)。
+       用户原话:「应该是右侧的对话框中直接粘贴文案就行」—— 故第 1 步不再让人去找面板。
+       教训已记入 skill:同一产品的不同 surface 长相天差地别,写之前先确认用户装的是哪个。
+
+     路径来源:
+       https://antigravity.google/docs/getting-started (四个 surface 的官方命名;⌘N = New Conversation;
+                                                       左栏「folder with a '+' icon」新建项目;主输入框称 chat input)
+       https://antigravity.google/docs/mcp/           (stdio/SSE/streamable HTTP/websocket;
+                                                       **远程字段必须 serverUrl**,官方明写 url/httpUrl 不支持;
+                                                       配置在 ~/.gemini/config/mcp_config.json 或 .agents/mcp_config.json)
+     批 755(用户定):统一「对话框粘贴提示词」三步,手填 JSON 退路从正文撤出。
+     用户已实测本工具可走「粘提示词自动配好」这条路(与 Codex / WorkBuddy 同批实测)。
+
+     需验证:MCP 状态在输入框下方那一排的**正常态**写什么 —— 我只见过报错态写「MCP Error」,
+       没见过接好之后的标签,故正文只说「接好后不再报错」、配图里不画这个标签,不编。 -->
+</head>
+<body>
+  <div class="site-only site-top"><span class="site-brand">Hemory</span><span class="site-kicker">帮助中心</span></div>
+  <div class="site-only site-crumb"><a href="index.html">接入教程</a> / <b>Antigravity</b></div>
+  <div class="tut-page">
+  <nav class="site-only tut-nav"></nav>   <!-- 批 777:侧栏由 _framework.js 统一注入,名单在那里改 -->
+  <div class="tut-wrap">
+  <div class="tut-title">把 Hemory 接入 Antigravity</div>
+  <p class="tut-intro">Antigravity 的 agent 能自己动手完成配置,把提示词交给它就行。</p>
+
+  <div class="tut-step"><span class="tut-num">1</span>
+    <div><div class="tut-step-txt">打开 <b>Antigravity</b>,点左上角 <b>New Conversation</b> 开一个新对话。</div>
+    <div class="tut-step-sub">对话框就在窗口正中,直接用当前这个也行。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step1">
+    <div class="shot"><div class="mockwin sk-ink">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:230px">
+        <div class="mw-side">
+          <div class="mw-item cur">New Conversation</div>
+          <div class="mw-item">Conversation History</div>
+          <div class="mw-item">Scheduled Tasks</div>
+          <div class="mw-cap">Projects</div>
+          <div class="mw-item dim">Website redesign</div>
+          <div class="mw-item dim">Q3 planning</div>
+          <div class="mw-user"><span>Settings</span></div>
+        </div>
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-crumb"><b>Website redesign</b>　⌄</div>
+          <div class="mw-composer"><span>Ask anything, @ to mention, / for actions</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>＋　　Gemini 3.1 Pro　⌄</span><span>Local　⌄</span></div>
+          <div class="mw-spacer"></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">2</span>
+    <div><div class="tut-step-txt">回到 Hemory,点底部<b>「复制提示词」</b>,粘贴进对话框发送。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step2">
+    <div class="shot"><div class="mockwin sk-ink">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-spacer"></div>
+          <div class="mw-composer filled"><span>Please connect hemory as my memory vault (add an MCP server) with the config below. When done, call search_memory once to confirm it works:<br>URL: https://mcp.hemory.app/mcp<br>Key: hmk_••••••••Dyvn</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>＋　　Gemini 3.1 Pro　⌄</span><span>Local　⌄</span></div>
+          <div class="mw-spacer"></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  <div class="tut-step"><span class="tut-num">3</span>
+    <div><div class="tut-step-txt">它会自己接好,并搜一条你的记忆做验证。</div>
+    <div class="tut-step-sub">输入框下面那排会显示 MCP 的连接状态,接好后不再报错。</div></div>
+  </div>
+  <figure class="tut-shot" data-slot="step3">
+    <div class="shot"><div class="mockwin sk-ink">
+      <div class="mw-chrome"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></div>
+      <div class="mw-body" style="min-height:215px">
+        <div class="mw-main">
+          <div class="mw-bubble">Please connect hemory as my memory vault…</div>
+          <div class="mw-toolline">Added MCP server <span class="mw-mono">hemory</span> ›</div>
+          <div class="mw-toolline">Called <span class="mw-mono">search_memory("last week")</span> · 3 results ›</div>
+          <div class="mw-para"><span class="mw-ok">✓ Connected.</span> Verified with one memory: "Last Wednesday you confirmed <code>S-03</code> Japan pricing with Mike…"</div>
+          <div class="mw-spacer"></div>
+          <div class="mw-composer"><span>Ask anything, @ to mention, / for actions</span><span class="ret">⏎</span></div>
+          <div class="mw-bar"><span>＋　　Gemini 3.1 Pro　⌄</span><span>Local　⌄</span></div>
+        </div>
+      </div>
+    </div></div>
+  </figure>
+
+  </div>
+  </div>
+  <div class="site-only site-foot"><a href="index.html">← 全部接入教程</a></div>
+</body>
+</html>
