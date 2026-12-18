@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Hemory Next Design System v1.1 · 防漂移自动校验守门员（lint-ds.mjs）
+ * Hemory Next Design System v1.2 · 防漂移自动校验守门员（lint-ds.mjs）
  *
  * 检查项：
  *   1. next/ui.css 禁止出现未走 Token 的硬编码 #hex 色值（mask-image 的 #000 除外）
@@ -76,11 +76,15 @@ lines.forEach((rawLine, idx) => {
 const checkPairs = [
   ['--ds-bg', tokensJson.color.light.bg.$value],
   ['--ds-surface', tokensJson.color.light.surface.$value],
+  ['--ds-ink-reading', tokensJson.color.light.inkReading?.$value],
   ['--ds-accent', tokensJson.color.light.accent.$value],
   ['--ds-radius-lg', tokensJson.radius.lg.$value],
   ['--ds-radius-md', tokensJson.radius.md.$value],
   ['--ds-radius-sm', tokensJson.radius.sm.$value]
 ];
+if (!tokensJson.color.dark.inkReading?.$value) {
+  issues.push('tokens.json 缺少深色 color.dark.inkReading，请运行 node build-tokens-json.mjs');
+}
 for (const [cssVar, expected] of checkPairs) {
   const re = new RegExp(`${cssVar}\\s*:\\s*${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
   if (!re.test(tokensCss)) {
@@ -101,10 +105,15 @@ if (fs.existsSync(layerPath)) {
     const sel = m[1].trim();
     const body = m[2];
     const isIconish = /#nxNav button(?![^,]*(::|svg|span))|\.ac-icon|\.row-chev/.test(sel) && !/:active|indicator/.test(sel);
-    if (!isIconish) continue;
-    if (/(^|;)\s*color\s*:\s*rgba\(/.test(body)) issues.push(`图标/底栏使用半透明 color（会产生交点亮斑）: ${sel.slice(0, 90)}`);
-    const op = body.match(/(^|;)\s*opacity\s*:\s*([\d.]+)/);
-    if (op && Number(op[2]) > 0 && Number(op[2]) < 1) issues.push(`图标使用 opacity ${op[2]} 压暗（应改不透明实色 token）: ${sel.slice(0, 90)}`);
+    if (isIconish) {
+      if (/(^|;)\s*color\s*:\s*rgba\(/.test(body)) issues.push(`图标/底栏使用半透明 color（会产生交点亮斑）: ${sel.slice(0, 90)}`);
+      const op = body.match(/(^|;)\s*opacity\s*:\s*([\d.]+)/);
+      if (op && Number(op[2]) > 0 && Number(op[2]) < 1) issues.push(`图标使用 opacity ${op[2]} 压暗（应改不透明实色 token）: ${sel.slice(0, 90)}`);
+    }
+    const isGreenForbidden = /\.m-rec-utt-name|\.m-artifact-library-link|\.m-chat-pending-spin|\.m-pd-me-mark/.test(sel);
+    if (isGreenForbidden && /--ds-(?:accent|brand|listen-dot|listen-glow)\b/.test(body)) {
+      issues.push(`违反绿色职责锁（非聆听语义组件禁止引用绿色 token）: ${sel.slice(0, 90)}`);
+    }
   }
 }
 
@@ -114,4 +123,4 @@ if (issues.length > 0) {
   process.exit(1);
 }
 
-console.log('✅ Hemory Next Design System v1.1 Lint 通过（0 违规：零裸色值 · 零杂字重 · 零斜体 · 圆角闭环 · tokens.json 同步）');
+console.log('✅ Hemory Next Design System v1.2 Lint 通过（0 违规：零裸色值 · 零杂字重 · 零斜体 · 圆角闭环 · 绿色职责锁 · tokens.json 同步）');

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Hemory Next Design System v1.1 · 标本站</title>
-  <link rel="stylesheet" href="./tokens.css?v=2.2.0">
+  <title>Hemory Next Design System v1.2 · 标本站</title>
+  <link rel="stylesheet" href="./tokens.css?v=2.2.2">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-sans); -webkit-font-smoothing: antialiased; }
@@ -160,6 +160,7 @@
     .slot.idle.frag::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: var(--ds-ink-muted); }
     .slot.future { box-shadow: inset 0 0 0 1.5px var(--ds-line-crisp); }
     .slot.now { background: var(--ds-brand); }
+    .slot.now::before { content: ''; position: absolute; inset: -3px; border-radius: 8px; background: color-mix(in srgb, var(--ds-brand) 22%, transparent); z-index: -1; }
     .slot.sel { outline: 2px solid var(--ds-ink); outline-offset: 1px; }
     .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
     .readout { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 13px; color: var(--ds-ink-secondary); min-width: 0; }
@@ -173,13 +174,33 @@
     .more { position: relative; display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); cursor: pointer; }
     .more::after { content: ''; position: absolute; inset: -14px -8px; }
     .card { background: var(--ds-surface); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); }
-    .quote { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-    .quote-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .quote { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .quote-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
+    .quote-h { font-size: 17px; font-weight: 600; line-height: 1.38; letter-spacing: -0.01em; color: var(--ds-ink); }
+    .quote-txt { font-size: 15px; font-weight: 400; line-height: 1.56; color: var(--ds-ink-secondary); }
+    .quote-sub { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums; }
+    .brief-full { margin-top: 10px; padding: 15px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .brief-prose { margin: 0; font-size: 15px; font-weight: 400; line-height: 1.64; color: var(--ds-ink-reading); }
+    .agent-mini-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+    .agent-mini-h { width: 24px; height: 24px; border-radius: 7px; background: var(--ds-obsidian); color: var(--ds-obsidian-fg); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+    .agent-mini-dots { display: inline-flex; gap: 3px; }
+    .agent-mini-dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--ds-ink-muted); opacity: 0.55; }
+    .agent-mini-brands { font-size: 11px; font-weight: 600; color: var(--ds-ink-secondary); letter-spacing: 0.01em; }
+    .seg-bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 14px; }
+    .seg-bar-row .seg-full { flex: 1; margin: 0; }
+    .art-pill { height: 40px; padding: 0 13px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ds-ink) 6.5%, transparent); color: var(--ds-ink-secondary); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; flex: none; }
+    .read-demo { width: 100%; background: var(--ds-surface); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-card-shadow); padding: 16px 18px; }
+    .read-demo h4 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ds-ink); }
+    .read-demo h5 { margin: 14px 0 5px; font-size: 15px; font-weight: 600; color: var(--ds-ink); }
+    .read-demo p { margin: 0 0 8px; font-size: 15px; line-height: var(--ds-lh-reading); color: var(--ds-ink-reading); }
+    .read-demo ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: var(--ds-lh-reading); color: var(--ds-ink-reading); }
+    .read-demo li { margin-bottom: 4px; }
+    .spk-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 12px; font-weight: 600; }
+    .spk-pill .amber { width: 5px; height: 5px; border-radius: 50%; background: var(--ds-warn); }
+    .spk-pill .cta { font-size: 11px; font-weight: 500; color: var(--ds-ink-muted); }
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--ds-tag-bg); color: var(--ds-ink-secondary); font-size: 11px; font-weight: 500; }
     .chip.lg { font-size: 13px; }
-    .quote-txt { font-size: 15px; font-weight: 500; line-height: 1.55; }
-    .quote-sub { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ds-ink-muted); }
-    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .bento .card { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 10px; min-height: 138px; }
     .bento-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--ds-ink-muted); }
     .bento-head span { display: inline-flex; align-items: center; gap: 5px; }
@@ -266,8 +287,11 @@
     .btn.sm { width: auto; height: 44px; padding: 0 20px; font-size: 15px; }
     .icon-btn { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--ds-surface); color: var(--ds-ink-muted); box-shadow: var(--ds-card-shadow); display: grid; place-items: center; cursor: pointer; }
     .icon-btn::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; outline: 1px dashed color-mix(in srgb, var(--ds-danger) 60%, transparent); }
-    .input { width: 100%; height: 44px; border: 0; border-radius: var(--ds-radius-md); background: var(--ds-surface-muted); padding: 0 14px; font-size: 15px; color: var(--ds-ink); }
+    .input { width: 100%; height: 44px; border: 0; border-radius: 999px; background: var(--ds-surface); box-shadow: var(--ds-card-shadow); padding: 0 16px; font-size: 15px; color: var(--ds-ink); }
     .input::placeholder { color: var(--ds-ink-muted); }
+    .composer-demo { width: 100%; height: 48px; border-radius: 999px; background: var(--ds-surface); box-shadow: var(--ds-card-shadow); padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--ds-ink-muted); }
+    .composer-send { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--ds-cta-bg); color: var(--ds-cta-fg); display: grid; place-items: center; flex: none; }
+    .composer-send::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; outline: 1px dashed color-mix(in srgb, var(--ds-danger) 55%, transparent); }
 
     /* 动效 */
     .motion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -300,7 +324,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="top-title">Hemory Next Design System<span>v1.1 · 2026-12-16</span></div>
+    <div class="top-title">Hemory Next Design System<span>v1.2 · 2026-12-18</span></div>
     <div class="top-spacer"></div>
     <a class="link" href="./DESIGN-SYSTEM.md">规范文档</a>
     <a class="link" href="./tokens.css">tokens.css</a>
@@ -334,23 +358,23 @@
       <!-- 0 -->
       <section class="s" id="s0">
         <p class="s-kicker">00 · 一句话基准</p>
-        <h1 class="s-title">暗室里的一盏绿灯</h1>
-        <p class="s-lead">底盘、卡片、文字都是纯中性的黑白灰，层级只靠明暗反差立住。全屏唯一的颜色，是那盏表示「正在听」的绿灯。</p>
+        <h1 class="s-title">静室里的一盏绿灯</h1>
+        <p class="s-lead">日间素白、夜间纯黑，底盘、卡片、文字都是纯中性的黑白灰，层级只靠明暗反差立住。全屏唯一的颜色，是那盏表示「正在听」的绿灯。</p>
         <div class="hero-metaphor">
           <div class="metaphor-card">
             <canvas id="metaphorCv"></canvas>
             <h2>只有一处在发光</h2>
-            <p>绿色只给聆听声场、声痕当前光点与 Agent 传输脉冲。其余一律黑白。</p>
+            <p>绿色只给聆听声场、声痕当前光点、Agent 连接脉冲与核心「自动聆听」开关。其余一律黑白。</p>
           </div>
           <div class="corollaries">
-            <div class="corollary"><b>1 · 绿色只代表"正在听"</b><span>底栏、主按钮、开关、选中勾、头像、标签一律黑白。</span></div>
+            <div class="corollary"><b>1 · 绿色只代表"正在听"与核心聆听开关</b><span>底栏、主按钮、普通开关、选中勾、头像、标签、逐字稿说话人一律不刷绿。</span></div>
             <div class="corollary"><b>2 · 数据就是装饰</b><span>每屏一个 44px 主角读数，其余靠字号对比和留白。不用插画、渐变卡、emoji。</span></div>
             <div class="corollary"><b>3 · 导航浮在内容之上</b><span>内容是平的（画布 + 零描边浮卡），导航是材质（毛玻璃底栏、黑曜石圆钮）。</span></div>
           </div>
         </div>
         <div class="rules">
           <div class="rule"><span class="n">1</span><div><b>别加戏</b>：删掉它用户还能懂，就删。</div></div>
-          <div class="rule"><span class="n">2</span><div><b>绿色职责锁</b>：只在聆听胶囊 / 声痕光点 / Agent 脉冲。</div></div>
+          <div class="rule"><span class="n">2</span><div><b>绿色职责锁</b>：只在聆听胶囊 / 声痕光点 / Agent 脉冲 / 核心「自动聆听」开关。</div></div>
           <div class="rule"><span class="n">3</span><div><b>卡片零描边</b>：层级只靠画布与卡面明暗。</div></div>
           <div class="rule"><span class="n">4</span><div><b>封闭标尺</b>：7 档字阶 · 3 档字重 · 4 档圆角 · 4px 网格。</div></div>
           <div class="rule"><span class="n">5</span><div><b>图标用不透明实色</b>：禁止 rgba / opacity 压暗线性图标。</div></div>
@@ -376,7 +400,7 @@
         </div>
         <h3 class="sub">信号色（面积 ≤ 5%）</h3>
         <div class="sw-grid" data-swatches="listen-dot:聆听绿,brand:品牌绿,warn:警示琥珀,danger:危险红,live:实时青"></div>
-        <p class="note">品牌绿只用于声痕当前光点、「● 聆听中」小圆点与 Logo 字母 o；绿色实底按钮已退役。</p>
+        <p class="note">品牌绿只用于声痕当前光点、「● 聆听中」圆点、核心「自动聆听」开关开启态与 Logo 字母 o；警示琥珀用于待标记计数点与逐字稿待标说话人 5px 微点；绿色实底按钮已退役。</p>
         <h3 class="sub">对话分类色（只用于声痕槽位与时间轴水印）</h3>
         <div class="sw-grid" data-swatches="cat-meeting:会议,cat-work:工作,cat-learning:学习,cat-meal:用餐,cat-chitchat:闲聊,cat-social:社交"></div>
         <h3 class="sub">一屏色彩预算</h3>
@@ -396,7 +420,7 @@
       <section class="s" id="s2">
         <p class="s-kicker">02 · 字阶</p>
         <h2 class="s-title">7 档字号 · 3 档字重</h2>
-        <p class="s-lead">Plus Jakarta Sans + 苹方。主角 44 : 正文 15 = 2.93×。大号静态读数用 proportional-nums，时间戳与刻度用 tabular-nums。</p>
+        <p class="s-lead">Plus Jakarta Sans + 苹方。主角 44 : 正文 15 = 2.93×。大号静态读数用 proportional-nums，时间戳与刻度用 tabular-nums；二级长文正文统一回归 15px / 1.65（<code>--ds-lh-reading</code>）配双模式防眩墨色 <code>--ds-ink-reading</code>（浅 #22282E / 深 #DCE1E8）。</p>
         <div class="panel" id="typeTable"></div>
       </section>
 
@@ -467,10 +491,10 @@
       <section class="s" id="s6">
         <p class="s-kicker">06 · 页面实物</p>
         <h2 class="s-title">组件放在整屏里看</h2>
-        <p class="s-lead">底栏可点击、可横向拖选；声痕槽位可点选。这三屏覆盖一级页（带回忆圆钮 / 不带）、二级页与底部弹层。</p>
+        <p class="s-lead">底栏可点击、可横向拖选；声痕槽位可点选。这三屏覆盖首页（带回忆圆钮）、个人页（不带回忆圆钮）以及 Timeline 一级页 + 底部确认弹层。</p>
         <div class="phones">
           <div class="phone-wrap">
-            <div class="phone-cap">首页 · 一级页<span>Logo + 胶囊 · 44px 主角 · 声痕 · 引文卡 · Bento · 双岛底栏</span></div>
+            <div class="phone-cap">首页 · 一级页（v1.2）<span>Logo + 胶囊 · 44px 主角 · Session Tape v2 · 重点卡 · 人物/Agent Bento · 通栏叙事日报</span></div>
             <div class="phone" id="phoneHome">
               <div class="phone-island"></div>
               <div class="phone-status"><span>9:41</span><span data-icons="signal" data-size="16"></span></div>
@@ -485,24 +509,29 @@
                   <div class="slots" id="slots"></div>
                   <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
                   <div class="readout" id="readout"></div>
-                  <div class="sec-head"><h3 class="sec-title">刚刚聊到的重点</h3><button class="more" type="button">查看记忆列表<span data-icons="chevron-right" data-size="14"></span></button></div>
-                  <div class="card quote">
-                    <div class="quote-top"><span class="chip lg">田中 · Sarah</span><span>19:00 – 19:30</span></div>
-                    <div class="quote-txt">“樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。”</div>
-                    <div class="quote-sub"><span>和田中聊日本上线时机</span><span class="chev" data-icons="chevron-right" data-size="16"></span></div>
+                  <div class="card quote" style="margin-top: 18px;">
+                    <div class="quote-kicker"><span data-icons="file-text" data-size="13"></span>刚刚聊到的重点</div>
+                    <div class="quote-h">和田中聊日本上线时机</div>
+                    <div class="quote-txt">樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。</div>
+                    <div class="quote-sub"><span>19:00 – 19:30 · 30 分钟 · 田中</span></div>
                   </div>
                   <div class="bento">
                     <div class="card">
-                      <div class="bento-head"><span><span data-icons="file-text" data-size="14"></span>日报<span class="dot" style="background: var(--ds-danger);"></span></span><span class="chev" data-icons="chevron-right" data-size="14"></span></div>
-                      <div class="bento-lead">产品继续聚焦聆听、检索与召回；记忆宫殿倾向分形界面。</div>
-                      <div class="bento-foot">4月29日 · 周三</div>
-                    </div>
-                    <div class="card">
-                      <div class="bento-head"><span><span data-icons="users" data-size="14"></span>人物</span><span class="chev" data-icons="chevron-right" data-size="14"></span></div>
+                      <div class="bento-head"><span><span data-icons="users" data-size="14"></span>人物</span></div>
                       <div class="bento-stat"><b>22</b><span>位人物</span></div>
                       <div class="bento-foot" style="margin-top: auto;"><span class="chip"><span class="dot" style="background: var(--ds-warn);"></span>7 位待标记</span></div>
                     </div>
+                    <div class="card">
+                      <div class="bento-head"><span><span data-icons="bot" data-size="14"></span>Agent</span></div>
+                      <div class="agent-mini-row"><span class="agent-mini-h">H</span><span class="agent-mini-dots"><i></i><i></i><i></i></span><span class="agent-mini-brands">GPT · Claude</span></div>
+                      <div class="bento-foot" style="margin-top: auto;"><span class="chip">连接 Agent</span></div>
+                    </div>
                   </div>
+                  <div class="card brief-full">
+                    <div class="bento-head"><span><span data-icons="file-text" data-size="14"></span>日报<span class="dot" style="background: var(--ds-danger);"></span></span><span>4月29日 · 周三</span></div>
+                    <p class="brief-prose">上午继续围绕聆听、检索与召回几条主线推进，声纹延迟目标压到 80ms 内还需真机复测；下午看了记忆宫殿的分形界面思路。</p>
+                  </div>
+                  <div class="sec-head" style="margin-top: 18px;"><h3 class="sec-title">最近</h3><button class="more" type="button">全部<span data-icons="chevron-right" data-size="14"></span></button></div>
                 </div>
               </div>
               <nav class="dock has-fab" data-dock><span class="dock-pill"></span></nav>
@@ -546,14 +575,20 @@
           </div>
 
           <div class="phone-wrap">
-            <div class="phone-cap">二级页 + 确认弹层<span>居中顶栏 · 分段器 · 主对话卡 · 无框碎语 · 分类水印 · Sheet</span></div>
+            <div class="phone-cap">Timeline 一级页 + 确认弹层<span>月份选择器顶栏 · 聆听胶囊 · 分段器 + 产出物 · 主对话卡 · 无框碎语 · Sheet</span></div>
             <div class="phone" id="phoneTl">
               <div class="phone-island"></div>
               <div class="phone-status"><span>9:41</span><span data-icons="signal" data-size="16"></span></div>
               <div class="phone-body">
                 <div class="phone-scroll">
-                  <div class="l2-head"><button class="back" type="button" aria-label="返回"><span data-icons="chevron-left" data-size="22"></span></button><h3>4月30日</h3></div>
-                  <div class="seg-full"><button type="button" aria-pressed="true"><span data-icons="history" data-size="14"></span>时间轴</button><button type="button" aria-pressed="false">列表</button></div>
+                  <div class="l1-head">
+                    <div class="l1-title" style="display: inline-flex; align-items: center; gap: 4px;">2026年4月<span style="color: var(--ds-ink-muted); display: inline-flex;" data-icons="chevron-down" data-size="18"></span></div>
+                    <button class="listen" type="button" aria-label="聆听状态"><canvas data-listen></canvas><span class="listen-txt"><b>正在聆听</b><span>今日 8 小时</span></span></button>
+                  </div>
+                  <div class="seg-bar-row">
+                    <div class="seg-full"><button type="button" aria-pressed="true"><span data-icons="history" data-size="14"></span>时间轴</button><button type="button" aria-pressed="false"><span data-icons="list" data-size="14"></span>列表</button></div>
+                    <button type="button" class="art-pill"><span data-icons="layers" data-size="14"></span>产出物</button>
+                  </div>
                   <div class="tl">
                     <div class="tl-time">08:30</div>
                     <div class="card tl-card"><h4>通勤路上语音备忘</h4><div class="cap">学习 · 20 分钟</div><span class="wm" style="color: color-mix(in srgb, var(--ds-cat-learning) var(--ds-watermark-mix), transparent);">LEARNING</span></div>
@@ -610,9 +645,12 @@
           </div>
           <div class="comp">
             <div class="comp-demo" style="flex-direction: column; align-items: stretch; gap: 0;">
-              <div class="seg-full" style="margin: 0;"><button type="button" aria-pressed="true" data-segdemo><span data-icons="history" data-size="14"></span>时间轴</button><button type="button" aria-pressed="false" data-segdemo><span data-icons="list" data-size="14"></span>列表</button></div>
+              <div class="seg-bar-row" style="margin: 0;">
+                <div class="seg-full"><button type="button" aria-pressed="true" data-segdemo><span data-icons="history" data-size="14"></span>时间轴</button><button type="button" aria-pressed="false" data-segdemo><span data-icons="list" data-size="14"></span>列表</button></div>
+                <button type="button" class="art-pill"><span data-icons="layers" data-size="14"></span>产出物</button>
+              </div>
             </div>
-            <div class="comp-spec"><b>分段器</b><p>整宽 · 高 40 · 内边距 3 · 轨道 ink 6.5% · 选中白卡（深色 surface）。与上下元素保持 ≥ 12px。</p></div>
+            <div class="comp-spec"><b>分段器 + 方案 2 产出物胶囊</b><p>左侧分段器与右侧凹槽「产出物」胶囊严格同高 40px 且齐底，不抢主分段器焦点；与上下元素保持 ≥ 12px。</p></div>
           </div>
           <div class="comp">
             <div class="comp-demo" style="flex-direction: column; align-items: stretch;">
@@ -624,10 +662,10 @@
             <div class="comp-spec"><b>列表分组行</b><p>行高 ≥ 52 · 图标 <code>--ds-icon-default</code> · 名称 15/500 · 值 13 muted · 箭头 <code>--ds-icon-chevron</code>。空间不足时值折到名称下方。</p></div>
           </div>
           <div class="comp">
-            <div class="comp-demo" style="flex-direction: column; align-items: stretch;">
-              <input class="input" placeholder="追问关于「David」…">
+            <div class="comp-demo" style="flex-direction: column; align-items: stretch; gap: 10px;">
+              <div class="composer-demo"><span>继续追问…</span><span class="composer-send"><span data-icons="arrow-up" data-size="16"></span></span></div>
             </div>
-            <div class="comp-spec"><b>输入框</b><p>底 <code>--ds-surface-muted</code> · 圆角 14（追问框 20）· 零描边 · 15px。发送键 44×44 黑白实心圆。</p></div>
+            <div class="comp-spec"><b>悬浮追问框 & 搜索胶囊</b><p>浮卡实底 <code>--ds-surface</code> · 全胶囊 <code>999px</code> · 零描边 · 底部去顶线改 <code>20px</code> 渐变托底。发送/停止键视觉 <code>32×32</code> 黑白实心圆，<code>::after</code> 扩至 <code>44×44</code> 热区。</p></div>
           </div>
           <div class="comp">
             <div class="comp-demo" style="justify-content: center;">
@@ -642,7 +680,28 @@
                 <button class="fab" type="button" aria-label="回忆" style="right: 0; bottom: 0;"><span data-icons="message-square-plus" data-size="20"></span>回忆</button>
               </div>
             </div>
-            <div class="comp-spec"><b>悬浮底栏 + 回忆圆钮</b><p>高 64 · 内边距 4 · 图标 20 · 文字 10.5 · 间距 5 · 选中胶囊四边 4px 同心 · 无任何彩色。回忆圆钮 64×64 黑曜石，只在首页与 Timeline 出现。</p></div>
+            <div class="comp-spec"><b>悬浮底栏 + 回忆圆钮</b><p>高 64 · 内边距 4 · 图标 20 · 文字 10.5 · 间距 5 · 选中胶囊四边 4px 同心 · 无任何彩色。回忆圆钮 64×64 黑曜石，只在首页与 Timeline 主 Tab（含时间轴 / 列表双子视图）出现。</p></div>
+          </div>
+          <div class="comp" style="grid-column: 1 / -1;">
+            <div class="comp-demo" style="align-items: flex-start; gap: 16px;">
+              <div class="read-demo" style="flex: 1.25; min-width: 260px;">
+                <h4>2026年4月29日</h4>
+                <p>上午继续围绕聆听、检索与召回几条主线推进，声纹延迟目标压到 80ms 内还需真机复测；下午看了记忆宫殿的分形界面思路。</p>
+                <h5>主要卡点（H2 · 15/600）</h5>
+                <ul>
+                  <li>日文本地化尚无明确负责人，需先锁定范围与排期。</li>
+                  <li>代理商分成条款未敲定，需本周内再次确认。</li>
+                </ul>
+              </div>
+              <div class="read-demo" style="flex: 1; min-width: 240px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                  <span class="spk-pill"><span class="amber"></span>可能是 Alex · 42%<span class="cta">· 标注 ›</span></span>
+                  <span style="font-size: 12px; color: var(--ds-ink-muted); font-variant-numeric: tabular-nums;">10:31</span>
+                </div>
+                <p style="margin: 0;">可以接进我们 ASR 之后做一个 pre-buffer 吗？这样首句漏字会少很多。</p>
+              </div>
+            </div>
+            <div class="comp-spec"><b>长文阅读与多轮逐字稿（v1.2 双模式防眩基准）</b><p>全站二级长文（日报 / 详情整理 / MD 文档 / 回忆 / 逐字稿）统一回归 <code>15px / 1.65</code> + <code>--ds-ink-reading</code>（浅 #22282E / 深 #DCE1E8），配 <code>20px</code> 标题、<code>15/600</code> H2 锚点与 <code>18px</code> 悬挂缩进；逐字稿未确认说话人去绿改中性胶囊 + <code>5px</code> 琥珀微点。</p></div>
           </div>
         </div>
       </section>
@@ -717,16 +776,16 @@
         <p class="s-kicker">11 · 验收清单</p>
         <h2 class="s-title">出图前逐项勾</h2>
         <div class="check">
-          <label><input type="checkbox">字号只在 44/28/20/17/15/13/11 内，字重只有 400/500/600</label>
+          <label><input type="checkbox">字号只在 44/28/20/17/15/13/11 内，字重只有 400/500/600；二级长文回归 15px / 1.65 + --ds-ink-reading</label>
           <label><input type="checkbox">每屏只有一个视觉主角</label>
-          <label><input type="checkbox">绿色只出现在聆听胶囊 / 声痕当前光点 / Agent 脉冲</label>
-          <label><input type="checkbox">卡片零描边，没有卡片套卡片</label>
+          <label><input type="checkbox">绿色只出现在聆听胶囊 / 声痕当前光点 / Agent 脉冲 / 核心「自动聆听」开关</label>
+          <label><input type="checkbox">卡片零描边，没有卡片套卡片，双行卡片 gap: 8px 满足邻近律</label>
           <label><input type="checkbox">图标与文字无半透明颜色、无 opacity 压暗</label>
-          <label><input type="checkbox">画布色 ≠ 卡片色</label>
-          <label><input type="checkbox">文字对比度 ≥ 4.5:1，图形 ≥ 3:1</label>
+          <label><input type="checkbox">画布色 ≠ 卡片色，深色长文无 OLED 光渗眩光</label>
+          <label><input type="checkbox">文字对比度 ≥ 4.5:1，图形 ≥ 3:1；停止生成按钮双主题高对比可见</label>
           <label><input type="checkbox">所有可点元素热区 ≥ 44×44</label>
           <label><input type="checkbox">弹层阴影只在 .open，弹层打开时底栏隐藏</label>
-          <label><input type="checkbox">底部内容不被底栏截断，Home 条下方不漏字</label>
+          <label><input type="checkbox">底部内容不被底栏截断，Home 条下方不漏字，首屏无旧版闪屏</label>
           <label><input type="checkbox">402 / 375 × 浅 / 深 × 中 / 英 / 日 全矩阵 2x 截图过目</label>
           <label><input type="checkbox">node lint-ds.mjs 通过</label>
         </div>
@@ -744,7 +803,10 @@
       'message-square-plus': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/>',
       'chevron-right': '<path d="m9 18 6-6-6-6"/>',
       'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+      'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
       'arrow-up-right': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+      layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
       mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
       shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
       lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -796,7 +858,7 @@
     }
     function renderLadders() {
       const items = [
-        ['ink', '主文字 ink', 'text'], ['ink-secondary', '次文字 secondary', 'text'], ['ink-muted', '辅助文字 muted', 'text'],
+        ['ink', '主文字 ink', 'text'], ['ink-reading', '阅读正文 reading', 'text'], ['ink-secondary', '次文字 secondary', 'text'], ['ink-muted', '辅助文字 muted', 'text'],
         ['icon-default', '列表图标', 'icon', 'mic'], ['icon-chevron', '行尾箭头', 'icon', 'chevron-right'], ['tab-inactive', '底栏未选中', 'icon', 'history']
       ];
       document.querySelectorAll('[data-ladder]').forEach(box => {
@@ -815,7 +877,7 @@
       ['display', 28, '1.15', '-0.025em', 600, 'Timeline', '一级页顶栏标题（中日文 26px）· Bento 数字'],
       ['title', 20, '1.25', '-0.02em', 600, 'Sarah', '个人页用户名 · 二级详情 H1'],
       ['headline', 17, '1.38', '-0.01em', 600, '刚刚聊到的重点', '区块标题 · 卡片标题 · 二级顶栏'],
-      ['body', 15, '1.55', '0', 500, '樱花季前上线最好，赶得上就冲一版。', '正文 · 列表行 · 引文 · 主按钮'],
+      ['body', 15, '1.55 / 1.65', '0', 400, '樱花季前上线最好，赶得上就冲一版，渠道定价先锁死。', '正文 · 长文阅读（--ds-ink-reading）· 列表行 · 主按钮（600）'],
       ['meta', 13, '1.45', '0', 400, '工作 · 30 分钟 · 19:00 – 19:30', '时间 · 说明 · 分段器 · 碎语'],
       ['micro', 11, '1.30', '-0.01em', 500, '00  06  12  18  24 · PRO', '刻度 · 标签 · 徽章 · 底栏（10.5）']
     ];
@@ -866,31 +928,35 @@
       place(true);
     }
 
-    /* 声痕槽位 */
+    /* 声痕槽位（Session Tape v2：10-12 会议与 14-16 工作跨小时合并） */
     const SLOTS = [
-      ['learning', '00:00 – 01:00 · 深夜项目复盘'], ['idle-frag', '01:00 – 02:00 · 零散对话 1 段'], ['idle'], ['idle'], ['idle'], ['idle'], ['idle'], ['idle'],
-      ['learning', '08:00 – 09:00 · 通勤路上语音备忘'], ['work', '09:00 – 10:00 · 和 David 同步供应商报价与开模费分摊方案'], ['meeting', '10:00 – 11:00 · 硬件 SDK 评估会'], ['meeting', '11:00 – 12:00 · 硬件 SDK 评估会（续）'],
-      ['meal', '12:00 – 13:00 · 午餐讨论 delay 方案'], ['idle'], ['work', '14:00 – 15:00 · 日本代理商谈 S-03 落地'], ['work', '15:00 – 16:00 · 定价方案复核'],
-      ['idle-frag', '16:00 – 17:00 · 零散对话 2 段'], ['social', '17:00 – 18:00 · 和团队喝咖啡'], ['idle-frag', '18:00 – 19:00 · 零散对话 1 段'], ['now', '19:00 – 20:00 · 聆听中'],
-      ['future'], ['future'], ['future'], ['future']
+      ['learning', 1, '00:00 – 01:00 · 深夜项目复盘'], ['idle-frag', 1, '01:00 – 02:00 · 零散对话 1 段'], ['idle', 1], ['idle', 1], ['idle', 1], ['idle', 1], ['idle', 1], ['idle', 1],
+      ['learning', 1, '08:00 – 09:00 · 通勤路上语音备忘'], ['work', 1, '09:00 – 10:00 · 和 David 同步供应商报价与开模费分摊方案'],
+      ['meeting', 2, '10:00 – 12:00 · 硬件 SDK 评估会：麦克风阵列与声纹延迟排查'],
+      ['meal', 1, '12:00 – 13:00 · 午餐讨论 delay 方案'], ['idle', 1],
+      ['work', 2, '14:00 – 16:00 · 日本代理商谈 S-03 落地与定价复核'],
+      ['idle-frag', 1, '16:00 – 17:00 · 零散对话 2 段'], ['social', 1, '17:00 – 18:00 · 和团队喝咖啡'], ['idle-frag', 1, '18:00 – 19:00 · 零散对话 1 段'], ['now', 1, '19:00 – 20:00 · 聆听中'],
+      ['future', 1], ['future', 1], ['future', 1], ['future', 1]
     ];
     function renderSlots(el, interactive) {
-      el.innerHTML = SLOTS.map(([k], i) => {
+      el.innerHTML = SLOTS.map(([k, span], i) => {
         const cls = k === 'now' ? 'now' : k === 'future' ? 'future' : k === 'idle' ? 'idle' : k === 'idle-frag' ? 'idle frag' : '';
         const bg = cls ? '' : `background: var(--ds-cat-${k});`;
-        return `<span class="slot ${cls}" data-i="${i}" style="${bg}"></span>`;
+        const colSpan = span > 1 ? `grid-column: span ${span};` : '';
+        return `<span class="slot ${cls}" data-i="${i}" style="${colSpan}${bg}"></span>`;
       }).join('');
       if (!interactive) return;
       const readout = document.getElementById('readout');
       const show = i => {
         el.querySelectorAll('.slot').forEach(s => s.classList.toggle('sel', Number(s.dataset.i) === i && SLOTS[i][0] !== 'now'));
-        const [k, text] = SLOTS[i];
-        const [time, rest] = (text || `${String(i).padStart(2, '0')}:00 – ${String(i + 1).padStart(2, '0')}:00 · ${k === 'future' ? '尚未到达' : '静默'}`).split(' · ');
+        const startH = SLOTS.slice(0, i).reduce((acc, item) => acc + item[1], 0);
+        const [k, span, text] = SLOTS[i];
+        const [time, rest] = (text || `${String(startH).padStart(2, '0')}:00 – ${String(startH + span).padStart(2, '0')}:00 · ${k === 'future' ? '尚未到达' : '静默'}`).split(' · ');
         const dotStyle = k === 'now' ? 'background: var(--ds-brand);' : k.startsWith('idle') ? 'background: var(--ds-surface-muted);' : k === 'future' ? 'box-shadow: inset 0 0 0 1.5px var(--ds-line-crisp);' : `background: var(--ds-cat-${k});`;
         readout.innerHTML = `<span class="t">${time}</span><span class="d" style="${dotStyle}"></span><span class="x">${rest}</span>`;
       };
       el.addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) show(Number(s.dataset.i)); });
-      show(19);
+      show(SLOTS.findIndex(([k]) => k === 'now'));
     }
 
     /* 额度点阵：按实宽反算列数，1:1 等距 */
